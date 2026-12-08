@@ -176,7 +176,9 @@ class ExtensionTests(unittest.TestCase):
             sys.path.remove(str(SCRIPTS))
         proof = {"synthesis": {"manifest": "merged.json", "report": "synthesis-report.json"}}
         files = {"artifacts/" + p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in fixture.report_paths}
-        args = (fixture.root, fixture.root, proof, fixture.root / "plan.json")
+        # The CLI canonicalizes explicit roots, including a Windows runner's short TEMP alias.
+        root = fixture.root.resolve()
+        args = (root, root, proof, root / "plan.json")
         require_synthesis(*args, files)
         with self.assertRaisesRegex(ValueError, "original validated shard"):
             require_synthesis(*args, {})
