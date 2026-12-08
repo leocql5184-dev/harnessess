@@ -1,0 +1,5 @@
+uv-llms
+<!-- harness-status: not-applicable -->
+
+工具只使用 Python 标准库，发布与 CI 使用原生 Python。
+依据：[项目架构](../../ARCHITECTURE.md)。

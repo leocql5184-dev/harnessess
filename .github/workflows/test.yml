@@ -30,7 +30,7 @@ jobs:
           NUMBER: ${{ github.event.pull_request.number }}
         run: |
           gh api graphql --paginate --slurp -F owner='{owner}' -F repo='{repo}' -F number="$NUMBER" \
-            -F query=@skills/harnessess/assets/project/tools/closing-issues.graphql > "$RUNNER_TEMP/harness-issues.json"
+            -F query=@tools/closing-issues.graphql > "$RUNNER_TEMP/harness-issues.json"
       - name: Check delivery evidence
         shell: bash
         run: |
@@ -39,8 +39,18 @@ jobs:
             args+=(--linked-issues "$RUNNER_TEMP/harness-issues.json")
           fi
           set -o pipefail
-          python -B -X utf8 skills/harnessess/assets/project/tools/check_delivery.py --root . ci "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
-      - run: python -B -X utf8 skills/harnessess/assets/project/tools/verify_behavior.py --root . run
+          python -B -X utf8 tools/check_delivery.py ci "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: python -B -X utf8 tools/verify_behavior.py run
+      - name: Replay changed historical receipts at their delivered commits
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          args=()
+          if [[ -n "$BASE" && ! "$BASE" =~ ^0+$ ]]; then
+            args+=(--base "$BASE")
+          fi
+          python -B -X utf8 tools/check_history.py "${args[@]}"
       - name: Review test changes
         if: ${{ !cancelled() }}
         env:
@@ -50,5 +60,5 @@ jobs:
         run: |
           if [[ -n "$BASE" && ! "$BASE" =~ ^0+$ ]]; then
             set -o pipefail
-            python -X utf8 skills/harnessess/assets/project/tools/verify_behavior.py --root . review --base "$BASE" --github-repo "$GITHUB_REPOSITORY" | tee -a "$GITHUB_STEP_SUMMARY"
+            python -X utf8 tools/verify_behavior.py review --base "$BASE" --github-repo "$GITHUB_REPOSITORY" | tee -a "$GITHUB_STEP_SUMMARY"
           fi

@@ -1,0 +1,11 @@
+{
+  "work_item": "harnessess: 行为基线比较（历史补录）",
+  "type": "change",
+  "base": "5ab1ce88fbed443c4c39a774caaf0252ab3543e3",
+  "delivered_commit": "0ff6c83442cee3dda63886bfda39ea6bb919b7fe",
+  "recorded_on": "2026-12-08",
+  "change": [
+    "behavior-compare"
+  ],
+  "preserve": []
+}

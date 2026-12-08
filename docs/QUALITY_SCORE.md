@@ -1,0 +1,19 @@
+# 质量与证据
+
+<!-- harness-status: grounded -->
+
+在仓库根目录执行下列命令。基于 Git 的对照需要对应的提交历史；推送和 PR 的 CI 使用完整历史。
+
+| 命令 | 能回答的问题 |
+| --- | --- |
+| `python tools/check_harness.py --ready` | 知识库是否有真实依据，能否从根导航找到权威页面？ |
+| `python -X utf8 tools/scan_docs.py --repo-root . --ci` | 是否出现可由脚本识别的文档回归？ |
+| `python tools/verify_behavior.py list`、`python tools/verify_behavior.py run` | 哪些承诺由哪个用户入口验证？项目套件和登记的自动场景是否通过？ |
+| `python tools/check_delivery.py ci --base <提交> --require bugfix` | 本次修复是否有匹配记录并能重演？ |
+| `python tools/check_history.py` | 历史补录里的原交付提交是否真的通过当时的测试？CI 带 `--base` 只回放本次新增或改动的补录。 |
+| `python tools/verify_behavior.py review --base <提交>` | 哪些规格或测试变化需要复核，有没有撤销已有保护？ |
+| `python -B -X utf8 -m unittest discover -s skills/docs-review/scripts/tests` | 审查、分片合并和跨会话恢复是否通过回归？ |
+
+2026-12-08，自用接入前在 `d29aee8` 运行就绪检查报告 39 项问题，接入后为 0。16 条自动入口验收通过，6 个新登记场景均已重现旧版失败。详见[执行记录](exec-plans/completed/self-host-wiring.md)与[技术债记录](exec-plans/tech-debt-tracker.md)。自然语言意图和人工审批原文仍需人判断。
+
+依据：[行为规格](product-specs/behavior-verification.md)、[三条 CI 路径](design-docs/wiring.md)。

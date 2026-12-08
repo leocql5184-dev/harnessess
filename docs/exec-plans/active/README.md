@@ -2,4 +2,8 @@
 
 ## 当前计划
 
-- [让工具仓库按自身工作流交付](self-host-wiring.md)
+当前无进行中的计划。
+
+## 已归档
+
+- [让工具仓库按自身工作流交付](../completed/self-host-wiring.md)

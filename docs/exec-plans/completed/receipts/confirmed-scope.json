@@ -1,0 +1,11 @@
+{
+  "work_item": "harnessess: 高影响变更的范围确认（历史补录）",
+  "type": "change",
+  "base": "0ff6c83442cee3dda63886bfda39ea6bb919b7fe",
+  "delivered_commit": "305d2807bf61b9910d901c635b0edc87687591ab",
+  "recorded_on": "2026-12-08",
+  "change": [
+    "confirmed-scope"
+  ],
+  "preserve": []
+}

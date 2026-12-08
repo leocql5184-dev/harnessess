@@ -1,5 +1,9 @@
 # 研发工作流的行为承诺
 
+<!-- harness-status: grounded -->
+
+依据：[用户可调用的研发工作流](../../skills/harnessess/SKILL.md)、[入口与 CI 接线](../design-docs/wiring.md)和下列按场景运行的回归测试。
+
 使用者已确认四项目标：识别变更与需保持的行为、让修复成为长期测试、从决定追溯到验收、审查测试本身。Grill-me 在草案后查证关键决定，既有约定和明确授权直接沿用。涉及旧数据、公共接口或取代旧承诺时用具体场景澄清。仅受影响的决定重新打开。
 
 现有项目采用新版时，初始化器保留定制内容。被用户修改过的旧 CI 作业继续生效；已发布的原样模板可显式升级。
@@ -14,6 +18,104 @@
 
 ```harness-acceptance
 [
+  {
+    "id": "replay-archived-delivery",
+    "kind": "change",
+    "basis": "历史补录必须能证明原交付版本满足承诺",
+    "expect": "旧实现与实际交付提交按原始测试对照，后来才修好的工作树无法替旧版本通过验收",
+    "test": "tests/test_project_wiring.py",
+    "command": ["python", "tests/test_project_wiring.py", "WiringTest.test_history_replays_original_delivery"],
+    "entry": {"via": "研发 CI → tools/check_history.py", "output_line": "Archived evidence passed only on the actual delivered commit"},
+    "old_failure": "historical receipt verification was disconnected"
+  },
+  {
+    "id": "selfhost-readiness",
+    "kind": "change",
+    "basis": "本仓库贡献者与 CI 从标准入口检查就绪",
+    "expect": "仓库根目录就绪、错误工作目录和缺页反例",
+    "test": "tests/test_project_wiring.py",
+    "command": [
+      "python",
+      "tests/test_project_wiring.py",
+      "WiringTest.test_repository_readiness_entry"
+    ],
+    "entry": {
+      "via": "python tools/check_harness.py --ready",
+      "output_line": "Contributor readiness passed through the CI entry"
+    },
+    "old_failure": "contributor readiness entry is disconnected"
+  },
+  {
+    "id": "receipt-coverage",
+    "kind": "change",
+    "basis": "已登记修复必须关联可重放的交付记录",
+    "expect": "没有记录的已登记回归在日常套件失败",
+    "test": "tests/test_project_wiring.py",
+    "command": [
+      "python",
+      "tests/test_project_wiring.py",
+      "WiringTest.test_registered_regressions_have_delivery_records"
+    ],
+    "entry": {
+      "via": "项目回归套件 → 交付记录检查",
+      "output_line": "Registered regressions link to delivery history"
+    },
+    "old_failure": "registered regression has no delivery record"
+  },
+  {
+    "id": "adopt-additional-suite",
+    "kind": "change",
+    "basis": "接通已有项目显式补充的测试命令",
+    "expect": "保留原配置，重复接入无写入，两个命令都执行",
+    "test": "tests/test_project_wiring.py",
+    "command": [
+      "python",
+      "tests/test_project_wiring.py",
+      "WiringTest.test_active_suite_accepts_an_additional_command"
+    ],
+    "entry": {
+      "via": "restructure.py --map → verify_behavior.py run",
+      "output_line": "Both registered commands ran through the generated suite"
+    },
+    "old_failure": "active suite ignored the added command"
+  },
+  {
+    "id": "adopt-mixed-stacks",
+    "kind": "change",
+    "basis": "检查多技术栈仓库是否有测试未接入",
+    "expect": "初次盘点列出根目录内各个已支持的技术栈",
+    "test": "tests/test_project_wiring.py",
+    "command": [
+      "python",
+      "tests/test_project_wiring.py",
+      "WiringTest.test_mixed_stack_detection"
+    ],
+    "entry": {
+      "via": "restructure.py 只读预览",
+      "output_line": "The migration preview included all four project test stacks"
+    },
+    "old_failure": "only the first test stack was connected"
+  },
+  {
+    "id": "upgrade-managed-navigation",
+    "kind": "change",
+    "basis": "定制项目也应收到新版工作流的导航",
+    "expect": "重构和显式升级均刷新已发布的区块，保留定制内容",
+    "test": "tests/test_project_wiring.py",
+    "fixtures": [
+      "tests/fixtures/published-agents-e6889bb.md"
+    ],
+    "command": [
+      "python",
+      "tests/test_project_wiring.py",
+      "WiringTest.test_managed_navigation_upgrade"
+    ],
+    "entry": {
+      "via": "restructure.py --apply 或 init.py --upgrade",
+      "output_line": "Published navigation upgraded and custom instructions survived"
+    },
+    "old_failure": "published navigation block did not upgrade"
+  },
   {
     "id": "verify-user-entry",
     "kind": "change",

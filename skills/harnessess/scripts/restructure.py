@@ -276,6 +276,7 @@ def markdown(data, source, dest, moves, directories=None, used=None):
 
 
 def detected_suite(root, names):
+    commands = []
     if "package.json" in names:
         package = json.loads((root / "package.json").read_text(encoding="utf-8-sig"))
         test = package.get("scripts", {}).get("test", "")
@@ -284,19 +285,18 @@ def detected_suite(root, names):
             if manager not in {"npm", "pnpm", "yarn", "bun"}:
                 manager = next((m for f, m in [("pnpm-lock.yaml", "pnpm"), ("yarn.lock", "yarn"),
                                                 ("bun.lock", "bun"), ("bun.lockb", "bun")] if f in names), "npm")
-            return [[manager, "test"]]
+            commands.append([manager, "test"])
     if "go.mod" in names:
-        return [["go", "test", "./..."]]
+        commands.append(["go", "test", "./..."])
     if "Cargo.toml" in names:
-        return [["cargo", "test"]]
+        commands.append(["cargo", "test"])
     if "pytest.ini" in names or ("pyproject.toml" in names and
             "[tool.pytest" in (root / "pyproject.toml").read_text(encoding="utf-8-sig")):
-        return [["python", "-m", "pytest"]]
-    for name in names:
-        if re.fullmatch(r"tests/test_[^/]+\.py", name) and re.search(
-                rb"^(?:import unittest|from unittest import)\b", (root / name).read_bytes(), re.M):
-            return [["python", "-m", "unittest", "discover", "-s", "tests"]]
-    return []
+        commands.append(["python", "-m", "pytest"])
+    elif any(re.fullmatch(r"tests/test_[^/]+\.py", name) and re.search(
+            rb"^(?:import unittest|from unittest import)\b", (root / name).read_bytes(), re.M) for name in names):
+        commands.append(["python", "-m", "unittest", "discover", "-s", "tests"])
+    return commands
 
 
 def document_plan(root, names, decisions):
@@ -531,13 +531,21 @@ def build(root, decisions, policy):
 
     suite_path = "tools/harness-suite.json"
     config = json.loads(changes.read(suite_path).decode("utf-8-sig"))
-    if config.get("stage") == "pending":
+    if config.get("stage") == "pending" or "commands" in decisions:
         commands = decisions["commands"] if "commands" in decisions else detected_suite(root, names)
-        if not isinstance(commands, list) or any(not isinstance(cmd, list) or not cmd or
-                not all(isinstance(arg, str) and arg for arg in cmd) for cmd in commands):
-            raise ValueError("commands must be arrays of executable arguments")
-        if commands:
-            config.update(stage="active", commands=commands, reason="")
+        existing = config.get("commands", [])
+        for group in (existing, commands):
+            if not isinstance(group, list) or any(not isinstance(cmd, list) or not cmd or
+                    not all(isinstance(arg, str) and arg for arg in cmd) for cmd in group):
+                raise ValueError("commands must be arrays of executable arguments")
+        combined = list(existing)
+        for cmd in commands:
+            if cmd not in combined:
+                combined.append(cmd)
+        if commands and (combined != existing or config.get("stage") != "active"):
+            if config.get("stage") != "active":
+                config.update(stage="active", reason="")
+            config["commands"] = combined
             changes.put(suite_path, (json.dumps(config, ensure_ascii=False, indent=2) + "\n").encode())
     return changes, {"moves": moves, "directory_links": {k: directories[k] for k in sorted(used_directories)},
                      "review": review, "path_literals": literals, "references_to_check": references,

@@ -228,6 +228,17 @@ def prepare_baseline(root, old):
             raise ValueError(f"baseline setup failed: {args!r}\n{result.stdout}")
 
 
+def checkout_at(root, sha, checkout):
+    """Borrow local Git objects into an isolated checkout with its own index."""
+    checkout.mkdir()
+    git(checkout, "init", "--quiet", "--object-format=" + ("sha256" if len(sha) == 64 else "sha1"))
+    objects = (root / git(root, "rev-parse", "--git-common-dir").strip() / "objects").resolve()
+    (checkout / ".git/objects/info/alternates").write_bytes((objects.as_posix() + "\n").encode("utf-8"))
+    git(checkout, "checkout", "--quiet", "--detach", sha)
+    prefix = git(root, "rev-parse", "--show-prefix").rstrip("\r\n")
+    return inside(checkout, prefix) if prefix else checkout
+
+
 def compare(root, records, ref, ids):
     base = commit(root, ref)
     selected = []
@@ -239,15 +250,7 @@ def compare(root, records, ref, ids):
             raise ValueError(f"{key}: provide the expected old_failure text for a baseline comparison")
         selected.append(row)
     with tempfile.TemporaryDirectory(prefix="harnessess-base-") as directory:
-        # A private checkout borrows local objects. No fetch, shared index, or registered worktree.
-        checkout = Path(directory).resolve() / "baseline"
-        checkout.mkdir()
-        git(checkout, "init", "--quiet", "--object-format=" + ("sha256" if len(base) == 64 else "sha1"))
-        objects = (root / git(root, "rev-parse", "--git-common-dir").strip() / "objects").resolve()
-        (checkout / ".git/objects/info/alternates").write_bytes((objects.as_posix() + "\n").encode("utf-8"))
-        git(checkout, "checkout", "--quiet", "--detach", base)
-        prefix = git(root, "rev-parse", "--show-prefix").rstrip("\r\n")
-        old = inside(checkout, prefix) if prefix else checkout
+        old = checkout_at(root, base, Path(directory).resolve() / "baseline")
         prepare_baseline(root, old)
         for row in selected:
             for name in [row["test"], *row.get("fixtures", [])]:

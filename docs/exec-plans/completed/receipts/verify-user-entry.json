@@ -1,0 +1,11 @@
+{
+  "work_item": "harnessess: 测试通过但用户无法从导出入口使用功能（历史补录）",
+  "type": "bugfix",
+  "base": "e6889bb38de66b3b6767b9f1dbc2b133ef870797",
+  "delivered_commit": "d29aee812e159ebc4f6671266698511ccab30b32",
+  "recorded_on": "2026-12-08",
+  "change": [
+    "verify-user-entry"
+  ],
+  "preserve": []
+}

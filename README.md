@@ -1,5 +1,7 @@
 # harnessess
 
+开发本工具时从[项目协作入口](AGENTS.md)进入。可查看[功能接线](docs/design-docs/wiring.md)、[当前计划](docs/exec-plans/active/README.md)和[本地验收命令](docs/QUALITY_SCORE.md)。
+
 harnessess 是一个可跨项目使用的 Codex 技能。它按 OpenAI 公开的 Harness Engineering 目录组织项目知识，把需求、设计取舍、执行计划和验收依据留在代码仓库里。初始化和检查脚本只依赖 Python 3.9+ 标准库。[OpenAI 原文](https://openai.com/zh-Hans-CN/index/harness-engineering/)
 
 ## 在 Codex 中使用
@@ -72,10 +74,11 @@ flowchart TD
 
 ## 开发验证
 
-本仓库的 CI 在 Linux 和 Windows 上运行两套测试及[已登记的项目行为](docs/product-specs/behavior-verification.md)。
+贡献者使用与生成项目相同的根检查命令。知识库就绪、行为与交付、文档审查分别有 CI 入口。Linux 和 Windows 上的回归会实跑[已登记的项目行为](docs/product-specs/behavior-verification.md)。历史补录可通过 `python tools/check_history.py` 在原交付提交上单独回放。
 
 ```shell
-python -B -X utf8 -m unittest discover -s tests -v
+python -B -X utf8 tools/check_harness.py --ready
+python -B -X utf8 tools/verify_behavior.py run
 python -B -X utf8 -m unittest discover -s skills/docs-review/scripts/tests -v
 ```
 

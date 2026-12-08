@@ -1,0 +1,16 @@
+{
+  "work_item": "harnessess: 修复自用就绪、交付追踪和旧项目接入漏项",
+  "type": "bugfix",
+  "base": "d29aee812e159ebc4f6671266698511ccab30b32",
+  "change": [
+    "selfhost-readiness",
+    "receipt-coverage",
+    "replay-archived-delivery",
+    "adopt-additional-suite",
+    "adopt-mixed-stacks",
+    "upgrade-managed-navigation"
+  ],
+  "preserve": [
+    "preserve-custom-ci"
+  ]
+}

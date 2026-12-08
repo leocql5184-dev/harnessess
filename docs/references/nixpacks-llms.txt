@@ -1,0 +1,5 @@
+nixpacks-llms
+<!-- harness-status: not-applicable -->
+
+本库通过 GitHub 分发技能，不构建 Nixpacks 服务。
+依据：[项目架构](../../ARCHITECTURE.md)。

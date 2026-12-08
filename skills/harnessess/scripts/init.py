@@ -26,12 +26,30 @@ PREVIOUS = {
                                    "3a98ea0ef8cf24cc6beb94a5f977506d9cf3aa1e98e44031a11a916b0696ff4b"},
     "project/tools/verify_behavior.py": {"620379bdfdfbe01dd7974ccf5b75d7cac0f65e2a3aa5e2331cac58e331e7eca8",
                                          "da9394e8a92210f3274d825bdfe621a244429a13fb157ebec2726010a0626599",
-                                         "d304de31ff680f4c20d7a2e738c8ebe4a544784126be3489e9200ce5f699e9e0"},
+                                         "d304de31ff680f4c20d7a2e738c8ebe4a544784126be3489e9200ce5f699e9e0",
+                                         "1b4d7ff96d149322be4022acd65781dfa33d047ab39a790beb44af103635f5d8"},
     "project/docs/PLANS.md": {"d082f78d610f635673b9936da46d022cf5858fe6462619eb4e99ac44ba2d2922",
                               "e3e1c82c23d59c3230ccaaed7223f8bfe68abbd12774e8fdfbd5d45b6bcd48c3"},
     "project/docs/QUALITY_SCORE.md": {"d6cc4cf13560bf13d6e21ba0ffec736a4a2148138f5dd76d24ada52defc8f5aa",
                                       "6dd884d8ac082022bd083e142cd6706914a5ee3adb1354f83e6044a91ae056c7"},
 }
+
+
+def refresh_navigation(existing, template, prior):
+    # Only edit our released block. Preserve all surrounding bytes, including BOM and CRLF.
+    title = re.escape("## harnessess 项目导航".encode())
+    pattern = (rb"(?m)^<!-- harnessess:navigation -->\r?\n" + title
+               + rb"\r?\n\r?\n([\s\S]*?)\r?\n<!-- /harnessess:navigation -->(?=\r?$)")
+    blocks = list(re.finditer(pattern, existing))
+    if len(blocks) != 1:
+        return existing
+    block = blocks[0]
+    header, body = template.replace(b"\r\n", b"\n").split(b"\n", 1)
+    original = header + b"\n\n" + block[1].replace(b"\r\n", b"\n") + b"\n"
+    if hashlib.sha256(original).hexdigest() not in prior:
+        return existing
+    newline = b"\r\n" if b"\r\n" in block[0] else b"\n"
+    return existing[:block.start(1)] + body.strip().replace(b"\n", newline) + existing[block.end(1):]
 
 
 def template_files(root, github_ci, upgrade=False):
@@ -83,6 +101,9 @@ def template_files(root, github_ci, upgrade=False):
                 status = "keep"
             elif upgrade and hashlib.sha256(normalized).hexdigest() in prior:
                 status = "upgrade"
+            elif upgrade and relative == Path("AGENTS.md"):
+                data = refresh_navigation(existing, data, prior)
+                status = "upgrade" if data != existing else "keep (compare existing)"
             else:
                 status = "keep (compare existing)"
         yield relative, status, data, existing
