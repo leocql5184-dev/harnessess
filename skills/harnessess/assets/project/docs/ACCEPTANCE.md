@@ -36,4 +36,51 @@ compare 会从本地 Git 提交创建临时副本，把当前条目的 test 和�
 
 ## 独立复核
 
+如果依赖装在工作树内（例如 Node 项目的 node_modules），在 `tools/harness-suite.json` 里配置 `"baseline_setup":[["npm","ci"]]` 或本项目的等效命令。检查器会在临时检出的旧版运行这些命令，再放入目标测试；当前版本沿用项目 CI 的环境。准备失败会报告环境错误。
+
+准备实施前先按下方交付流程识别高影响工作。完成后再核对代码和测试。
+
 对跨模块、旧数据、公共接口或取代历史承诺的变更，以及 review 报出的删测、跳过、断言变更等信号，交给独立复核者查看原始需求、旧规格、实际 diff 和执行结果。还要检查快照是否盲目更新、预期值是否复制实现以及断言变弱等需要判断的情况。在已有计划、质量页或 PR 记录具体文件、复核人、依据与处置。缺少独立复核时保留待审状态。日常 CI 的差异报告提供线索；严格模式适合由项目选择设为强制检查。后续 CI 持续运行现行场景，历史对照留在引入变更的那一轮。
+
+## 每次 bugfix 的交付记录
+
+在 `docs/exec-plans/changes/` 新建一个以工作项命名的 JSON 文件，例如 `retry.json`。长期场景留在产品规格，此处仅引用 ID。一条已有的测试可以保护多次修复。
+
+```json
+{
+  "work_item": "owner/repo#17",
+  "type": "bugfix",
+  "change": ["retry-once"],
+  "preserve": ["new-task"]
+}
+```
+
+开工时用 `git rev-parse HEAD` 记下有缺陷的版本，将完整提交号加入记录的 `base`。它使一次修复分多次推送时仍能重放最初的故障。运行 `python tools/check_delivery.py verify docs/exec-plans/changes/retry.json --base <修复前提交>`。通常采用记录所固定的基线；PR 中若该提交已经属于目标分支历史，就按目标分支当前基线验证，避免把已合并的修复再次算成本次修复。每个自动 change 须在旧版出现指定诊断、修复版通过，每个自动 preserve 须两端通过。复用旧场景时可在本次记录用 `"old_failure":{"retry-once":"expected one import"}` 指定本次故障。只有一个全新版本可用时，填具体 `baseline_gap`，结果单列为 CURRENT ONLY。
+
+人工场景在规格中写 `manual` 与 `gap`，在本次记录添加实际观察，例如 `"manual_evidence":{"large-label":{"file":"docs/QUALITY_SCORE.md","quote":"2026-12-07 真机 A，字号 200%，所有按钮名完整显示。"}}`。quote 必须与文件中的一整行相符。交付时列出步骤、观察和仍需依赖的环境。人工项不计入自动回归覆盖。
+
+## 高影响工作的开工确认
+
+数据迁移、公共 API 兼容变化、权限边界变化、取代旧承诺分别写为 `data-migration`、`public-api`、`permissions`、`prior-promise`。行为增强可使用 `"type":"change"`，同时是修复时继续用 `bugfix`。在同一记录增补如下字段。引用仓库文档的一整行原文；来源是对话或 issue 时，在仓库保留必要摘录与原始出处。
+
+```json
+{
+  "risks": ["public-api"],
+  "decisions": [{
+    "decision": "重试复用任务，显式新建导入仍会创建任务。",
+    "file": "docs/product-specs/import.md",
+    "quote": "同一个任务重试只写一份；用户显式新建的任务独立导入。",
+    "covers": ["retry-once", "new-task"]
+  }]
+}
+```
+
+1. 填好产品规格中的实际例子与观察方法，运行 `python tools/check_delivery.py preview <记录路径>`，测试文件可以稍后实现。只适用 change 或 preserve 时，在 `scope_note` 解释原因。
+2. 给决策人看一张简短的清单。列出来源、具体改变、需保护的结果和验证方法，附预览编号。对方可以回复“确认”或“同意按清单实施”，这时把展示过的 `Scope ID: <编号>` 和实际答复按相邻两行摘录。也支持直接回复 `确认 <编号>` 或 `Approve <编号>`。对方可以纠正其中一项，更新规格、重出清单后再确认。避免向用户展示原始 JSON。
+3. 把实际答复原文摘录到独立的来源文档；在记录里填 `confirmation` 对象，包含 `by`、`reference`（原对话、会议记录或 issue 评论位置）、`file` 和 `quote`（确认原文）。有同范围的已确认记录即可复用。运行 `python tools/check_delivery.py plan <记录路径>`，通过后开始实现。在交付时用 `verify` 复核。验收预期、方法、决定或保护边界变化会使旧编号失效。原始出处供人复核，脚本检查引文和范围一致性。
+
+## CI 如何识别本次工作
+
+- push 与 PR 会检查本次新增或更新的交付记录。日常完整测试继续运行所有现行自动场景。已合并的旧修复只在显式重放时再做历史对照。
+- PR 或它会关闭的 issue 使用 `bugfix`、`high-impact` 标签。每个带标签的关联 issue 均须有对应记录，`work_item` 写成 `owner/repo#编号`。带标签的 PR 可引用自身或它会关闭的 issue，也可在 PR 正文独立一行写 `Harness-Delivery: docs/exec-plans/changes/retry.json`。缺失或错配会令检查失败。只有 issue 标签变化时，在 PR 上重新运行作业以读取新值。
+- 非 GitHub CI 或本地运行 `python tools/check_delivery.py ci --base <提交> --require bugfix`，高影响工作可同时指定 `--require high-impact`。GitHub 作业用只读元数据识别标签；行为检查本身使用本地 Git、Python 与项目测试。要求合并前必须通过时，把相应作业设为仓库的必需状态检查。

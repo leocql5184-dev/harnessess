@@ -153,6 +153,23 @@ def expected_diagnostic(output, message):
     return False
 
 
+def prepare_baseline(root, old):
+    config = inside(root, "tools/harness-suite.json")
+    if not config.is_file():
+        return
+    settings = json.loads(config.read_text(encoding="utf-8-sig"))
+    if not isinstance(settings, dict):
+        raise ValueError("tools/harness-suite.json must contain a JSON object")
+    setup = settings.get("baseline_setup", [])
+    if not isinstance(setup, list):
+        raise ValueError("baseline_setup must be a list of commands")
+    for item in setup:
+        args = command(item)
+        result = run_test(args, old)
+        if result.returncode:
+            raise ValueError(f"baseline setup failed: {args!r}\n{result.stdout}")
+
+
 def compare(root, records, ref, ids):
     base = commit(root, ref)
     selected = []
@@ -173,6 +190,7 @@ def compare(root, records, ref, ids):
         git(checkout, "checkout", "--quiet", "--detach", base)
         prefix = git(root, "rev-parse", "--show-prefix").rstrip("\r\n")
         old = inside(checkout, prefix) if prefix else checkout
+        prepare_baseline(root, old)
         for row in selected:
             for name in [row["test"], *row.get("fixtures", [])]:
                 target = inside(old, name)

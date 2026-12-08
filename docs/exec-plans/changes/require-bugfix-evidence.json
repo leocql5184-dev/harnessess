@@ -1,0 +1,7 @@
+{
+  "work_item": "harnessess: 已标记的修复可能在无关联回归证据时通过",
+  "type": "bugfix",
+  "base": "0ff6c83442cee3dda63886bfda39ea6bb919b7fe",
+  "change": ["bugfix-receipt"],
+  "preserve": ["preserve-custom-ci"]
+}

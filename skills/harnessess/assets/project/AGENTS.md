@@ -18,7 +18,7 @@
 
 在仓库根目录运行 `python tools/check_harness.py --ready`。它检查知识库状态。项目行为另按质量记录中的命令验证。
 
-行为变更先核对原始需求、现行规格和测试。仅在关键决定未定时带场景追问。将决定与 change/preserve 验收写回规格，修复可复现 bug 时保留长期回归用例。运行 `python tools/verify_behavior.py run`；相对本轮基线运行 `review --base <提交>`，按行为验收规范处理测试弱化与高风险变更。
+行为变更先核对原始需求、现行规格和测试。有不同解释会改变验收时，用正反例追问。涉及数据迁移、公共 API 兼容、权限边界或取代旧承诺时，在动手实现前运行 `python tools/check_delivery.py preview <记录>`，向人展示决定出处、change/preserve 场景与观察方法，留存真实确认并通过 `plan <记录>`。每个 bugfix 关联可复用的实际回归用例，并用 `verify <记录> --base <提交>` 核对修复证据。记录格式和人工项要求见[行为验收规范](docs/ACCEPTANCE.md)。提交前运行 `python tools/verify_behavior.py run` 及 `review --base <提交>`。
 
 ## 维护约定
 

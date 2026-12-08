@@ -9,10 +9,14 @@ from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 PREVIOUS = {
-    "github-ci.yml": "21eff09ace1656d087dfe0bd2a7d454b90bca40d6e8e7f0f18274324cfbd2dc9",
-    "project/AGENTS.md": "7a5e6204200f04738b7e1ff6874b7060ac346619335ecc356367d2cf3b2adb46",
-    "project/docs/PLANS.md": "e3e1c82c23d59c3230ccaaed7223f8bfe68abbd12774e8fdfbd5d45b6bcd48c3",
-    "project/docs/QUALITY_SCORE.md": "6dd884d8ac082022bd083e142cd6706914a5ee3adb1354f83e6044a91ae056c7",
+    "github-ci.yml": {"21eff09ace1656d087dfe0bd2a7d454b90bca40d6e8e7f0f18274324cfbd2dc9",
+                      "409d72ef81542e47550fcacf17b6bcb878012d23a4e040125e91b0d1c763e430"},
+    "project/AGENTS.md": {"7a5e6204200f04738b7e1ff6874b7060ac346619335ecc356367d2cf3b2adb46",
+                          "6f6462254990d1c72fafe27c0027a5b666afd0669173ac72c751c4bfc4a15e17"},
+    "project/docs/ACCEPTANCE.md": {"f22282b8f424383085dab600022db2524055ec42aa0d725146430a9bcb8383af"},
+    "project/tools/verify_behavior.py": {"da9394e8a92210f3274d825bdfe621a244429a13fb157ebec2726010a0626599"},
+    "project/docs/PLANS.md": {"e3e1c82c23d59c3230ccaaed7223f8bfe68abbd12774e8fdfbd5d45b6bcd48c3"},
+    "project/docs/QUALITY_SCORE.md": {"6dd884d8ac082022bd083e142cd6706914a5ee3adb1354f83e6044a91ae056c7"},
 }
 
 
@@ -48,10 +52,10 @@ def initialize(root, github_ci, upgrade=False):
                 out.write(data)
         except FileExistsError:
             existing = dest.read_bytes().replace(b"\r\n", b"\n")
-            prior = PREVIOUS.get(source.relative_to(ASSETS).as_posix())
+            prior = PREVIOUS.get(source.relative_to(ASSETS).as_posix(), set())
             if existing == data.replace(b"\r\n", b"\n"):
                 status = "keep"
-            elif upgrade and hashlib.sha256(existing).hexdigest() == prior:
+            elif upgrade and hashlib.sha256(existing).hexdigest() in prior:
                 with tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as tmp:
                     pending = Path(tmp.name)
                 try:

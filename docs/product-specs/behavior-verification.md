@@ -4,6 +4,8 @@
 
 现有项目采用新版时，初始化器保留定制内容。被用户修改过的旧 CI 作业继续生效；已发布的原样模板可显式升级。
 
+已标记的修复必须把本次工作项关联到一个能复现该故障的场景。用户希望修复后重复运行检查时无需调用 AI。高影响变更开工前由人核对决定出处、实际改变、已有承诺以及验证方法。已确认的范围改变后应重新确认。低影响且清楚的修复继续直接验证。
+
 以下通过真实命令验证。对照输入、旧版失败原因、人工项和运行结果的解释见[项目用行为验收规范](../../skills/harnessess/assets/project/docs/ACCEPTANCE.md)。
 
 ```harness-acceptance
@@ -16,6 +18,24 @@
     "test": "tests/test_behavior.py",
     "old_failure": "initializer did not supply the behavior comparison command",
     "command": ["python", "tests/test_behavior.py", "BehaviorTest.test_expected_failure_preserve_and_no_worktree_mutation"]
+  },
+  {
+    "id": "bugfix-receipt",
+    "kind": "change",
+    "basis": "修复过的 bug 要沉淀为自动检查，已标记修复必须有关联回归证据",
+    "expect": "完整套件已通过时，缺少该修复的记录仍会失败；复用真实回归后可通过，错误诊断或缺少测试会失败",
+    "test": "tests/test_behavior.py",
+    "command": ["python", "tests/test_behavior.py", "BehaviorTest.test_delivery_requires_real_old_and_current_results_for_linked_bug"],
+    "old_failure": "bugfix with no linked regression passed delivery"
+  },
+  {
+    "id": "confirmed-scope",
+    "kind": "change",
+    "basis": "人和 AI 在高代价实现前对齐，验收变化可追溯到人的决定",
+    "expect": "只在有来源的确认与本次范围一致时准许开工，保护场景被改写后原确认失效",
+    "test": "tests/test_behavior.py",
+    "command": ["python", "tests/test_behavior.py", "BehaviorTest.test_high_impact_scope_requires_human_source_and_reconfirmation_on_changes"],
+    "old_failure": "initializer did not supply the delivery check"
   },
   {
     "id": "preserve-custom-ci",

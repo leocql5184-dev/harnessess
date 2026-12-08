@@ -67,6 +67,160 @@ class BehaviorTest(unittest.TestCase):
         (self.root / "tools/harness-suite.json").write_text(
             json.dumps(dict(stage=stage, commands=commands, reason=reason)), encoding="utf-8")
 
+    def receipt(self, **fields):
+        self.record = "docs/exec-plans/changes/retry.json"
+        path = self.root / self.record
+        path.parent.mkdir(parents=True, exist_ok=True)
+        data = dict(work_item="test/import#17", type="bugfix", change=["dedup"], preserve=["new-job"])
+        data.update(fields)
+        path.write_text(json.dumps(data), encoding="utf-8")
+
+    def delivery(self, *args, code=0):
+        tool = self.root / "tools/check_delivery.py"
+        if not tool.is_file():
+            self.fail("initializer did not supply the delivery check")
+        return self.call(sys.executable, tool, *args, code=code)
+
+    def test_delivery_requires_real_old_and_current_results_for_linked_bug(self):
+        self.configure("active", [["python", "tests/accept.py", "new"]])
+        self.verify("run")  # The existing suite is green with no record for this specific bug.
+        if not (self.root / "tools/check_delivery.py").exists():
+            self.fail("bugfix with no linked regression passed delivery")
+        self.assertIn("matching delivery", self.delivery("ci", "--require", "bugfix", "--base", "HEAD", code=1))
+        self.receipt()
+        self.assertIn("baseline(", self.delivery("ci", "--require", "bugfix", "--base", "HEAD"))
+        self.receipt(change=[])
+        self.assertIn("change for a bugfix", self.delivery("verify", self.record, "--base", "HEAD", code=1))
+        self.receipt(change=["absent"])
+        self.assertIn("unknown acceptance", self.delivery("verify", self.record, "--base", "HEAD", code=1))
+        # An already registered preserve case can serve as this repair's change case.
+        self.cases[0]["kind"] = "preserve"
+        del self.cases[0]["old_failure"]
+        self.save()
+        self.receipt(old_failure={"dedup": "duplicate retry"})
+        self.delivery("verify", self.record, "--base", "HEAD")
+        self.receipt(old_failure={"dedup": "other error"})
+        self.assertIn("unexpected comparison", self.delivery("verify", self.record, "--base", "HEAD", code=1))
+        self.tests.unlink()
+        self.assertIn("missing test", self.delivery("verify", self.record, "--base", "HEAD", code=1))
+
+    def test_manual_evidence_and_missing_baseline_remain_visible(self):
+        self.receipt(change=["layout"], preserve=[])
+        self.assertIn("exact quote", self.delivery("verify", self.record, code=1))
+        evidence = self.root / "device.md"
+        evidence.write_text("2026-12-07: All labels visible at 200% on device A.\n", encoding="utf-8")
+        self.receipt(change=["layout"], preserve=[], manual_evidence={"layout": {
+            "file": "device.md", "quote": evidence.read_text(encoding="utf-8").strip()}})
+        out = self.delivery("verify", self.record)
+        self.assertIn("MANUAL ONLY", out)
+        self.assertIn("device needed", out)
+        self.receipt()
+        self.assertIn("baseline_gap", self.delivery("verify", self.record, code=1))
+        self.receipt(baseline_gap="The pre-import source tree was lost.")
+        self.assertIn("CURRENT ONLY", self.delivery("verify", self.record))
+        self.app.write_text("def rows(jobs):\n    return 0\n", encoding="utf-8")
+        self.assertIn("current command failed", self.delivery("verify", self.record, code=1))
+
+    def test_high_impact_scope_requires_human_source_and_reconfirmation_on_changes(self):
+        source = self.root / "brief.md"
+        source.write_text("Keep separate jobs. Collapse only retries.\n", encoding="utf-8")
+        decisions = [{"file": "brief.md", "quote": "Keep separate jobs. Collapse only retries.",
+                      "decision": "Use job identity.", "covers": ["dedup", "new-job"]}]
+        self.receipt(risks=["public-api"], decisions=decisions)
+        self.tests.unlink()  # Before implementation the planned test does not need to exist yet.
+        preview = self.delivery("preview", self.record)
+        for expected in ("change dedup", "preserve new-job", "observe:", decisions[0]["quote"]):
+            self.assertIn(expected, preview)
+        stamp = preview.split("Scope ID: ")[1].splitlines()[0]
+        self.assertIn("human confirmation", self.delivery("plan", self.record, code=1))
+        confirmation = {"file": "brief.md", "quote": "确认 " + stamp, "by": "Owner", "reference": "Issue 17 comment 2"}
+        self.receipt(risks=["public-api"], decisions=decisions, confirmation=confirmation)
+        self.assertIn("cited line", self.delivery("plan", self.record, code=1))
+        with source.open("a", encoding="utf-8") as stream:
+            stream.write(confirmation["quote"] + "\n")
+        self.assertIn("Confirmed: Owner", self.delivery("plan", self.record))
+        confirmation["quote"] = "同意按清单实施"
+        self.receipt(risks=["public-api"], decisions=decisions, confirmation=confirmation)
+        with source.open("a", encoding="utf-8") as stream:
+            stream.write("Scope ID: " + stamp + "\n" + confirmation["quote"] + "\n")
+        self.assertIn("Confirmed: Owner", self.delivery("plan", self.record))
+        self.cases[0]["old_failure"] = "more specific diagnostic collected during reproduction"
+        self.save()
+        self.assertIn("Confirmed: Owner", self.delivery("plan", self.record))
+        self.cases[1]["expect"] = "merge distinct jobs too"
+        self.save()
+        self.assertIn("current scope", self.delivery("plan", self.record, code=1))
+        decisions[0]["covers"] = ["dedup"]
+        self.receipt(risks=["public-api"], decisions=decisions, confirmation=confirmation)
+        self.assertIn("decision source", self.delivery("preview", self.record, code=1))
+
+    def test_pull_request_and_each_linked_issue_match_their_own_delivery(self):
+        self.receipt()
+        event = {"repository": {"full_name": "test/import"}, "pull_request": {
+            "number": 21, "body": "", "base": {"sha": self.git("rev-parse", "HEAD").strip()},
+            "labels": [{"name": "bugfix"}]}}
+        payload = self.root / "event.json"
+        payload.write_text(json.dumps(event), encoding="utf-8")
+        self.assertIn("matching delivery", self.delivery("ci", "--event-file", payload, code=1))
+        issue = {"number": 17, "repository": {"nameWithOwner": "test/import"},
+                 "labels": {"totalCount": 1, "nodes": [{"name": "BugFix"}]}}
+        refs = {"nodes": [issue]}
+        pages = [{"data": {"repository": {"pullRequest": {"closingIssuesReferences": refs}}}}]
+        issues = self.root / "issues.json"
+        issues.write_text(json.dumps(pages), encoding="utf-8")
+        self.delivery("ci", "--event-file", payload, "--linked-issues", issues)
+        refs["nodes"].append(dict(issue, number=18))
+        issues.write_text(json.dumps(pages), encoding="utf-8")
+        self.assertIn("test/import#18", self.delivery("ci", "--event-file", payload, "--linked-issues", issues, code=1))
+        event["pull_request"]["body"] = "Harness-Delivery: " + self.record
+        payload.write_text(json.dumps(event), encoding="utf-8")
+        self.delivery("ci", "--event-file", payload)
+
+    def test_push_rechecks_updated_record_against_pinned_base_and_skips_history(self):
+        base = self.git("rev-parse", "HEAD").strip()
+        self.receipt(base=base)
+        self.git("add", ".")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "repair")
+        self.assertIn("Verified 0 changed", self.delivery("ci", "--base", "HEAD"))
+        event = self.root / "event.json"
+        event.write_text(json.dumps({"before": "0" * 40, "after": self.git("rev-parse", "HEAD").strip(),
+                                     "commits": []}), encoding="utf-8")
+        self.assertIn("no delivered commits", self.delivery("ci", "--event-file", event))
+        self.receipt(base=base, note="Record checked after the first push")
+        self.assertIn("current=0", self.delivery("ci", "--base", "HEAD"))
+        self.receipt(base="HEAD")
+        self.assertIn("full Git commit", self.delivery("ci", "--base", "HEAD", code=1))
+
+    def test_new_bugfix_pr_cannot_reuse_red_from_an_already_merged_repair(self):
+        broken = self.git("rev-parse", "HEAD").strip()
+        self.git("add", ".")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "previous repair")
+        fixed = self.git("rev-parse", "HEAD").strip()
+        self.receipt(work_item="test/import#23", base=broken)
+        event = {"repository": {"full_name": "test/import"}, "pull_request": {
+            "number": 23, "base": {"sha": fixed}, "labels": [{"name": "bugfix"}]}}
+        payload = self.root / "event.json"
+        payload.write_text(json.dumps(event), encoding="utf-8")
+        out = self.delivery("ci", "--event-file", payload, code=1)
+        self.assertIn(f"baseline({fixed[:10]})=0", out)
+        self.assertIn("unexpected comparison", out)
+
+    def test_setup_prepares_baseline_dependencies_in_the_isolated_checkout(self):
+        self.tests.write_text("import local_test_dep\n" + self.tests.read_text(encoding="utf-8"), encoding="utf-8")
+        dependency = self.tests.parent / "local_test_dep.py"
+        dependency.write_text("ready = True\n", encoding="utf-8")
+        out = self.verify("compare", "--base", "HEAD", "dedup", code=1)
+        self.assertIn("ModuleNotFoundError", out)
+        setup = ["python", "-c", "from pathlib import Path; Path('tests').mkdir(exist_ok=True); "
+                                 "Path('tests/local_test_dep.py').touch()"]
+        config = self.root / "tools/harness-suite.json"
+        config.write_text(json.dumps({"stage": "active", "commands": [["python", "tests/accept.py", "new"]],
+                                      "baseline_setup": [setup]}), encoding="utf-8")
+        self.assertIn("current=0", self.verify("compare", "--base", "HEAD", "dedup"))
+        self.assertEqual(dependency.read_text(encoding="utf-8"), "ready = True\n")
+        config.write_text(json.dumps({"baseline_setup": [["python", "-c", "raise SystemExit(2)"]]}), encoding="utf-8")
+        self.assertIn("baseline setup failed", self.verify("compare", "--base", "HEAD", "dedup", code=1))
+
     def test_expected_failure_preserve_and_no_worktree_mutation(self):
         if not self.tool.is_file():
             self.fail("initializer did not supply the behavior comparison command")

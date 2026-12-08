@@ -1,7 +1,13 @@
 name: Project knowledge
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, labeled, unlabeled]
+  workflow_dispatch:
 permissions:
   contents: read
+  issues: read
+  pull-requests: read
 jobs:
   knowledge:
     runs-on: ubuntu-latest
@@ -9,11 +15,30 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Read labels on issues this pull request closes
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh api graphql --paginate --slurp -F owner='{owner}' -F repo='{repo}' -F number="$NUMBER" \
+            -F query=@tools/closing-issues.graphql > "$RUNNER_TEMP/harness-issues.json"
+      # Prepare the project's runtime and locked dependencies here, before either behavior check.
+      - name: Check delivery evidence
+        shell: bash
+        run: |
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            args+=(--linked-issues "$RUNNER_TEMP/harness-issues.json")
+          fi
+          set -o pipefail
+          python -B -X utf8 tools/check_delivery.py ci "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
       - run: python tools/check_harness.py --ready
-      # Install the target project's runtime and locked dependencies before this step.
       - name: Run regression suite and acceptance scenarios
         if: ${{ !cancelled() }}
         run: python tools/verify_behavior.py run
