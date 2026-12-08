@@ -62,6 +62,10 @@ flowchart TD
 
 生成的 CI 运行知识库检查、行为测试和有基线的差异审查。接入其他 CI 时使用相同命令。审查默认在作业摘要中报告线索，项目可用 `review --strict` 将线索升级为阻断项。
 
+## 独立的文档审查技能
+
+本仓库还提供可独立安装的 `$docs-review`。它复用 gdl1605 的原版技能，增加跨对话恢复和纯脚本文档 CI。完整审查由使用者显式触发。将 `skills/docs-review` 放入个人技能目录即可使用。[来源与版本](skills/docs-review/UPSTREAM.md) · [交接与 CI 用法](skills/docs-review/references/handoff-and-ci.md)
+
 ## 开发验证
 
 本仓库的 CI 使用同一行为检查器，在 Linux 和 Windows 上运行全套测试及[已登记的项目行为](docs/product-specs/behavior-verification.md)。

@@ -1,0 +1,27 @@
+name: docs-review
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan-and-test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Scan project documentation
+        run: python skills/docs-review/scripts/scan_docs.py --repo-root . --ci
+      - name: Run upstream and extension regression tests
+        run: python -m unittest discover -s skills/docs-review/scripts/tests -v
