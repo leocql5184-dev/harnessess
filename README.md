@@ -22,12 +22,29 @@ python "../my-project/tools/check_harness.py" --ready
 
 第一条生成根导航、架构地图、`docs/` 知识库和独立检查器。第二条核对结构、索引、链接与执行计划。第三条要求写清项目事实、适用性及依据，刚初始化的空模板会提示待补全项。项目行为另由项目自己的测试或验收步骤验证。
 
-使用 GitHub Actions 的项目可在初始化命令末尾加 `--github-ci`。其他 CI 可以直接执行 `python tools/check_harness.py --ready`。
+使用 GitHub Actions 的项目可在初始化命令末尾加 `--github-ci`。首次执行前按项目已有做法安装依赖并配置测试命令。已有项目可运行初始化器并指定 `--upgrade`，启用 GitHub 作业时同时加 `--github-ci`。升级仅替换与上个发布版本完全匹配的模板。对标记为 `keep (compare existing)` 的定制入口和 CI，将新版的导航、测试和差异审查步骤合并到现有文件。
+
+## 从需求对齐到回归保护
+
+在方案定稿前核对需求与旧承诺。只有不同解释会改变行为、范围或验收时，Grill-me 才带着具体场景提问。讨论结果写在原产品规格，能自动验证的场景链接实际测试。明确的 bug 直接复现、修复并加入长期回归。
+
+在目标项目根目录执行以下命令。各项配置、人工验证和没有历史基线时的处理见[行为验收规范](skills/harnessess/assets/project/docs/ACCEPTANCE.md)。
+
+| 命令 | 作用 |
+| --- | --- |
+| `python tools/verify_behavior.py list` | 检查和列出决定、规格、预期行为到测试的追溯关系 |
+| `python tools/verify_behavior.py run` | 运行项目常规测试与长期验收，人工项单列 |
+| `python tools/verify_behavior.py compare --base <提交> <场景ID> ...` | 验证本次 change 旧红新绿、preserve 两端都绿 |
+| `python tools/verify_behavior.py review --base <提交>` | 指出测试删除、疑似跳过、断言或已登记承诺变化；高风险项进入独立复核 |
+
+生成的 CI 运行知识库检查、行为测试和有基线的差异审查。接入其他 CI 时使用相同命令。审查默认在作业摘要中报告线索，项目可用 `review --strict` 将线索升级为阻断项。
 
 ## 开发验证
 
+本仓库的 CI 使用同一行为检查器，在 Linux 和 Windows 上运行全套测试及[已登记的项目行为](docs/product-specs/behavior-verification.md)。
+
 ```shell
-python -B -X utf8 tests/test_harnessess.py -v
+python -B -X utf8 -m unittest discover -s tests -v
 ```
 
 模板保留原文章中的示例路径，数据库、前端和具体工具链按项目填写适用性。文档状态、来源指纹及检查脚本属于 harnessess 的实现。[技能说明](skills/harnessess/SKILL.md) · [执行计划参考](https://developers.openai.com/cookbook/articles/codex_exec_plans)

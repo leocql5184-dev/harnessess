@@ -1,0 +1,28 @@
+name: harnessess tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  regression:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -B -X utf8 skills/harnessess/assets/project/tools/verify_behavior.py --root . run
+      - name: Review test changes
+        if: ${{ !cancelled() }}
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        shell: bash
+        run: |
+          if [[ -n "$BASE" && ! "$BASE" =~ ^0+$ ]]; then
+            set -o pipefail
+            python -X utf8 skills/harnessess/assets/project/tools/verify_behavior.py --root . review --base "$BASE" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi

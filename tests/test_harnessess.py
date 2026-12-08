@@ -66,6 +66,24 @@ class HarnessessTest(unittest.TestCase):
         self.assertEqual(list(workflows.iterdir()), [old_job])
         self.assertEqual(old_job.read_bytes(), b"# Customized legacy job\n")
 
+    def test_upgrade_changes_only_released_templates(self):
+        ci = self.root / ".github/workflows/harnessess.yml"
+        ci.parent.mkdir(parents=True)
+        previous = ("name: Project knowledge\non: [push, pull_request, workflow_dispatch]\n"
+                    "permissions:\n  contents: read\njobs:\n  knowledge:\n    runs-on: ubuntu-latest\n"
+                    "    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n"
+                    "        with:\n          python-version: '3.12'\n"
+                    "      - run: python tools/check_harness.py --ready\n")
+        ci.write_bytes(previous.replace("\n", "\r\n").encode())
+        agents = self.root / "AGENTS.md"
+        agents.write_bytes(b"Local rules\n")
+        self.run_cli(SKILL / "scripts/init.py", self.root, "--github-ci")
+        self.assertEqual(ci.read_text(encoding="utf-8"), previous)
+        self.run_cli(SKILL / "scripts/init.py", self.root, "--upgrade", "--github-ci")
+        self.assertIn("verify_behavior.py run", ci.read_text(encoding="utf-8"))
+        self.assertEqual(agents.read_bytes(), b"Local rules\n")
+        self.assertNotIn("upgrade:", self.run_cli(SKILL / "scripts/init.py", self.root, "--upgrade", "--github-ci"))
+
     def test_conflicting_ancestor_stops_before_writing(self):
         conflict = self.root.parent / "existing"
         conflict.mkdir()

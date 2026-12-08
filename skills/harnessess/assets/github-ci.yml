@@ -7,7 +7,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python tools/check_harness.py --ready
+      # Install the target project's runtime and locked dependencies before this step.
+      - name: Run regression suite and acceptance scenarios
+        if: ${{ !cancelled() }}
+        run: python tools/verify_behavior.py run
+      - name: Review changes to tests and acceptance
+        if: ${{ !cancelled() }}
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        shell: bash
+        run: |
+          if [[ -z "$BASE" || "$BASE" =~ ^0+$ ]]; then
+            echo "No previous revision supplied for diff review." >> "$GITHUB_STEP_SUMMARY"
+          else
+            set -o pipefail
+            python tools/verify_behavior.py review --base "$BASE" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi

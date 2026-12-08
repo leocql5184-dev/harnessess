@@ -1,0 +1,5 @@
+{
+  "stage": "active",
+  "commands": [["python", "-B", "-X", "utf8", "-m", "unittest", "discover", "-s", "tests", "-v"]],
+  "reason": ""
+}

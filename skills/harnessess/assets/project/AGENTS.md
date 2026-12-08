@@ -10,12 +10,15 @@
 | 界面实现、交互验证 | [前端指南](docs/FRONTEND.md) |
 | 复杂任务的进度、决策和验收 | [执行计划说明](docs/PLANS.md) · [技术债](docs/exec-plans/tech-debt-tracker.md) |
 | 项目检查命令、证据和差距 | [质量记录](docs/QUALITY_SCORE.md) |
+| 需求有歧义、修 bug、保护旧行为、审查测试差异 | [行为验收规范](docs/ACCEPTANCE.md) |
 | 运行、诊断、恢复与数据边界 | [可靠性](docs/RELIABILITY.md) · [安全](docs/SECURITY.md) |
 | 数据结构和外部资料 | [数据结构](docs/generated/db-schema.md) · [参考资料](docs/references/) |
 
 开始任务时核对规格、实现和当前计划。需求或架构变化时，同步更新对应页面和索引。将复杂任务的进度写进仓库，交接时留下可执行的验收步骤。
 
 在仓库根目录运行 `python tools/check_harness.py --ready`。它检查知识库状态。项目行为另按质量记录中的命令验证。
+
+行为变更先核对原始需求、现行规格和测试。仅在关键决定未定时带场景追问。将决定与 change/preserve 验收写回规格，修复可复现 bug 时保留长期回归用例。运行 `python tools/verify_behavior.py run`；相对本轮基线运行 `review --base <提交>`，按行为验收规范处理测试弱化与高风险变更。
 
 ## 维护约定
 

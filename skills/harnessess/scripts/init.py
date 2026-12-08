@@ -1,14 +1,22 @@
 """Materialize the published repository layout without replacing existing files."""
 
 import argparse
+import hashlib
 import os
+import tempfile
 from pathlib import Path
 
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
+PREVIOUS = {
+    "github-ci.yml": "21eff09ace1656d087dfe0bd2a7d454b90bca40d6e8e7f0f18274324cfbd2dc9",
+    "project/AGENTS.md": "7a5e6204200f04738b7e1ff6874b7060ac346619335ecc356367d2cf3b2adb46",
+    "project/docs/PLANS.md": "e3e1c82c23d59c3230ccaaed7223f8bfe68abbd12774e8fdfbd5d45b6bcd48c3",
+    "project/docs/QUALITY_SCORE.md": "6dd884d8ac082022bd083e142cd6706914a5ee3adb1354f83e6044a91ae056c7",
+}
 
 
-def initialize(root, github_ci):
+def initialize(root, github_ci, upgrade=False):
     template = ASSETS / "project"
     sources = [(p, p.relative_to(template)) for p in sorted(template.rglob("*"))
                if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc"]
@@ -39,7 +47,22 @@ def initialize(root, github_ci):
             with dest.open("xb") as out:
                 out.write(data)
         except FileExistsError:
-            status = "keep" if dest.read_bytes() == data else "keep (compare existing)"
+            existing = dest.read_bytes().replace(b"\r\n", b"\n")
+            prior = PREVIOUS.get(source.relative_to(ASSETS).as_posix())
+            if existing == data.replace(b"\r\n", b"\n"):
+                status = "keep"
+            elif upgrade and hashlib.sha256(existing).hexdigest() == prior:
+                with tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as tmp:
+                    pending = Path(tmp.name)
+                try:
+                    pending.write_bytes(data)
+                    pending.chmod(dest.stat().st_mode)
+                    os.replace(pending, dest)
+                finally:
+                    pending.unlink(missing_ok=True)
+                status = "upgrade"
+            else:
+                status = "keep (compare existing)"
         else:
             status = "create"
         print(f"{status}: {relative.as_posix()}")
@@ -49,9 +72,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path, help="target project directory")
     parser.add_argument("--github-ci", action="store_true", help="include a GitHub Actions check")
+    parser.add_argument("--upgrade", action="store_true", help="also update matching unmodified released templates")
     args = parser.parse_args()
     try:
-        initialize(args.root.resolve(), args.github_ci)
+        initialize(args.root.resolve(), args.github_ci, args.upgrade)
     except (OSError, RuntimeError, ValueError) as exc:
         parser.exit(1, f"init: {exc}\n")
 
