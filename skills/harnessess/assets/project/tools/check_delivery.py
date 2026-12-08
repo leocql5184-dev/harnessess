@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # Calling the standalone tool should not add files to the target project.
-from verify_behavior import catalog, commit, compare, content, git, inside, run_test
+from verify_behavior import catalog, commit, compare, content, git, inside, run_scenario
 
 
 DIRECTORY = "docs/exec-plans/changes"
@@ -78,7 +78,7 @@ def review_scope(root, receipt, data, risks, selected, mode):
     if not isinstance(decisions, list) or not decisions:
         raise ValueError("high-impact work needs source-backed decisions")
     # Bind the human's agreement to behavior and observation, not later implementation diagnostics.
-    scenario_fields = ("kind", "basis", "expect", "command", "manual", "gap")
+    scenario_fields = ("kind", "basis", "expect", "command", "manual", "gap", "entry")
     scenarios = {key: {k: row[k] for k in scenario_fields if k in row} for key, row in selected.items()}
     scope = {"work_item": data["work_item"], "type": data["type"], "risks": sorted(risks), "decisions": [],
              "scenarios": scenarios}
@@ -104,6 +104,11 @@ def review_scope(root, receipt, data, risks, selected, mode):
     for key, row in scenarios.items():
         method = row.get("command") or row["manual"]
         print(f"{row['kind']} {key}: {row['expect']} | basis: {row['basis']} | observe: {method}")
+        if "entry" in row:
+            entry = row["entry"]
+            print(f"Entry: {entry['via']}")
+            if "output_line" in entry:
+                print(f"Run: {entry.get('command', method)} | expect output: {entry['output_line']}")
         if "gap" in row:
             print("Manual gap: " + row["gap"])
     if "scope_note" in scope:
@@ -147,7 +152,7 @@ def verify_cases(root, receipt, data, selected, base):
         raise ValueError("provide --base for comparison, or baseline_gap when no historical baseline exists")
     print(f"CURRENT ONLY | baseline gap: {data['baseline_gap']}")
     for key, row in automated.items():
-        result = run_test(row["command"], root)
+        result = run_scenario(row, root)
         if result.returncode:
             raise ValueError(f"{key}: current command failed\n{result.stdout}")
 

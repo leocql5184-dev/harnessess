@@ -72,6 +72,19 @@ def catalog(root, check_files=True):
                     raise ValueError(f"duplicate or invalid scenario id: {key}")
                 if row.get("kind") not in ("change", "preserve"):
                     raise ValueError(f"{key}: kind must be change or preserve")
+                if "entry" in row:
+                    entry = row["entry"]
+                    fields = {"via"} if "manual" in row else {"via", "output_line"}
+                    allowed = fields if "manual" in row else fields | {"command"}
+                    if (not isinstance(entry, dict) or not fields <= set(entry) <= allowed
+                            or not content(entry["via"])):
+                        raise ValueError(f"{key}: entry needs {', '.join(sorted(fields))}")
+                    if "command" in entry:
+                        command(entry["command"])
+                    if "output_line" in entry:
+                        line = entry["output_line"]
+                        if not content(line) or line.splitlines() != [line]:
+                            raise ValueError(f"{key}: entry.output_line must be one observable output line")
                 if "manual" in row:
                     if not content(row["manual"]) or not content(row.get("gap")) or any(
                             k in row for k in ("command", "test", "fixtures", "old_failure")):
@@ -90,7 +103,7 @@ def catalog(root, check_files=True):
     return records
 
 
-def run_test(args, root):
+def run_test(args, root, entries=()):
     argv = list(args)
     env = os.environ.copy()
     if argv[0] == "python":
@@ -101,8 +114,40 @@ def run_test(args, root):
     if executable:
         argv[0] = executable
     print(f"RUN {args!r}", flush=True)
-    return subprocess.run(argv, cwd=root, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                          text=True, encoding="utf-8", errors="replace")
+    result = subprocess.run(argv, cwd=root, env=env, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE if entries else subprocess.STDOUT,
+                            text=True, encoding="utf-8", errors="replace")
+    if entries:
+        observed = result.stdout.splitlines()
+        if result.stderr:
+            result.stdout += "\n" + result.stderr
+        if not result.returncode:
+            for row in entries:
+                entry = row["entry"]
+                if entry["output_line"] not in observed:
+                    result.returncode = 1
+                    result.stdout += f"\n{row['id']}: missing entry output {entry['output_line']!r}\n"
+                else:
+                    print(f"OBSERVED {row['id']} via {entry['via']}: {entry['output_line']}")
+    return result
+
+
+def scenario_commands(rows, commands=()):
+    # A shared test driver can prove several entry points in one invocation.
+    checks = {args: [] for args in commands}
+    for row in rows:
+        checks.setdefault(command(row["command"]), [])
+        if "entry" in row:
+            checks.setdefault(command(row["entry"].get("command", row["command"])), []).append(row)
+    return checks
+
+
+def run_scenario(row, root):
+    for args, entries in scenario_commands([row]).items():
+        result = run_test(args, root, entries)
+        if result.returncode:
+            break
+    return result
 
 
 def suite(root, records):
@@ -110,10 +155,14 @@ def suite(root, records):
     if not isinstance(config, dict) or not isinstance(config.get("commands"), list):
         raise ValueError("configure stage and commands in tools/harness-suite.json")
     commands = [command(item) for item in config["commands"]]
-    automated = [command(row["command"]) for row in records.values() if "command" in row]
+    automated = [row for row in records.values() if "command" in row]
+    require_entry = config.get("require_entry", False)
+    if not isinstance(require_entry, bool):
+        raise ValueError("require_entry must be true or false")
     for key, row in records.items():
         if "manual" in row:
-            print(f"MANUAL {key} ({row['page']}): {row['manual']} | gap: {row['gap']}")
+            via = f" via {row['entry']['via']}" if "entry" in row else ""
+            print(f"MANUAL {key}{via} ({row['page']}): {row['manual']} | gap: {row['gap']}")
     if config.get("stage") == "planning":
         if commands or automated or not content(config.get("reason")):
             raise ValueError("planning requires a reason and no executable checks")
@@ -121,9 +170,17 @@ def suite(root, records):
         return
     if config.get("stage") != "active" or not commands:
         raise ValueError("configure an active project test suite, or declare planning with a reason")
+    entry_count = sum("entry" in row for row in automated)
+    manual_entries = sum("entry" in row and "manual" in row for row in records.values())
+    print(f"Entry coverage: {entry_count} automated, {manual_entries} manual; "
+          f"{len(records) - entry_count - manual_entries} scenario(s) without a registered entry")
+    if not entry_count and not manual_entries:
+        print("ENTRY GAP: no user-facing journey registered")
+        if require_entry:
+            raise ValueError("register a core user entry in the product spec")
     failed = []
-    for args in dict.fromkeys(commands + automated):
-        result = run_test(args, root)
+    for args, entries in scenario_commands(automated, commands).items():
+        result = run_test(args, root, entries)
         print(result.stdout, end="")
         if result.returncode:
             failed.append(args)
@@ -198,9 +255,8 @@ def compare(root, records, ref, ids):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(inside(root, name), target)
         for row in selected:
-            args = command(row["command"])
-            before = run_test(args, old)
-            after = run_test(args, root)
+            before = run_scenario(row, old)
+            after = run_scenario(row, root)
             key = row["id"]
             print(f"{key} baseline({base[:10]})={before.returncode} current={after.returncode}")
             expected = before.returncode == 0 if row["kind"] == "preserve" else (
@@ -215,12 +271,19 @@ ASSERT = re.compile(r"\b(assert\w*|expect|should\w*|verify\w*|require|check\w*)\
 SKIP = re.compile(r"\b(skip\w*|xfail|xit|xdescribe|ignore[d]?|disabled|todo)\b", re.I)
 
 
-def registered_command(row):
+def registered_command(row, args=None):
     # Normalize only the script/path argument of an otherwise identical invocation,
     # including pytest's file::test form. Preserve the selected test and its arguments.
     path = row["test"]
     return ["<test>" + arg[len(path):] if arg == path or arg.startswith(path + "::") else arg
-            for arg in row["command"]]
+            for arg in (row["command"] if args is None else args)]
+
+
+def entry_contract(row):
+    entry = row.get("entry")
+    if entry and "command" in row:
+        return dict(entry, command=registered_command(row, entry.get("command")))
+    return entry
 
 
 def protection_approval(root, scope, github_repo, approval_file):
@@ -288,9 +351,11 @@ def review(root, records, args):
                         withdrawals["scenario " + key] = [prior, now]
                     elif "test" in prior and "test" in now and registered_command(prior) != registered_command(now):
                         withdrawals["command " + key] = [prior["command"], now["command"]]
+                    if now is not None and "entry" in prior and entry_contract(prior) != entry_contract(now):
+                        withdrawals["entry " + key] = [prior["entry"], now.get("entry")]
                     if now is None or any(prior.get(k) != now.get(k) for k in
                                           ("kind", "basis", "expect", "test", "command", "manual",
-                                           "fixtures", "old_failure", "gap")):
+                                           "fixtures", "old_failure", "gap", "entry")):
                         findings.add(f"Review removed or revised acceptance: {key}")
     watched = set()
     for key, prior in historical.items():
@@ -362,6 +427,13 @@ def main():
             for key, row in records.items():
                 print(f"{key} [{row['kind']}] {row['basis']} -> {row['page']}: {row['expect']} -> "
                       f"{row.get('test') or 'MANUAL'}")
+                entry = row.get("entry")
+                if entry:
+                    print(f"  ENTRY {entry['via']} -> {entry.get('command') or row.get('command') or row['manual']}")
+                    if "output_line" in entry:
+                        print(f"  EXPECT {entry['output_line']}")
+                else:
+                    print("  ENTRY unregistered")
         elif args.mode == "run":
             suite(root, records)
         elif args.mode == "compare":

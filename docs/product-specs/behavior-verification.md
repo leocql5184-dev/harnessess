@@ -10,10 +10,27 @@
 
 以下通过真实命令验证。对照输入、旧版失败原因、人工项和运行结果的解释见[项目用行为验收规范](../../skills/harnessess/assets/project/docs/ACCEPTANCE.md)。
 
+用户选定了三项改进。关键功能要从使用者的入口追溯到预期和证据，并在正常 CI 中跑该入口。容易混淆分析与执行时先用一句话复述本轮交付物和操作范围，明确的委托沿原流程推进。典型对话是先要求“只看看怎么改”，交付只读建议，再按“可以，按这个方案改”实施已讨论的范围。
+
 ```harness-acceptance
 [
   {
+    "id": "verify-user-entry",
+    "kind": "change",
+    "basis": "使用者要求将关键功能的真实入口接入已有验收和 CI",
+    "expect": "生成项目的 CI 能拦住未接通的导出命令、错误内容和仅打印到标准错误的结果，接通后读到约定的导出行",
+    "test": "tests/test_workflow_integration.py",
+    "command": ["python", "tests/test_workflow_integration.py", "WorkflowIntegrationTest.test_ci_exercises_registered_export_entry"],
+    "entry": {
+      "via": "生成项目的 CI → tools/verify_behavior.py run → 示例项目的导出命令",
+      "command": ["python", "tests/test_workflow_integration.py", "WorkflowIntegrationTest.test_ci_exercises_registered_export_entry"],
+      "output_line": "Verified export through the generated CI command"
+    },
+    "old_failure": "disconnected export passed entry verification"
+  },
+  {
     "id": "project-docs-ci",
+    "entry": {"via": "生成项目 CI → tools/scan_docs.py --ci", "output_line": "CI detected the archived plan and cleared the corrected index"},
     "kind": "change",
     "basis": "使用者要求每个项目继承纯脚本文档检查并识别 OpenAI 式计划目录",
     "expect": "只安装主技能生成的新项目命中归档误列，手动审查和 CI 报出同一条发现，正确归档通过",
@@ -23,6 +40,7 @@
   },
   {
     "id": "confirm-withdrawn-protection",
+    "entry": {"via": "PR 检查 → verify_behavior.py review", "output_line": "Review required confirmation for the withdrawn protection"},
     "kind": "change",
     "basis": "使用者要求撤销已有保护时有人确认，普通测试重构仍能通过",
     "expect": "等价搬迁通过，删除验收和用例时即使剩余套件通过也会阻断，确认绑定当前范围",
@@ -32,6 +50,7 @@
   },
   {
     "id": "discover-review-handoff",
+    "entry": {"via": "AGENTS.md → 审查检查点 list 和 resume", "output_line": "Recovered pending owner decision and next action from the checkpoint"},
     "kind": "change",
     "basis": "使用者要求换人或换对话仍能从项目入口接手",
     "expect": "从生成项目的导航定位检查点命令，新进程能列出并恢复同一轮审查的下一步与待决项",
@@ -41,6 +60,7 @@
   },
   {
     "id": "partial-review-handoff",
+    "entry": {"via": "review_checkpoint.py save 和 resume", "output_line": "Checkpoint reported collaborator drift until reconciliation"},
     "kind": "change",
     "basis": "下一位接手者必须看到其他人对审查证据的更改",
     "expect": "重复保存中途进度仍会报告证据差异，核对原文件和本轮实际写入后才能更新基线",
@@ -50,6 +70,7 @@
   },
   {
     "id": "restructure-existing-project",
+    "entry": {"via": "restructure.py 预览和应用 → 生成项目的验收命令", "output_line": "Migrated project passed its public login check and repeated without changes"},
     "kind": "change",
     "basis": "用户希望说“用 harnessess 重构”即可整理现有仓库的知识，并接入之后的开发",
     "expect": "迁移旧需求、设计与执行计划，保持代码和定制规则，修好路径，运行原测试并可重复接入",
@@ -59,6 +80,7 @@
   },
   {
     "id": "behavior-compare",
+    "entry": {"via": "verify_behavior.py compare", "output_line": "Comparison caught the lost job on the public verification command"},
     "kind": "change",
     "basis": "本次研发工作流需求要求同时验证改变的行为和必须保留的行为",
     "expect": "同一套目标测试识别预期的基线失败、当前通过、误报的失败原因和旧行为受损",
@@ -68,6 +90,7 @@
   },
   {
     "id": "bugfix-receipt",
+    "entry": {"via": "check_delivery.py ci 和 verify", "output_line": "Delivery rejected missing or unrelated bug evidence"},
     "kind": "change",
     "basis": "修复过的 bug 要沉淀为自动检查，已标记修复必须有关联回归证据",
     "expect": "完整套件已通过时，缺少该修复的记录仍会失败；复用真实回归后可通过，错误诊断或缺少测试会失败",
@@ -77,6 +100,7 @@
   },
   {
     "id": "confirmed-scope",
+    "entry": {"via": "check_delivery.py preview 和 plan", "output_line": "Planning rejected confirmation after the protected scope changed"},
     "kind": "change",
     "basis": "人和 AI 在高代价实现前对齐，验收变化可追溯到人的决定",
     "expect": "只在有来源的确认与本次范围一致时准许开工，保护场景被改写后原确认失效",
@@ -86,6 +110,7 @@
   },
   {
     "id": "preserve-custom-ci",
+    "entry": {"via": "scripts/init.py --github-ci", "output_line": "Initialization preserved the customized CI workflow"},
     "kind": "preserve",
     "basis": "已有 harnessess 更名兼容约定：保留项目定制的旧 CI 作业",
     "expect": "重复初始化已有项目时保留旧作业的内容和数量",

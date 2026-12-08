@@ -36,6 +36,42 @@ class WorkflowIntegrationTest(unittest.TestCase):
     def init(self, *flags):
         return self.call(sys.executable, self.skill / "scripts/init.py", self.root, *flags)
 
+    def test_ci_exercises_registered_export_entry(self):
+        self.init("--github-ci")
+        workflow = (self.root / ".github/workflows/harnessess.yml").read_text(encoding="utf-8")
+        step = next(line.split("run:", 1)[1].strip() for line in workflow.splitlines()
+                    if "run:" in line and "tools/verify_behavior.py run" in line)
+        _, *verify = shlex.split(step)
+        (self.root / "exporter.py").write_text("def export(): return 'row-1'\n")
+        (self.root / "test_export.py").write_text("from exporter import export\nassert export() == 'row-1'\n")
+        command = ["python", "test_export.py"]
+        config = self.root / "tools/harness-suite.json"
+        settings = json.loads(config.read_text())
+        settings.update(stage="active", commands=[command])
+        config.write_text(json.dumps(settings))
+        app = self.root / "app.py"
+        app.write_text("raise SystemExit('unknown command: export')\n")
+        spec = self.root / "docs/product-specs/export.md"
+        row = dict(id="export", kind="change", expect="export yields row-1", basis="Export spec",
+                   test="test_export.py", command=command,
+                   entry=dict(via="app.py export", command=["python", "app.py", "export"], output_line="row-1"))
+        spec.write_text("~~~harness-acceptance\n" + json.dumps([row]) + "\n~~~\n")
+        self.call(sys.executable, "test_export.py")
+        disconnected = subprocess.run([sys.executable, *verify], cwd=self.root, env=self.env,
+                                      capture_output=True, text=True, encoding="utf-8")
+        if disconnected.returncode == 0:
+            self.fail("disconnected export passed entry verification")
+        self.assertIn("unknown command: export", disconnected.stdout)
+        app.write_text("import sys\nprint('row-1', file=sys.stderr)\nprint('row-10')\n")
+        self.assertIn("missing entry output", self.call(sys.executable, *verify, code=1))
+        app.write_text("import argparse\nfrom exporter import export\np = argparse.ArgumentParser()\n"
+                       "p.add_argument('command', choices=['export'])\np.parse_args()\nprint(export())\n")
+        self.assertIn("OBSERVED export via app.py export: row-1", self.call(sys.executable, *verify))
+        self.assertIn("app.py export", self.call(sys.executable, verify[0], "list"))
+        spec.unlink()
+        self.assertIn("ENTRY GAP", self.call(sys.executable, *verify, code=1))
+        print("Verified export through the generated CI command")
+
     def test_generated_project_runs_the_same_document_checks(self):
         self.init("--github-ci")
         scan = self.root / "tools/scan_docs.py"
@@ -64,6 +100,7 @@ class WorkflowIntegrationTest(unittest.TestCase):
             self.assertIn(blocker["finding_key"], [f["finding_key"] for f in result["findings"]])
         index.write_text(index.read_text(encoding="utf-8").replace("当前计划", "归档"), encoding="utf-8")
         self.assertFalse(check_ci()["blocking"])
+        print("CI detected the archived plan and cleared the corrected index")
 
     def test_upgrade_indexes_live_plans_and_keeps_project_instructions(self):
         active = self.root / "docs/exec-plans/active"
@@ -109,6 +146,7 @@ class WorkflowIntegrationTest(unittest.TestCase):
         recovered = json.loads(self.call(*checkpoint, "resume", names[0]))
         self.assertEqual(recovered["recorded_stage"], "planning")
         self.assertEqual(recovered["progress"], pending)
+        print("Recovered pending owner decision and next action from the checkpoint")
 
     def test_registered_withdrawal_requires_current_confirmation(self):
         self.init("--github-ci")
@@ -168,6 +206,7 @@ class WorkflowIntegrationTest(unittest.TestCase):
         self.call(*review, "--approval-file", self.root / "self-approval.json", code=1)
         ci = (self.root / ".github/workflows/harnessess.yml").read_text(encoding="utf-8")
         self.assertRegex(ci, r'verify_behavior\.py review --base "\$BASE" --github-repo "\$GITHUB_REPOSITORY"')
+        print("Review required confirmation for the withdrawn protection")
 
     def test_hosted_review_reads_original_human_comment(self):
         from importlib.util import module_from_spec, spec_from_file_location

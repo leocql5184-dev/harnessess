@@ -103,6 +103,7 @@ class BehaviorTest(unittest.TestCase):
         self.assertIn("unexpected comparison", self.delivery("verify", self.record, "--base", "HEAD", code=1))
         self.tests.unlink()
         self.assertIn("missing test", self.delivery("verify", self.record, "--base", "HEAD", code=1))
+        print("Delivery rejected missing or unrelated bug evidence")
 
     def test_manual_evidence_and_missing_baseline_remain_visible(self):
         self.receipt(change=["layout"], preserve=[])
@@ -147,12 +148,18 @@ class BehaviorTest(unittest.TestCase):
         self.cases[0]["old_failure"] = "more specific diagnostic collected during reproduction"
         self.save()
         self.assertIn("Confirmed: Owner", self.delivery("plan", self.record))
+        self.cases[1]["entry"] = dict(via="Import CLI", command=["import-app", "list"], output_line="2 jobs")
+        self.save()
+        self.assertIn("Import CLI", self.delivery("preview", self.record))
+        self.assertIn("current scope", self.delivery("plan", self.record, code=1))
+        del self.cases[1]["entry"]
         self.cases[1]["expect"] = "merge distinct jobs too"
         self.save()
         self.assertIn("current scope", self.delivery("plan", self.record, code=1))
         decisions[0]["covers"] = ["dedup"]
         self.receipt(risks=["public-api"], decisions=decisions, confirmation=confirmation)
         self.assertIn("decision source", self.delivery("preview", self.record, code=1))
+        print("Planning rejected confirmation after the protected scope changed")
 
     def test_pull_request_and_each_linked_issue_match_their_own_delivery(self):
         self.receipt()
@@ -234,6 +241,40 @@ class BehaviorTest(unittest.TestCase):
         self.assertIn("unexpected comparison", self.verify("compare", "--base", "HEAD", "dedup", code=1))
         self.app.write_text("def rows(jobs):\n    return 1\n", encoding="utf-8")
         self.assertIn("lost unrelated job", self.verify("compare", "--base", "HEAD", "new-job", code=1))
+        print("Comparison caught the lost job on the public verification command")
+
+    def test_entry_evidence_is_replayed_and_withdrawal_is_reviewed(self):
+        row = self.cases[1]
+        row["entry"] = dict(via="Import API: rows", output_line="2",
+                            command=["python", "-c", "from app import rows; print(rows(['a','b']))"])
+        self.save()
+        self.assertIn("current=0", self.verify("compare", "--base", "HEAD", "new-job"))
+        self.receipt(baseline_gap="No release baseline")
+        self.assertIn("OBSERVED new-job", self.delivery("verify", self.record))
+        self.git("add", ".")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "entry coverage")
+        row["entry"]["output_line"] = "3"
+        self.save()
+        self.assertIn("unexpected comparison", self.verify("compare", "--base", "HEAD", "new-job", code=1))
+        self.assertIn("missing entry output", self.delivery("verify", self.record, code=1))
+        self.assertIn("Protection withdrawn: entry new-job", self.verify("review", "--base", "HEAD", code=2))
+        del row["entry"]
+        self.save()
+        self.assertIn("Protection withdrawn: entry new-job", self.verify("review", "--base", "HEAD", code=2))
+
+    def test_manual_entry_and_invalid_entry_schema(self):
+        self.cases = [self.cases[2]]
+        self.cases[0]["entry"] = {"via": "Account settings > font size"}
+        self.save()
+        self.configure("active", [["python", "tests/accept.py", "new"]])
+        config = self.root / "tools/harness-suite.json"
+        config.write_text(json.dumps(dict(json.loads(config.read_text()), require_entry=True)))
+        out = self.verify("run")
+        self.assertIn("0 automated, 1 manual", out)
+        self.assertIn("Account settings > font size", out)
+        self.cases[0]["entry"]["command"] = ["python", "unused.py"]
+        self.save()
+        self.assertIn("entry needs via", self.verify("list", code=1))
 
     def test_suite_runs_regressions_and_reports_manual(self):
         self.assertIn("Existing import contract", self.verify("list"))
@@ -242,6 +283,7 @@ class BehaviorTest(unittest.TestCase):
         out = self.verify("run")
         self.assertIn("MANUAL layout", out)
         self.assertEqual(out.count("RUN "), 2)
+        self.assertIn("ENTRY GAP", out)
         self.app.write_text("def rows(jobs):\n    return 1\n", encoding="utf-8")
         self.assertIn("lost unrelated job", self.verify("run", code=1))
         self.configure("planning", [], "No implementation yet")

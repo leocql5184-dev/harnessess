@@ -65,6 +65,7 @@ class HarnessessTest(unittest.TestCase):
         self.run_cli(SKILL / "scripts/init.py", self.root, "--github-ci")
         self.assertEqual(list(workflows.iterdir()), [old_job])
         self.assertEqual(old_job.read_bytes(), b"# Customized legacy job\n")
+        print("Initialization preserved the customized CI workflow")
 
     def test_upgrade_changes_only_released_templates(self):
         ci = self.root / ".github/workflows/harnessess.yml"

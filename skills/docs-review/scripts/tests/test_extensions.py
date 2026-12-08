@@ -186,6 +186,7 @@ class ExtensionTests(unittest.TestCase):
         evidence.write_text(json.dumps({name: {"before": before, "after": after}}), encoding="utf-8")
         self.save("--after", "3", "--updated-writes", evidence)
         self.assertEqual(self.checkpoint("resume", "review")["action"], "applying")
+        print("Checkpoint reported collaborator drift until reconciliation")
 
     def test_completed_bundle_covers_shard_only_files_and_retains_raw_reports(self):
         fixture = upstream_merge.MergeClosureAuditsTests("test_merge_output_accepts_a_fresh_complete_synthesis_report")

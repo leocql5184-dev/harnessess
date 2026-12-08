@@ -59,6 +59,12 @@ class RestructureTest(unittest.TestCase):
         self.write("docs/plans/active/import.md", "# Import plan\n\nOwner: data team.\n")
         self.write("images/model.png", "image fixture")
         self.write("src/app.py", "def login(): return 'ok'\ndef public_id(): return 'notes/Login PRD.md'\n")
+        login = dict(id="login", kind="preserve", basis="Login contract", expect="Login returns ok",
+                     test="tests/test_docs.py", command=["python", "-m", "unittest", "discover", "-s", "tests"],
+                     entry=dict(via="src.app.login()", command=["python", "-c", "from src.app import login; print(login())"],
+                                output_line="ok"))
+        self.write("docs/product-specs/api.md", "# Login API\n\nPublic callers can use src.app.login().\n\n"
+                   "~~~harness-acceptance\n" + json.dumps([login]) + "\n~~~\n")
         self.write("tests/test_docs.py", "from pathlib import Path\nimport unittest\n\nclass TestDocs(unittest.TestCase):\n"
                    "    def test_contract(self):\n        self.assertIn('account contract', "
                    "Path('notes/Login PRD.md').read_text(encoding='utf-8'))\n")
@@ -107,6 +113,7 @@ class RestructureTest(unittest.TestCase):
         after = self.snapshot()
         self.assertEqual(self.migrate("--apply")["files"], [])
         self.assertEqual(self.snapshot(), after)
+        print("Migrated project passed its public login check and repeated without changes")
 
     def test_classification_conflicts_and_stale_preview(self):
         self.write("old/requirements/login.md", "# Login\nFirst requirement.\n")

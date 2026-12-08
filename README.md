@@ -28,6 +28,8 @@ python "../my-project/tools/check_harness.py" --ready
 
 ## 从需求对齐到回归保护
 
+说“先看看怎么改”时，工作流先复述本轮交付范围，给出只读分析。后续说“可以，按这个方案改”，即可接着实施。关键功能在原规格登记用户的真实入口和预期结果。已有项目升级后，在测试套件启用 `require_entry`，通过 `verify_behavior.py list` 查看入口，通过原有 `run` 命令在本地或 CI 验收。可用项目自己的浏览器、HTTP 或文件测试驱动，详见[用户入口示例](skills/harnessess/assets/project/docs/ACCEPTANCE.md#登记核心功能的用户入口)。
+
 在方案定稿前核对需求与旧承诺。只有不同解释会改变行为、范围或验收时，Grill-me 才带着具体场景追问。数据迁移、公共接口兼容、权限边界或取代旧承诺时，把选择与验收例子给人核对后再实施。每次修 bug 都关联实际回归证据。
 
 ```mermaid

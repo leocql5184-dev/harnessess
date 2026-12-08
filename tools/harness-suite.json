@@ -1,5 +1,6 @@
 {
   "stage": "active",
+  "require_entry": true,
   "commands": [["python", "-B", "-X", "utf8", "-m", "unittest", "discover", "-s", "tests", "-v"]],
   "reason": ""
 }
