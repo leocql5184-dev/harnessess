@@ -10,6 +10,8 @@ harnessess 是一个可跨项目使用的 Codex 技能。它按 OpenAI 公开的
 
 接入现有仓库时，初始化器会保留同名文件，技能会比对并整合导航。交接时可以说“使用 $harnessess 巡检知识库，核对近期变更、规格和执行计划”。
 
+**已有项目要统一整理时，在项目根目录打开对话，说「用 harnessess 重构这个项目」。** 技能会从原有需求、设计和执行计划建立迁移清单，迁移内容并修好入口与引用，保留业务源码的框架布局。随后对接原项目的测试和 CI，并验证下次开发可以从 `AGENTS.md` 接手。可单独运行 `python -B -X utf8 skills/harnessess/scripts/restructure.py "../my-project"` 只读查看迁移预览。[重构与验收步骤](skills/harnessess/references/restructure.md)
+
 ## 直接运行
 
 在本仓库根目录执行以下命令，把 `../my-project` 换成目标项目路径。

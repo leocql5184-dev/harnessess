@@ -1,4 +1,4 @@
 interface:
   display_name: "harnessess"
-  short_description: "建立项目知识库，确认高影响范围，核对修复证据并持续运行回归测试"
-  default_prompt: "使用 $harnessess 为当前项目建立知识库，读取项目材料、补全适用内容并运行检查。"
+  short_description: "重构已有项目的知识库，接入持续开发、文档审查和行为回归检查"
+  default_prompt: "用 $harnessess 重构当前项目，整理现有知识库并接通后续开发和验收。"

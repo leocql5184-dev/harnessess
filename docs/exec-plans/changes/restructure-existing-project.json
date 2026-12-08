@@ -1,0 +1,7 @@
+{
+  "work_item": "harnessess: 一句话重构现有项目并接入后续研发",
+  "type": "change",
+  "base": "ce9a712bd314731f02d1e2ce01f64ab17b589822",
+  "change": ["restructure-existing-project"],
+  "preserve": ["preserve-custom-ci"]
+}

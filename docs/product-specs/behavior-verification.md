@@ -49,6 +49,15 @@
     "command": ["python", "skills/docs-review/scripts/tests/test_extensions.py", "ExtensionTests.test_resaving_partial_apply_preserves_drift_until_write_is_reconciled"]
   },
   {
+    "id": "restructure-existing-project",
+    "kind": "change",
+    "basis": "用户希望说“用 harnessess 重构”即可整理现有仓库的知识，并接入之后的开发",
+    "expect": "迁移旧需求、设计与执行计划，保持代码和定制规则，修好路径，运行原测试并可重复接入",
+    "test": "tests/test_restructure.py",
+    "old_failure": "harnessess has no existing-project restructure command",
+    "command": ["python", "tests/test_restructure.py", "RestructureTest.test_one_project_migrates_and_keeps_running"]
+  },
+  {
     "id": "behavior-compare",
     "kind": "change",
     "basis": "本次研发工作流需求要求同时验证改变的行为和必须保留的行为",

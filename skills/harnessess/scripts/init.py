@@ -29,7 +29,7 @@ PREVIOUS = {
 }
 
 
-def initialize(root, github_ci, upgrade=False):
+def template_files(root, github_ci, upgrade=False):
     template = ASSETS / "project"
     sources = [(p, p.relative_to(template)) for p in sorted(template.rglob("*"))
                if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc"]
@@ -58,7 +58,6 @@ def initialize(root, github_ci, upgrade=False):
 
     for source, relative in sources:
         dest = root / relative
-        dest.parent.mkdir(parents=True, exist_ok=True)
         data = source.read_bytes()
         if relative in (plan_index, upstream_index) and not dest.exists():
             entries = []
@@ -70,31 +69,41 @@ def initialize(root, github_ci, upgrade=False):
                 entries.append(f"- [{label}]({quote(name)})")
             if entries:
                 data += ("\n" + "\n".join(entries) + "\n").encode("utf-8")
-        try:
-            with dest.open("xb") as out:
-                out.write(data)
-        except FileExistsError:
-            existing = dest.read_bytes().replace(b"\r\n", b"\n")
+        status = "create"
+        existing = dest.read_bytes() if dest.exists() else None
+        if existing is not None:
+            normalized = existing.replace(b"\r\n", b"\n")
             prior = PREVIOUS.get(source.relative_to(ASSETS).as_posix(), set())
-            if existing == data.replace(b"\r\n", b"\n"):
+            if normalized == data.replace(b"\r\n", b"\n"):
                 status = "keep"
-            elif upgrade and hashlib.sha256(existing).hexdigest() in prior:
-                with tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as tmp:
-                    pending = Path(tmp.name)
-                try:
-                    pending.write_bytes(data)
-                    pending.chmod(dest.stat().st_mode)
-                    os.replace(pending, dest)
-                finally:
-                    pending.unlink(missing_ok=True)
+            elif upgrade and hashlib.sha256(normalized).hexdigest() in prior:
                 status = "upgrade"
             else:
                 status = "keep (compare existing)"
-        else:
-            status = "create"
+        yield relative, status, data, existing
+
+
+def initialize(root, github_ci, upgrade=False):
+    for relative, status, data, existing in template_files(root, github_ci, upgrade):
+        dest = root / relative
+        if status == "create":
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            with dest.open("xb") as out:
+                out.write(data)
+        elif status == "upgrade":
+            with tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as tmp:
+                pending = Path(tmp.name)
+            try:
+                pending.write_bytes(data)
+                pending.chmod(dest.stat().st_mode)
+                if dest.read_bytes() != existing:
+                    raise ValueError(f"file changed during upgrade: {dest}")
+                os.replace(pending, dest)
+            finally:
+                pending.unlink(missing_ok=True)
         print(f"{status}: {relative.as_posix()}")
-        if github_ci and status == "keep (compare existing)" and source == ASSETS / "github-ci.yml":
-            print(f"Merge the documentation scan and protection review from {source} into {dest}, "
+        if github_ci and status == "keep (compare existing)" and relative.parent == Path(".github/workflows"):
+            print(f"Merge the documentation scan and protection review from {ASSETS / 'github-ci.yml'} into {dest}, "
                   "then run both checks in the existing CI.")
 
 
