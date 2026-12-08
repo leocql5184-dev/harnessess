@@ -1,0 +1,7 @@
+{
+  "work_item": "harnessess: 接通生成项目的文档检查、保护撤销门禁与审查交接",
+  "type": "bugfix",
+  "base": "6abdfeafad1b134c518a6df959031c7040eb2121",
+  "change": ["project-docs-ci", "confirm-withdrawn-protection", "discover-review-handoff", "partial-review-handoff"],
+  "preserve": ["preserve-custom-ci"]
+}

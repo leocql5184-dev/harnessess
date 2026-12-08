@@ -179,21 +179,32 @@ def save(args, root, folder):
     audit_scope = plan.get("audit_scope_manifest", {})
     if audit_scope:
         inventory = {path for path, entry in audit_scope.items() if entry["baseline_state"] == "present"}
-    if prior and previous["files"]["plan.json"] == sha(plan_bytes):
+    same_plan = prior and previous["files"]["plan.json"] == sha(plan_bytes)
+    recorded_writes = set()
+    if same_plan:
         if (root_docs, args.scope) != (previous["docs_root"], previous["scope"]):
             raise ValueError("the same saved plan cannot be rebound to a different scope")
         hashes = dict(previous["inputs"])
         inventory = set(previous["inventory"])
+        recorded_writes.update(previous.get("recorded_writes", old.get("changed_files", [])))
     writes = progress.get("changed_files", [])
     if not isinstance(writes, list) or not set(writes) <= set(plan.get("approved_files", [])):
         raise ValueError("changed_files must be actual writes from the approved file list")
-    if stage not in {"planning", "awaiting-plan-approval", "approved"} and not (prior and old["stage"] == WAIT):
-        for name in writes:
+    can_record = stage in {"applying", "closure-review", WAIT, "complete"} and not (prior and old["stage"] == WAIT)
+    updates = json.loads(args.updated_writes.read_bytes()) if args.updated_writes else {}
+    if not isinstance(updates, dict) or (updates and not can_record) or not set(updates) <= recorded_writes.intersection(writes):
+        raise ValueError("updated writes must refer to previously recorded, approved files being edited")
+    for name, evidence in updates.items():
+        if evidence != {"before": hashes[name], "after": current.get(name)}:
+            raise ValueError(f"updated write does not match the saved and current file hashes: {name}")
+    if can_record:
+        for name in set(writes).difference(recorded_writes).union(updates):
             hashes[name] = current.get(name)
             if hashes[name] is None:
                 inventory.discard(name)
             else:
                 inventory.add(name)
+        recorded_writes.update(writes)
     if stage in {"approved", "complete"}:
         phase = "pre-apply" if stage == "approved" else "post-apply"
         findings = upstream_gate(root, root_docs, args.scope, args.plan, phase, writes if stage == "complete" else ())
@@ -232,7 +243,8 @@ def save(args, root, folder):
             require_synthesis(root, staged / "artifacts", progress, staged / "plan.json", files)
         data = {"version": 1, "revision": revision, "docs_root": root_docs, "scope": args.scope,
                 "progress": progress, "files": files, "inputs": hashes, "inventory": sorted(inventory),
-                "scanner_sha256": SCANNER_SHA256}
+                "recorded_writes": sorted(recorded_writes),
+                "scanner_sha256": previous["scanner_sha256"] if same_plan else SCANNER_SHA256}
         data["checksum"] = sha(encode(data))
         (staged / "checkpoint.json").write_bytes(encode(data))
         os.rename(staged, dest)  # Concurrent writers cannot replace a nonempty published revision.
@@ -328,6 +340,7 @@ def main():
     write.add_argument("--scope")
     write.add_argument("--after", default=0, type=int)
     write.add_argument("--artifacts", type=Path)
+    write.add_argument("--updated-writes", type=Path, help="JSON path-to-{before,after} hashes for intentional repeated writes")
     args = parser.parse_args()
     try:
         root, store = project_store(args)

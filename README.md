@@ -4,7 +4,7 @@ harnessess 是一个可跨项目使用的 Codex 技能。它按 OpenAI 公开的
 
 ## 在 Codex 中使用
 
-将本仓库的 `skills/harnessess` 目录复制到个人技能目录 `~/.agents/skills/`。在目标项目中打开 Codex，输入：
+将本仓库的 `skills/harnessess` 和 `skills/docs-review` 两个目录复制到个人技能目录 `~/.agents/skills/`。harnessess 自带可分发的扫描器，docs-review 提供完整人工审查和检查点恢复。在目标项目中打开 Codex，输入：
 
 > 使用 $harnessess 启动这个项目。服务对象是……，要解决的问题是……，成功条件是……。读取现有资料，建立项目知识库并运行检查。
 
@@ -60,7 +60,7 @@ flowchart TD
 | `python tools/check_delivery.py verify <记录> --base <提交>` | 重放指定工作项的验收，区分自动、人工及只有当前版本的证据 |
 | `python tools/check_delivery.py ci --base <提交> --require bugfix` | 即使日常测试已全绿，仍要求本次修复关联实际回归证据 |
 
-生成的 CI 运行知识库检查、行为测试和有基线的差异审查。接入其他 CI 时使用相同命令。审查默认在作业摘要中报告线索，项目可用 `review --strict` 将线索升级为阻断项。
+生成的 CI 运行知识库就绪检查、纯 Python 文档回归、行为测试及有基线的差异审查。文档检查也可在目标项目运行 `python -X utf8 tools/scan_docs.py --repo-root . --ci`。已登记保护被撤销时默认要求明确确认，GitHub 作业读取与当前范围对应的真人评论。一般测试差异记录为提示，`review --strict` 可阻断全部提示。确认步骤见[行为验收规范](skills/harnessess/assets/project/docs/ACCEPTANCE.md#确认撤销已有保护)。
 
 ## 独立的文档审查技能
 
@@ -68,10 +68,13 @@ flowchart TD
 
 ## 开发验证
 
-本仓库的 CI 使用同一行为检查器，在 Linux 和 Windows 上运行全套测试及[已登记的项目行为](docs/product-specs/behavior-verification.md)。
+本仓库的 CI 在 Linux 和 Windows 上运行两套测试及[已登记的项目行为](docs/product-specs/behavior-verification.md)。
 
 ```shell
 python -B -X utf8 -m unittest discover -s tests -v
+python -B -X utf8 -m unittest discover -s skills/docs-review/scripts/tests -v
 ```
+
+Windows 本地运行上游测试前，先在 PowerShell 中设置 `$env:PYTHONUTF8="1"`，让测试启动的子进程也使用 UTF-8。
 
 模板保留原文章中的示例路径，数据库、前端和具体工具链按项目填写适用性。文档状态、来源指纹及检查脚本属于 harnessess 的实现。[技能说明](skills/harnessess/SKILL.md) · [执行计划参考](https://developers.openai.com/cookbook/articles/codex_exec_plans)

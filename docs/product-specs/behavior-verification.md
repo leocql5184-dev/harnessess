@@ -6,10 +6,48 @@
 
 已标记的修复必须把本次工作项关联到一个能复现该故障的场景。用户希望修复后重复运行检查时无需调用 AI。高影响变更开工前由人核对决定出处、实际改变、已有承诺以及验证方法。已确认的范围改变后应重新确认。低影响且清楚的修复继续直接验证。
 
+每个生成项目都应能独立扫描知识库，手动审查与 CI 对两种计划目录中的同一项文档回归使用同一个发现编号。新对话从项目导航查找并恢复检查点。撤销已登记的保护需要人对具体范围作出确认，等价搬迁继续通过。
+
 以下通过真实命令验证。对照输入、旧版失败原因、人工项和运行结果的解释见[项目用行为验收规范](../../skills/harnessess/assets/project/docs/ACCEPTANCE.md)。
 
 ```harness-acceptance
 [
+  {
+    "id": "project-docs-ci",
+    "kind": "change",
+    "basis": "使用者要求每个项目继承纯脚本文档检查并识别 OpenAI 式计划目录",
+    "expect": "只安装主技能生成的新项目命中归档误列，手动审查和 CI 报出同一条发现，正确归档通过",
+    "test": "tests/test_workflow_integration.py",
+    "old_failure": "generated project omitted documentation scanner",
+    "command": ["python", "tests/test_workflow_integration.py", "WorkflowIntegrationTest.test_generated_project_runs_the_same_document_checks"]
+  },
+  {
+    "id": "confirm-withdrawn-protection",
+    "kind": "change",
+    "basis": "使用者要求撤销已有保护时有人确认，普通测试重构仍能通过",
+    "expect": "等价搬迁通过，删除验收和用例时即使剩余套件通过也会阻断，确认绑定当前范围",
+    "test": "tests/test_workflow_integration.py",
+    "old_failure": "withdrawn acceptance passed without confirmation",
+    "command": ["python", "tests/test_workflow_integration.py", "WorkflowIntegrationTest.test_registered_withdrawal_requires_current_confirmation"]
+  },
+  {
+    "id": "discover-review-handoff",
+    "kind": "change",
+    "basis": "使用者要求换人或换对话仍能从项目入口接手",
+    "expect": "从生成项目的导航定位检查点命令，新进程能列出并恢复同一轮审查的下一步与待决项",
+    "test": "tests/test_workflow_integration.py",
+    "old_failure": "project entry omitted the review handoff",
+    "command": ["python", "tests/test_workflow_integration.py", "WorkflowIntegrationTest.test_project_entry_leads_to_a_resumable_review"]
+  },
+  {
+    "id": "partial-review-handoff",
+    "kind": "change",
+    "basis": "下一位接手者必须看到其他人对审查证据的更改",
+    "expect": "重复保存中途进度仍会报告证据差异，核对原文件和本轮实际写入后才能更新基线",
+    "test": "skills/docs-review/scripts/tests/test_extensions.py",
+    "old_failure": "repeat handoff cleared a collaborator's edit",
+    "command": ["python", "skills/docs-review/scripts/tests/test_extensions.py", "ExtensionTests.test_resaving_partial_apply_preserves_drift_until_write_is_reconciled"]
+  },
   {
     "id": "behavior-compare",
     "kind": "change",

@@ -156,6 +156,37 @@ class ExtensionTests(unittest.TestCase):
         self.assertTrue(self.save("--artifacts", raw, code=2)["error"])
         self.assertEqual(self.checkpoint("list")["reviews"], [])
 
+    def test_resaving_partial_apply_preserves_drift_until_write_is_reconciled(self):
+        self.files()
+        self.save()
+        name = "docs/intro.md"
+        reports = self.temp / "reports"
+        reports.mkdir()
+        (reports / "original.md").write_bytes((self.repo / name).read_bytes())
+        self.info.update(stage="applying", changed_files=[name])
+        first = self.doc("intro.md", "# First implementation\n")
+        before = hashlib.sha256(first.read_bytes()).hexdigest()
+        self.save("--after", "1", "--artifacts", reports)
+        self.assertEqual(self.checkpoint("resume", "review")["action"], "applying")
+        self.doc("intro.md", "# Collaborator revision\n")
+        self.assertIn(name, self.checkpoint("resume", "review", code=1)["changed_paths"])
+        self.save("--after", "2")
+        resumed = subprocess.run([sys.executable, "-X", "utf8", SCRIPTS / "review_checkpoint.py",
+                                  "--repo-root", self.repo, "--store", self.store, "--project-id", "test-project",
+                                  "resume", "review"], capture_output=True, encoding="utf-8")
+        if resumed.returncode == 0:
+            self.fail("repeat handoff cleared a collaborator's edit")
+        self.assertEqual(resumed.returncode, 1, resumed.stderr)
+        self.assertIn(name, json.loads(resumed.stdout)["changed_paths"])
+        evidence = self.temp / "writes.json"
+        evidence.write_text(json.dumps({name: {"before": before, "after": before}}), encoding="utf-8")
+        self.assertIn("hashes", self.save("--after", "3", "--updated-writes", evidence, code=2)["error"])
+        reconciled = self.doc("intro.md", "# Reviewed edits from both contributors\n")
+        after = hashlib.sha256(reconciled.read_bytes()).hexdigest()
+        evidence.write_text(json.dumps({name: {"before": before, "after": after}}), encoding="utf-8")
+        self.save("--after", "3", "--updated-writes", evidence)
+        self.assertEqual(self.checkpoint("resume", "review")["action"], "applying")
+
     def test_completed_bundle_covers_shard_only_files_and_retains_raw_reports(self):
         fixture = upstream_merge.MergeClosureAuditsTests("test_merge_output_accepts_a_fresh_complete_synthesis_report")
         fixture.setUp()
@@ -207,3 +238,28 @@ class ExtensionTests(unittest.TestCase):
         self.doc("missing.md", "# Recovered\n")
         self.assertFalse(self.run_tool("scan_docs.py", "--ci")["blocking"])
         self.assertTrue(self.run_tool("scan_docs.py", "--ci", "--docs-root", "absent", code=2)["errors"])
+
+    def test_plan_layouts_with_shared_filenames_keep_separate_indexes(self):
+        for layout in ("plans", "exec-plans"):
+            self.doc(f"{layout}/active/export.md", "# Export\n")
+            self.doc(f"{layout}/completed/retired.md", "# Retired\n")
+            self.doc(f"{layout}/active/README.md", "# Index\n## 当前计划\n- [Export](export.md)\n")
+        self.assertFalse(self.run_tool("scan_docs.py", "--ci")["blocking"])
+        index = "exec-plans/active/README.md"
+        self.doc(index, "# Index\n## 当前计划\n### Releases\n- [Old](../completed/retired.md)\n")
+        blocking = self.run_tool("scan_docs.py", "--ci", code=1)["blocking"]
+        self.assertEqual({f["type"] for f in blocking}, {"archived_plan_listed_as_active", "active_plan_missing_from_index"})
+        finding = next(f for f in blocking if f["type"] == "archived_plan_listed_as_active")
+        self.assertEqual(finding["file"], "docs/" + index)
+        findings = self.run_tool("scan_docs.py", code=1)["findings"]
+        self.assertIn(finding["finding_key"], [f["finding_key"] for f in findings])
+        missing = [f["file"] for f in findings if f["type"] == "active_plan_missing_from_index"]
+        self.assertEqual(missing, ["docs/" + index])
+        (self.repo / "docs" / index).unlink()
+        finding, = self.run_tool("scan_docs.py", "--ci", code=1)["blocking"]
+        self.assertEqual(finding["type"], "active_plan_index_missing")
+        self.assertEqual(finding["evidence"]["expected_index"], "docs/" + index)
+
+
+if __name__ == "__main__":
+    unittest.main()

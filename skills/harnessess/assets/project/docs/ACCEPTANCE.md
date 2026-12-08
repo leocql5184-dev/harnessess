@@ -28,7 +28,7 @@
 | `python tools/verify_behavior.py list` | 检查场景格式、ID 和测试路径，列出依据、权威规格、预期和测试。 |
 | `python tools/verify_behavior.py run` | 运行常规套件及各项自动验收，任一命令失败即失败。人工项单列。 |
 | `python tools/verify_behavior.py compare --base <提交> <场景ID> ...` | 对本轮变更做基线比较。change 须按 old_failure 的特征失败后转绿；preserve 须两端都绿。 |
-| `python tools/verify_behavior.py review --base <提交>` | 审查相对基线的测试、验收场景与 CI 差异；添加 `--strict` 可在发现复核信号时返回 2。 |
+| `python tools/verify_behavior.py review --base <提交>` | 撤销已登记保护时要求按本次范围确认；其他测试变化给出复核提示。添加 `--strict` 可阻断所有复核信号。 |
 
 在 `tools/harness-suite.json` 中填入项目已有的完整测试入口，例如 `{"stage":"active","commands":[["python","-m","unittest","discover","-s","tests"]],"reason":""}`。选择能实际发现并运行用例的命令。无实现的立项阶段可用 `planning`，留下具体原因及空 commands；输出明确标示尚无运行证据。初始 `pending` 会令行为检查失败。运行命令使用参数数组，shell 管道可放进受版本管理的项目脚本。
 
@@ -84,3 +84,11 @@ compare 会从本地 Git 提交创建临时副本，把当前条目的 test 和�
 - push 与 PR 会检查本次新增或更新的交付记录。日常完整测试继续运行所有现行自动场景。已合并的旧修复只在显式重放时再做历史对照。
 - PR 或它会关闭的 issue 使用 `bugfix`、`high-impact` 标签。每个带标签的关联 issue 均须有对应记录，`work_item` 写成 `owner/repo#编号`。带标签的 PR 可引用自身或它会关闭的 issue，也可在 PR 正文独立一行写 `Harness-Delivery: docs/exec-plans/changes/retry.json`。缺失或错配会令检查失败。只有 issue 标签变化时，在 PR 上重新运行作业以读取新值。
 - 非 GitHub CI 或本地运行 `python tools/check_delivery.py ci --base <提交> --require bugfix`，高影响工作可同时指定 `--require high-impact`。GitHub 作业用只读元数据识别标签；行为检查本身使用本地 Git、Python 与项目测试。要求合并前必须通过时，把相应作业设为仓库的必需状态检查。
+
+## 确认撤销已有保护
+
+默认的差异审查会列出被删除的验收 ID、从自动降为人工的场景、被撤掉或替换的测试与夹具，以及改用其他命令的已登记场景。每个关联场景继续用相同命令运行同一内容、仅调整文件路径时可以直接通过。普通断言改写等线索保留在审查输出。
+
+需要有意撤销时，先把列出的变更、原因和替代保障给有决策权的人核对。命令会输出本次 Git 基线与撤销范围对应的编号。GitHub 项目在本仓库的 issue 或 PR 里，由 owner、member 或 collaborator 的个人账号单独发布完整的 `Approve protection change <编号>` 评论。在 `docs/exec-plans/protection-approvals/<编号>.json` 写入 `{"comment": 12345}`，数字取自评论链接的 `#issuecomment-12345`。CI 会通过只读 API 读取原评论，核对身份类型、仓库关系和原文。更新文件后重跑检查。使用 `review --base <提交> --github-repo OWNER/REPO` 可以在本地重演。
+
+其他平台可由受信任的 CI 或人工验收者提供仓库外的 JSON 文件，含 `by`、`reference` 和逐字确认的 `quote`，用 `review --base <提交> --approval-file <外部文件>` 检查。此方式由提供方负责核实人的身份和原始出处。基线或撤销范围变化后重新核对编号。其余测试和交付检查仍须通过。

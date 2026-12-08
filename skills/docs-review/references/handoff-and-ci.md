@@ -20,6 +20,8 @@ python scripts/review_checkpoint.py --repo-root /project resume release-docs
 
 ## 保存进度
 
+同一份计划下反复保存进度会保留先前已写文件的证据基线。他人又修改这些文件时，恢复会列出差异。核对差异并按原批准范围完成第二次写入后，可在保存时附加 `--updated-writes <本轮文件.json>`。JSON 按仓库相对路径记录 `{"before": "上次已登记内容的 SHA-256", "after": "核对并写入后内容的 SHA-256"}`，文件缺失对应 `null`。每项都必须位于本轮 `changed_files` 和原批准文件清单中；范围变化仍需重新取得批准。
+
 将进度写成外部 JSON；`next` 指出下一位要做的具体动作，`pending` 列出待办。每份计划中已记录的 `human_resolution` 都用其原 `resolution_id` 在 `decisions` 中保留真实作者、出处和原话。下面是尚待批准的例子。
 
 ```json
@@ -47,8 +49,10 @@ python scripts/review_checkpoint.py --repo-root /project save release-docs --pla
 python skills/docs-review/scripts/scan_docs.py --repo-root . --docs-root docs --ci
 ```
 
+在 harnessess 生成的目标项目运行 `python -X utf8 tools/scan_docs.py --repo-root . --ci`。该扫描器随项目和 MIT 许可证一起分发，日常 CI 可离线运行。
+
 退出码 0 表示没有确定性阻断项，1 表示命中阻断规则，2 表示扫描未成功。JSON 的 `blocking` 和 `advisory` 分列，未知类别默认进入提示。日常 CI 只运行 Python，无需调用 AI。原版完整审查沿用普通扫描模式与全部候选项。
 
-阻断规则关注范围明确的事实，例如上游活动计划目录确有计划但缺索引、独立列表项指向不存在的本地文件、活动计划清单把已归档计划列为当前任务。最后一项在 `docs/plans/active/README.md` 的明确二级或更深标题（如“当前计划”“进行中的计划”或“Active plans”）下识别单行 Markdown 列表链接。历史章节、辅助引用、示例和自然语言中的状态判断保留各自语义。实际项目可用 `--docs-root` 指定知识库位置。
+阻断规则关注范围明确的事实，例如活跃计划缺少索引或从索引遗漏、独立列表项指向不存在的本地文件、活动计划清单把已归档计划列为当前任务。两种计划目录 `docs/plans/` 和 `docs/exec-plans/` 分别核对自己的活动索引。手动扫描、计划复核和 CI 共享同一组带稳定编号的发现。最后一项在各目录 `active/README.md` 的明确二级或更深标题（如“当前计划”“进行中的计划”或“Active plans”）下识别单行 Markdown 列表链接。历史章节、辅助引用、示例和自然语言中的状态判断保留各自语义。实际项目可用 `--docs-root` 指定知识库位置。
 
 审查发现可重复的问题时，先在 `scripts/tests/` 写一对最小样例，一条复现错误，一条保留看似相似的合法情况。确认能用文件、显式结构或索引作出判定后，再把该规则纳入阻断；依赖意图或外部状态的发现保留为提示和人工审查材料。

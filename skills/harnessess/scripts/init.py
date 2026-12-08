@@ -3,20 +3,29 @@
 import argparse
 import hashlib
 import os
+import re
 import tempfile
 from pathlib import Path
+from urllib.parse import quote
 
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 PREVIOUS = {
-    "github-ci.yml": {"21eff09ace1656d087dfe0bd2a7d454b90bca40d6e8e7f0f18274324cfbd2dc9",
+    "project/tools/check_harness.py": {"581c8676ff3bcebb63b7f8f384bd28b8a6bd200fab3f08737659917aca7376cc"},
+    "github-ci.yml": {"a4dabc45faf400f79c4dffd21579435ed1f21e4405328c0a92e5ce90620ea852",
+                      "21eff09ace1656d087dfe0bd2a7d454b90bca40d6e8e7f0f18274324cfbd2dc9",
                       "409d72ef81542e47550fcacf17b6bcb878012d23a4e040125e91b0d1c763e430"},
-    "project/AGENTS.md": {"7a5e6204200f04738b7e1ff6874b7060ac346619335ecc356367d2cf3b2adb46",
+    "project/AGENTS.md": {"2d9c1d1aefcb4e225a373e38da2de9975498f3b20b968c12c130aacc95a72a5f",
+                          "7a5e6204200f04738b7e1ff6874b7060ac346619335ecc356367d2cf3b2adb46",
                           "6f6462254990d1c72fafe27c0027a5b666afd0669173ac72c751c4bfc4a15e17"},
-    "project/docs/ACCEPTANCE.md": {"f22282b8f424383085dab600022db2524055ec42aa0d725146430a9bcb8383af"},
-    "project/tools/verify_behavior.py": {"da9394e8a92210f3274d825bdfe621a244429a13fb157ebec2726010a0626599"},
-    "project/docs/PLANS.md": {"e3e1c82c23d59c3230ccaaed7223f8bfe68abbd12774e8fdfbd5d45b6bcd48c3"},
-    "project/docs/QUALITY_SCORE.md": {"6dd884d8ac082022bd083e142cd6706914a5ee3adb1354f83e6044a91ae056c7"},
+    "project/docs/ACCEPTANCE.md": {"c3f94c2cf12aece6df724363304f5255f5575c60af38ec70bbc6c8d016de5519",
+                                   "f22282b8f424383085dab600022db2524055ec42aa0d725146430a9bcb8383af"},
+    "project/tools/verify_behavior.py": {"620379bdfdfbe01dd7974ccf5b75d7cac0f65e2a3aa5e2331cac58e331e7eca8",
+                                         "da9394e8a92210f3274d825bdfe621a244429a13fb157ebec2726010a0626599"},
+    "project/docs/PLANS.md": {"d082f78d610f635673b9936da46d022cf5858fe6462619eb4e99ac44ba2d2922",
+                              "e3e1c82c23d59c3230ccaaed7223f8bfe68abbd12774e8fdfbd5d45b6bcd48c3"},
+    "project/docs/QUALITY_SCORE.md": {"d6cc4cf13560bf13d6e21ba0ffec736a4a2148138f5dd76d24ada52defc8f5aa",
+                                      "6dd884d8ac082022bd083e142cd6706914a5ee3adb1354f83e6044a91ae056c7"},
 }
 
 
@@ -26,6 +35,10 @@ def initialize(root, github_ci, upgrade=False):
                if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc"]
     if not sources:
         raise ValueError(f"missing workflow templates: {template}")
+    plan_index = Path("docs/exec-plans/active/README.md")
+    upstream_index = Path("docs/plans/active/README.md")
+    if (root / upstream_index.parent).is_dir() and not (root / upstream_index).exists():
+        sources.append((template / plan_index, upstream_index))
     if github_ci:
         workflows = Path(".github/workflows")
         legacy = workflows / "project-harness.yml"
@@ -47,6 +60,16 @@ def initialize(root, github_ci, upgrade=False):
         dest = root / relative
         dest.parent.mkdir(parents=True, exist_ok=True)
         data = source.read_bytes()
+        if relative in (plan_index, upstream_index) and not dest.exists():
+            entries = []
+            for plan in sorted(dest.parent.rglob("*.md")):
+                if plan.name.casefold() == "readme.md" or plan.resolve() != plan or not plan.is_file():
+                    continue
+                name = plan.relative_to(dest.parent).as_posix()
+                label = re.sub(r"[\[\]\r\n]", " ", name)
+                entries.append(f"- [{label}]({quote(name)})")
+            if entries:
+                data += ("\n" + "\n".join(entries) + "\n").encode("utf-8")
         try:
             with dest.open("xb") as out:
                 out.write(data)
@@ -70,6 +93,9 @@ def initialize(root, github_ci, upgrade=False):
         else:
             status = "create"
         print(f"{status}: {relative.as_posix()}")
+        if github_ci and status == "keep (compare existing)" and source == ASSETS / "github-ci.yml":
+            print(f"Merge the documentation scan and protection review from {source} into {dest}, "
+                  "then run both checks in the existing CI.")
 
 
 def main():

@@ -39,6 +39,9 @@ jobs:
           set -o pipefail
           python -B -X utf8 tools/check_delivery.py ci "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
       - run: python tools/check_harness.py --ready
+      - name: Check documentation for regressions
+        if: ${{ !cancelled() }}
+        run: python -X utf8 tools/scan_docs.py --repo-root . --ci
       - name: Run regression suite and acceptance scenarios
         if: ${{ !cancelled() }}
         run: python tools/verify_behavior.py run
@@ -46,11 +49,12 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           if [[ -z "$BASE" || "$BASE" =~ ^0+$ ]]; then
             echo "No previous revision supplied for diff review." >> "$GITHUB_STEP_SUMMARY"
           else
             set -o pipefail
-            python tools/verify_behavior.py review --base "$BASE" | tee -a "$GITHUB_STEP_SUMMARY"
+            python tools/verify_behavior.py review --base "$BASE" --github-repo "$GITHUB_REPOSITORY" | tee -a "$GITHUB_STEP_SUMMARY"
           fi

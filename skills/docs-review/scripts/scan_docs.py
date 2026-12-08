@@ -17,6 +17,7 @@ from typing import Any, Iterable
 from urllib.parse import unquote, urlsplit
 
 
+PLAN_LAYOUTS = ("plans", "exec-plans")
 SCHEMA_VERSION = 5
 SCANNER_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 DATE_RE = re.compile(r"(?<!\d)(20\d{2}-\d{2}-\d{2})(?!\d)")
@@ -526,7 +527,7 @@ def _clean_inline_path(raw: str) -> str | None:
         return None
     known_prefix = re.match(
         r"^(?:\.{1,2}/|architecture/|contracts/|docs/|evidence/|handoff/|"
-        r"pages/|planner/|plans/|platform-overlays/|product/|scripts/|skills/|"
+        r"pages/|planner/|exec-plans/|plans/|platform-overlays/|product/|scripts/|skills/|"
         r"src/|supabase/|tests/|workflow/)",
         value,
         re.IGNORECASE,
@@ -557,7 +558,7 @@ def _resolve_inline_path(
         "evidence",
         "handoff",
         "planner",
-        "plans",
+        *PLAN_LAYOUTS,
         "product",
         "workflow",
     }
@@ -940,7 +941,7 @@ def _is_current_state(relative_to_docs: Path) -> bool:
 def _is_active_plan(relative_to_docs: Path) -> bool:
     lowered = [part.lower() for part in relative_to_docs.parts[:-1]]
     return (
-        "plans" in lowered
+        any(layout in lowered for layout in PLAN_LAYOUTS)
         and "active" in lowered
         and relative_to_docs.name.lower() != "readme.md"
     )
@@ -949,6 +950,7 @@ def _is_active_plan(relative_to_docs: Path) -> bool:
 def _active_plan_index_findings(
     *,
     docs_root: Path,
+    layout: str,
     repo_root: Path,
     scope: Path,
     active_plans: dict[str, dict[str, Any]],
@@ -964,7 +966,7 @@ def _active_plan_index_findings(
     if scope != docs_root or not active_plans:
         return []
 
-    index_path = _relative(docs_root / "plans" / "active" / "README.md", repo_root)
+    index_path = _relative(docs_root / layout / "active" / "README.md", repo_root)
     findings: list[dict[str, Any]] = []
     if index_path not in source_contexts:
         first_plan = sorted(active_plans)[0]
@@ -973,7 +975,8 @@ def _active_plan_index_findings(
                 "type": "active_plan_index_missing",
                 "file": first_plan,
                 "line": 1,
-                "message": "active plans exist but plans/active/README.md is missing",
+                "message": f"active plans exist but {layout}/active/README.md is missing",
+                "ci_blocking": any(path.startswith(index_path.rsplit("/", 1)[0] + "/") for path in active_plans),
                 "evidence": {
                     "expected_index": index_path,
                     "active_plans": sorted(active_plans),
@@ -990,6 +993,7 @@ def _active_plan_index_findings(
         findings.append(
             {
                 "type": "active_plan_missing_from_index",
+                "ci_blocking": missing_path.startswith(index_path.rsplit("/", 1)[0] + "/"),
                 "file": index_path,
                 "line": 1,
                 "message": "active plan file is not listed by the active-plan index",
@@ -1024,7 +1028,7 @@ def _active_plan_index_findings(
 def _is_completed_plan(relative_to_docs: Path) -> bool:
     lowered = [part.lower() for part in relative_to_docs.parts[:-1]]
     return (
-        "plans" in lowered
+        any(layout in lowered for layout in PLAN_LAYOUTS)
         and "completed" in lowered
         and relative_to_docs.name.lower() != "readme.md"
     )
@@ -1182,6 +1186,57 @@ def _without_volatile_locations(value: Any) -> Any:
     return value
 
 
+def listed_links(lines: list[str], links: list[dict[str, Any]]) -> Iterable[tuple[dict[str, Any], bool]]:
+    """Yield single-item navigation links outside examples, comments and historical sections."""
+    entries = {link["line"]: link for link in links}
+    if not entries:
+        return
+    active_titles = {"current plans", "active plans", "当前计划", "进行中的计划", "当前进行中的计划"}
+    fence = ""
+    html_end = ""
+    active_level = 0
+    historical_level = 0
+    for number, line in enumerate(lines, 1):
+        if html_end:
+            if html_end in line.casefold():
+                html_end = ""
+            continue
+        marker = re.match(r"^ {0,3}(\x60{3,}|~{3,})(.*)$", line)
+        if marker and not fence:
+            fence = marker[1]
+            continue
+        if fence:
+            if marker and marker[1].startswith(fence) and not marker[2].strip():
+                fence = ""
+            continue
+        html = re.match(r"^ {0,3}(<!--|<(pre|script|style|textarea)(?:\s|>))", line, re.I)
+        if html:
+            end = "-->" if html[1] == "<!--" else f"</{html[2].lower()}>"
+            html_end = "" if end in line.casefold() else end
+            continue
+        heading = HEADING_RE.match(line)
+        if heading:
+            level = len(heading[1])
+            title = heading[2].strip()
+            if level <= historical_level:
+                historical_level = 0
+            if not historical_level and (HISTORICAL_SECTION_RE.search(title) or
+                    re.search(r"示例|归档|历史|参考|\b(?:examples?|archived?|references?)\b", title, re.I)):
+                historical_level = level
+            if level <= active_level:
+                active_level = 0
+            if level >= 2 and title.casefold() in active_titles:
+                active_level = level
+            continue
+        link = entries.get(number)
+        literal = re.fullmatch(r" {0,3}[-*+] \[[^][\x60\\]+\]\((<[^<>]+>|[^()\s\\]+)\)\s*", line)
+        if historical_level or not link or not literal or _link_destination(literal[1]) != link["target"]:
+            continue
+        if urlsplit(link["target"]).scheme or not link["resolved_path"]:
+            continue
+        yield link, bool(active_level)
+
+
 def scan_docs(repo_root_raw: str, docs_root_raw: str = "docs", scope_raw: str | None = None) -> dict[str, Any]:
     repo_root, docs_root, scope, scope_display = resolve_roots(
         repo_root_raw, docs_root_raw, scope_raw
@@ -1295,14 +1350,26 @@ def scan_docs(repo_root_raw: str, docs_root_raw: str = "docs", scope_raw: str | 
 
         if _is_active_plan(relative_to_docs):
             active_plans[repo_path] = {
+                "layout": "exec-plans" if relative_to_docs.parts[0] == "exec-plans" else "plans",
                 "release_scope": release_scopes,
                 "release_blocking": release_blocking,
             }
 
+        listed = {link["line"]: active for link, active in listed_links(lines, links)}
+        if relative_to_docs.parts in [(layout, "active", "README.md") for layout in PLAN_LAYOUTS]:
+            archive = _relative(path.parent.parent / "completed", repo_root) + "/"
+            for link in links:
+                target = link["resolved_path"] or ""
+                if (listed.get(link["line"]) and link["exists"] and target.startswith(archive)
+                        and target.lower().endswith(".md") and Path(target).name.casefold() != "readme.md"):
+                    findings.append({"type": "archived_plan_listed_as_active", "file": repo_path,
+                                     "line": link["line"], "ci_blocking": True, "evidence": link,
+                                     "message": "entry in the current-plan list targets an archived plan"})
         for link in broken_links:
             findings.append(
                 {
                     "type": "broken_internal_link",
+                    "ci_blocking": link["line"] in listed,
                     "file": repo_path,
                     "line": link["line"],
                     "message": f"internal link target does not exist: {link['target']}",
@@ -1353,14 +1420,14 @@ def scan_docs(repo_root_raw: str, docs_root_raw: str = "docs", scope_raw: str | 
             if (
                 _is_completed_plan(relative_to_docs)
                 and not reference["historical_context"]
-                and re.search(r"(?:^|/)plans/active/", reference["raw"])
+                and re.search(r"(?:^|/)(?:exec-)?plans/active/", reference["raw"])
             ):
                 findings.append(
                     {
                         "type": "completed_plan_active_navigation",
                         "file": repo_path,
                         "line": reference["line"],
-                        "message": "completed plan navigation still points to plans/active",
+                        "message": "completed plan navigation still points to an active plan",
                         "evidence": reference,
                     }
                 )
@@ -1417,15 +1484,12 @@ def scan_docs(repo_root_raw: str, docs_root_raw: str = "docs", scope_raw: str | 
                     }
                 )
 
-    active_index_findings = _active_plan_index_findings(
-        docs_root=docs_root,
-        repo_root=repo_root,
-        scope=scope,
-        active_plans=active_plans,
-        links_by_source=links_by_source,
-        source_contexts=source_contexts,
-    )
-    findings.extend(active_index_findings)
+    for layout in PLAN_LAYOUTS:
+        group = {name: plan for name, plan in active_plans.items() if plan["layout"] == layout}
+        findings.extend(_active_plan_index_findings(
+            docs_root=docs_root, layout=layout, repo_root=repo_root, scope=scope,
+            active_plans=group, links_by_source=links_by_source, source_contexts=source_contexts,
+        ))
 
     if signals["frozen_scope"]:
         frozen_evidence = signals["frozen_scope"][0]
@@ -1688,77 +1752,9 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def ci_report(payload: dict[str, Any], repo: Path) -> dict[str, Any]:
-    """Promote only findings for which the scanned syntax has an unambiguous meaning."""
-    docs = Path(payload["docs_root"])
-    index = (docs / "plans/active/README.md").as_posix()
-    archived = (docs / "plans/completed").as_posix() + "/"
-    blockers = []
-    advisory = []
-    simple_links: set[tuple[str, int]] = set()
-    active_titles = {"current plans", "active plans", "当前计划", "进行中的计划", "当前进行中的计划"}
-    for page in payload["inventory"]:
-        name = page["path"]
-        entries = {link["line"]: link for link in page["internal_links"]}
-        if not entries:
-            continue
-        _, lines, raw = read_markdown(repo / name)
-        if hashlib.sha256(raw).hexdigest() != page["sha256"]:
-            raise DocsReviewError(f"document changed during scan: {name}")
-        fence = ""
-        html_end = ""
-        active_level = 0
-        historical_level = 0
-        for number, line in enumerate(lines, 1):
-            if html_end:
-                if html_end in line.casefold():
-                    html_end = ""
-                continue
-            marker = re.match(r"^ {0,3}(\x60{3,}|~{3,})(.*)$", line)
-            if marker and not fence:
-                fence = marker[1]
-                continue
-            if fence:
-                if marker and marker[1].startswith(fence) and not marker[2].strip():
-                    fence = ""
-                continue
-            html = re.match(r"^ {0,3}(<!--|<(pre|script|style|textarea)(?:\s|>))", line, re.I)
-            if html:
-                end = "-->" if html[1] == "<!--" else f"</{html[2].lower()}>"
-                html_end = "" if end in line.casefold() else end
-                continue
-            heading = HEADING_RE.match(line)
-            if heading:
-                level = len(heading[1])
-                title = heading[2].strip()
-                if level <= historical_level:
-                    historical_level = 0
-                if not historical_level and (HISTORICAL_SECTION_RE.search(title) or
-                        re.search(r"示例|归档|历史|参考|\b(?:examples?|archived?|references?)\b", title, re.I)):
-                    historical_level = level
-                if level <= active_level:
-                    active_level = 0
-                if level >= 2:
-                    active_level = level if title.casefold() in active_titles else 0
-                continue
-            link = entries.get(number)
-            literal = re.fullmatch(r" {0,3}[-*+] \[[^][\x60\\]+\]\((<[^<>]+>|[^()\s\\]+)\)\s*", line)
-            if historical_level or not link or not literal or _link_destination(literal[1]) != link["target"]:
-                continue
-            if urlsplit(link["target"]).scheme or not link["resolved_path"]:
-                continue
-            simple_links.add((name, number))
-            if (name == index and active_level and link["exists"]
-                    and link["resolved_path"].startswith(archived) and link["resolved_path"].lower().endswith(".md")
-                    and Path(link["resolved_path"]).name.casefold() != "readme.md"):
-                blockers.append({"type": "archived_plan_listed_as_active", "file": name, "line": number,
-                                 "message": "entry in the current-plan list targets an archived plan", "evidence": link})
-    for finding in payload["findings"]:
-        kind = finding["type"]
-        missing_index = kind == "active_plan_index_missing" and any(
-            path.startswith((docs / "plans/active").as_posix() + "/") for path in finding["evidence"]["active_plans"])
-        certain_link = kind == "broken_internal_link" and (finding["file"], finding["line"]) in simple_links
-        (blockers if missing_index or certain_link else advisory).append(finding)
+def ci_report(payload: dict[str, Any]) -> dict[str, Any]:
+    blockers = [item for item in payload["findings"] if item.get("ci_blocking")]
+    advisory = [item for item in payload["findings"] if not item.get("ci_blocking")]
     return {"tool": "docs-review.ci", "scanner_manifest": payload["scanner_manifest"], "scope": payload["scope"],
             "summary": {"blocking": len(blockers), "advisory": len(advisory)},
             "blocking": blockers, "advisory": advisory, "errors": []}
@@ -1769,7 +1765,7 @@ def main(argv: list[str] | None = None) -> int:
         args = build_parser().parse_args(argv)
         payload = scan_docs(args.repo_root, args.docs_root, args.scope)
         if args.ci:
-            payload = ci_report(payload, Path(args.repo_root).resolve())
+            payload = ci_report(payload)
             code = int(bool(payload["blocking"]))
         else:
             code = int(bool(payload["findings"]))

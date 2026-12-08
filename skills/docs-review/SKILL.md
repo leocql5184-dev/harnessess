@@ -15,7 +15,8 @@ Run the manually triggered fact-reconciliation macro loop that complements incre
 
 ## Invocation and mode gate
 
-Accept `$docs-review`, `$docs-review scope=<domain-or-docs-path>`, `$docs-review resume <name>`, and `$docs-review apply`.
+Accept `$docs-review`, `$docs-review scope=<domain-or-docs-path>`, `$docs-review list`, `$docs-review resume <name>`, and `$docs-review apply`.
+For `list`, run `scripts/review_checkpoint.py --repo-root <project> list` and return the saved review names.
 Never infer this skill from routine documentation maintenance. Omitted scope means all docs;
 resolve a domain through the docs index and keep a path scope inside the repository docs root.
 

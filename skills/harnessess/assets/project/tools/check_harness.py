@@ -163,7 +163,7 @@ def check(root, ready):
                 issues.extend(check_status(body, original, optional))
             if name.startswith("docs/generated/"):
                 issues.extend(check_generated(root, body, ready))
-            if any(name.startswith(directory + "/") for directory in PLAN_DIRS):
+            if name != "docs/exec-plans/active/README.md" and any(name.startswith(directory + "/") for directory in PLAN_DIRS):
                 issues.extend(check_plan(body, name.startswith(PLAN_DIRS[1] + "/")))
             errors.extend(f"{name}: {issue}" for issue in issues)
         except (OSError, RuntimeError, ValueError) as exc:

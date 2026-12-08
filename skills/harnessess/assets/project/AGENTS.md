@@ -9,6 +9,7 @@
 | 已采用的设计及其理由 | [设计索引](docs/design-docs/index.md) · [设计指南](docs/DESIGN.md) |
 | 界面实现、交互验证 | [前端指南](docs/FRONTEND.md) |
 | 复杂任务的进度、决策和验收 | [执行计划说明](docs/PLANS.md) · [技术债](docs/exec-plans/tech-debt-tracker.md) |
+| 交接或恢复正在进行的文档审查 | [检查点和恢复方法](docs/PLANS.md#文档审查交接) · `$docs-review resume <名称>` |
 | 项目检查命令、证据和差距 | [质量记录](docs/QUALITY_SCORE.md) |
 | 需求有歧义、修 bug、保护旧行为、审查测试差异 | [行为验收规范](docs/ACCEPTANCE.md) |
 | 运行、诊断、恢复与数据边界 | [可靠性](docs/RELIABILITY.md) · [安全](docs/SECURITY.md) |
@@ -16,7 +17,7 @@
 
 开始任务时核对规格、实现和当前计划。需求或架构变化时，同步更新对应页面和索引。将复杂任务的进度写进仓库，交接时留下可执行的验收步骤。
 
-在仓库根目录运行 `python tools/check_harness.py --ready`。它检查知识库状态。项目行为另按质量记录中的命令验证。
+在仓库根目录运行 `python tools/check_harness.py --ready`。再运行 `python -X utf8 tools/scan_docs.py --repo-root . --ci` 检查文档回归。项目行为另按质量记录中的命令验证。
 
 行为变更先核对原始需求、现行规格和测试。有不同解释会改变验收时，用正反例追问。涉及数据迁移、公共 API 兼容、权限边界或取代旧承诺时，在动手实现前运行 `python tools/check_delivery.py preview <记录>`，向人展示决定出处、change/preserve 场景与观察方法，留存真实确认并通过 `plan <记录>`。每个 bugfix 关联可复用的实际回归用例，并用 `verify <记录> --base <提交>` 核对修复证据。记录格式和人工项要求见[行为验收规范](docs/ACCEPTANCE.md)。提交前运行 `python tools/verify_behavior.py run` 及 `review --base <提交>`。
 

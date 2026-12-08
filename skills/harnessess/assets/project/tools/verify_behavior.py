@@ -1,6 +1,7 @@
 """Run durable acceptance checks and compare selected changes with a Git baseline."""
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -214,13 +215,64 @@ ASSERT = re.compile(r"\b(assert\w*|expect|should\w*|verify\w*|require|check\w*)\
 SKIP = re.compile(r"\b(skip\w*|xfail|xit|xdescribe|ignore[d]?|disabled|todo)\b", re.I)
 
 
-def review(root, records, ref):
+def registered_command(row):
+    # Normalize only the script/path argument of an otherwise identical invocation,
+    # including pytest's file::test form. Preserve the selected test and its arguments.
+    path = row["test"]
+    return ["<test>" + arg[len(path):] if arg == path or arg.startswith(path + "::") else arg
+            for arg in row["command"]]
+
+
+def protection_approval(root, scope, github_repo, approval_file):
+    phrase = f"Approve protection change {scope}"
+    print(f"Protection scope: {scope}\nConfirmation: {phrase}")
+    if github_repo:
+        if not re.fullmatch(r"[\w.-]+/[\w.-]+", github_repo):
+            raise ValueError("invalid GitHub repository")
+        pointer = f"docs/exec-plans/protection-approvals/{scope}.json"
+        path = inside(root, pointer)
+        if not path.is_file():
+            print(f"An owner, member or collaborator can post that exact comment on an issue or PR in "
+                  f"{github_repo}. Save its numeric issue-comment ID as {{\"comment\": ID}} in {pointer}.")
+            return False
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+        comment = data.get("comment") if isinstance(data, dict) else None
+        if type(comment) is not int or comment <= 0:
+            raise ValueError(f"{pointer}: expected a positive issue-comment ID")
+        reply = subprocess.run(["gh", "api", f"repos/{github_repo}/issues/comments/{comment}"],
+                               capture_output=True, text=True, encoding="utf-8")
+        if reply.returncode:
+            raise ValueError(f"could not verify GitHub approval comment {comment}")
+        source = json.loads(reply.stdout)
+        approved = (source.get("user", {}).get("type") == "User"
+                    and source.get("author_association") in {"OWNER", "MEMBER", "COLLABORATOR"}
+                    and source.get("body", "").strip() == phrase)
+        if approved:
+            print(f"Confirmed by {source['user']['login']} at {source['html_url']}")
+        return approved
+    if approval_file:
+        path = approval_file.resolve(strict=True)
+        if path.is_relative_to(root):
+            raise ValueError("the local approval file must come from a trusted location outside the project")
+        source = json.loads(path.read_text(encoding="utf-8-sig"))
+        if (isinstance(source, dict) and source.get("quote") == phrase
+                and content(source.get("by")) and content(source.get("reference"))):
+            print(f"Recorded confirmation by {source['by']} at {source['reference']}")
+            return True
+    print("Supply an external --approval-file with by, reference and the exact quote, "
+          "or use --github-repo OWNER/REPO to verify the original GitHub comment.")
+    return False
+
+
+def review(root, records, args):
+    ref = args.base
     base = commit(root, ref)
     prefix = git(root, "rev-parse", "--show-prefix").rstrip("\r\n")
     paths = git(root, "diff", "--relative", "--name-only", "--no-renames", "-z", base, "--", ".").split("\0")
     paths += git(root, "ls-files", "--others", "--exclude-standard", "-z", "--", ".").split("\0")
-    watched = {p for row in records.values() if "test" in row for p in [row["test"], *row.get("fixtures", [])]}
+    historical = dict(records)
     findings = set()
+    withdrawals = {}
     for name in sorted(set(filter(None, paths))):
         if name == "tools/harness-suite.json" or name.startswith(".github/workflows/"):
             findings.add(f"Review verification configuration: {name}")
@@ -230,13 +282,35 @@ def review(root, records, ref):
                     if not isinstance(prior, dict):
                         raise ValueError(f"{name}: invalid baseline acceptance record")
                     key = prior.get("id")
-                    if prior.get("test"):
-                        watched.add(prior["test"])
+                    historical[key] = prior
                     now = records.get(key)
+                    if now is None or ("test" in prior and "manual" in now):
+                        withdrawals["scenario " + key] = [prior, now]
+                    elif "test" in prior and "test" in now and registered_command(prior) != registered_command(now):
+                        withdrawals["command " + key] = [prior["command"], now["command"]]
                     if now is None or any(prior.get(k) != now.get(k) for k in
                                           ("kind", "basis", "expect", "test", "command", "manual",
                                            "fixtures", "old_failure", "gap")):
                         findings.add(f"Review removed or revised acceptance: {key}")
+    watched = set()
+    for key, prior in historical.items():
+        if "test" in prior:
+            for name in [prior["test"], *prior.get("fixtures", [])]:
+                watched.add(name)
+                now = records.get(key, {})
+                if "test" not in now:
+                    continue  # Already covered by the withdrawn scenario.
+                replacements = [now["test"]] if prior["test"] == name else now.get("fixtures", [])
+                if name in replacements and inside(root, name).is_file():
+                    continue
+                # Moving a file with the same Git content preserves the registered
+                # evidence. Replacing or unlinking it needs an explicit decision,
+                # even if the old file remains in the repository.
+                old_blob = git(root, "ls-tree", "-z", base, "--", name).partition("\t")[0].split()
+                replacement_blobs = {p: git(root, "hash-object", "--path", name, "--", p).strip()
+                                     for p in replacements if inside(root, p).is_file()}
+                if not old_blob or old_blob[-1] not in replacement_blobs.values():
+                    withdrawals.setdefault("file " + name, {})[key] = [now, replacement_blobs]
     for name in sorted(set(filter(None, paths))):
         if not TEST_PATH.search(name) and name not in watched:
             continue
@@ -255,7 +329,14 @@ def review(root, records, ref):
     for finding in sorted(findings):
         print(f"REVIEW: {finding}")
     print(f"Diff review: {len(findings)} signal(s); verify intent against the spec.")
-    return findings
+    if withdrawals:
+        for item in sorted(withdrawals):
+            print(f"Protection withdrawn: {item}")
+        material = json.dumps([base, prefix, withdrawals], sort_keys=True, ensure_ascii=False)
+        scope = hashlib.sha256(material.encode("utf-8")).hexdigest()
+        if not protection_approval(root, scope, args.github_repo, args.approval_file):
+            return 2
+    return 2 if findings and args.strict else 0
 
 
 def main():
@@ -270,6 +351,9 @@ def main():
     audit = modes.add_parser("review", help="flag test weakening and changed historical commitments")
     audit.add_argument("--base", required=True)
     audit.add_argument("--strict", action="store_true", help="return 2 when review is required")
+    approval = audit.add_mutually_exclusive_group()
+    approval.add_argument("--github-repo", help="verify the original human approval in this GitHub repository")
+    approval.add_argument("--approval-file", type=Path, help="trusted external decision record for local or non-GitHub CI")
     args = parser.parse_args()
     root = args.root.resolve()
     try:
@@ -282,8 +366,8 @@ def main():
             suite(root, records)
         elif args.mode == "compare":
             compare(root, records, args.base, args.ids)
-        elif review(root, records, args.base) and args.strict:
-            return 2
+        else:
+            return review(root, records, args)
     except (OSError, ValueError, RuntimeError) as exc:
         print(str(exc), file=sys.stderr)
         return 1

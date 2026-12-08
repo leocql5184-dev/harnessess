@@ -281,7 +281,7 @@ class BehaviorTest(unittest.TestCase):
         report = self.verify("review", "--base", "HEAD", "--strict", code=2)
         for finding in ("assertion", "skip", "dedup"):
             self.assertIn(finding, report)
-        self.verify("review", "--base", "HEAD")
+        self.assertIn("Protection scope:", self.verify("review", "--base", "HEAD", code=2))
 
     def test_review_of_weakened_evidence_and_removed_test(self):
         self.git("add", "tests/accept.py")
