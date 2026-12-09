@@ -1,5 +1,7 @@
 """Exercise the public commands against disposable repositories."""
 
+import hashlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -44,6 +46,21 @@ class HarnessessTest(unittest.TestCase):
         self.assertIn("QUALITY_SCORE.md", self.run_cli(self.checker, "--ready", expected=1))
         quality.write_text("# 质量\n<!-- harness-status: grounded -->\n依据：已核实的简报\nTODO\n", encoding="utf-8")
         self.assertIn("QUALITY_SCORE.md", self.run_cli(self.checker, "--ready", expected=1))
+
+    def test_original_grill_me_is_reachable_from_skill_and_project(self):
+        # Upstream blobs at mattpocock/skills@9169c92; check the actual linked files.
+        upstream = {"grill-me.md": "3947ff9c4ad980d14fc07fccbf659d47c114e81d",
+                    "grilling.md": "692b3210bcb2cfc964038c543634898fd20fe0ae",
+                    "LICENSE.txt": "f1dd2c09108dde1a5f56097cee8461b3ea834499"}
+        for page in (SKILL / "SKILL.md", self.root / "docs/ACCEPTANCE.md"):
+            links = re.findall(r"\]\(([^)]+/matt-pocock/[^)]+)\)", page.read_text(encoding="utf-8"))
+            local = [page.parent / link for link in links if not link.startswith("https://")]
+            expected = set(upstream) if page.name == "ACCEPTANCE.md" else {"grill-me.md", "grilling.md"}
+            self.assertEqual({path.name for path in local}, expected)
+            for path in local:
+                data = path.read_bytes()
+                blob = f"blob {len(data)}\0".encode() + data
+                self.assertEqual(hashlib.sha1(blob).hexdigest(), upstream[path.name], path)
 
     def test_repeated_init_preserves_files_and_ci_is_optional(self):
         agents = self.root / "AGENTS.md"

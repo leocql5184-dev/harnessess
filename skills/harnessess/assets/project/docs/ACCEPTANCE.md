@@ -2,7 +2,9 @@
 
 ## 什么时候追问
 
-立项时核对使用者、范围和成功场景；已有项目先读现行规格、设计决定、代码及测试。在形成草案后、定稿前，用正反例澄清会改变验收或破坏兼容的歧义，提出建议与影响。已有决定直接引用。实现中若必须改变承诺，重新确认该项。已明确的修复直接进入复现。此方法参考 [Matt Pocock 的 grilling](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md)。
+立项时核对使用者、范围和成功场景。已有项目先读现行规格、设计决定、代码及测试。用户点名 Grill Me，或草案中出现会改变验收或兼容承诺的歧义时，按 Matt Pocock 的 [grill-me 原版入口](references/matt-pocock/grill-me.md) 调用 `grilling`。当前环境无法调用该技能时，直接读取并执行项目内的 [grilling 原版指令](references/matt-pocock/grilling.md)。已有决定直接引用。实现中若必须改变承诺，重新确认该项。已明确的修复直接进入复现。
+
+这两份文件随项目离线分发，保留上游原文。[固定上游版本](https://github.com/mattpocock/skills/tree/9169c92c5e536f285f006f878095963b4afc675e/skills/productivity) · [MIT 许可](references/matt-pocock/LICENSE.txt)
 
 ## 规格中的长期场景
 
