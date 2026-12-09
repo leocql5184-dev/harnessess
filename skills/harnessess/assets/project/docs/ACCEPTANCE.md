@@ -2,7 +2,7 @@
 
 ## 什么时候追问
 
-立项时核对使用者、范围和成功场景。已有项目先读现行规格、设计决定、代码及测试。用户点名 Grill Me，或草案中出现会改变验收或兼容承诺的歧义时，按 Matt Pocock 的 [grill-me 原版入口](references/matt-pocock/grill-me.md) 调用 `grilling`。当前环境无法调用该技能时，直接读取并执行项目内的 [grilling 原版指令](references/matt-pocock/grilling.md)。已有决定直接引用。实现中若必须改变承诺，重新确认该项。已明确的修复直接进入复现。
+立项时核对使用者、范围和成功场景。已有项目先读现行规格、设计决定、代码及测试。用户点名 Grill Me，或草案中出现会改变验收或兼容承诺的歧义时，先在项目根运行 `python -B -X utf8 tools/grill_me.py`，仅在返回成功时按 Matt Pocock 的 [grill-me 原版入口](references/matt-pocock/grill-me.md) 调用 `grilling`。命令返回关闭时结束访谈分派。命令成功且当前环境无法调用该技能时，直接读取并执行项目内的 [grilling 原版指令](references/matt-pocock/grilling.md)。已有决定直接引用。实现中若必须改变承诺，重新确认该项。已明确的修复直接进入复现。
 
 这两份文件随项目离线分发，保留上游原文。[固定上游版本](https://github.com/mattpocock/skills/tree/9169c92c5e536f285f006f878095963b4afc675e/skills/productivity) · [MIT 许可](references/matt-pocock/LICENSE.txt)
 
@@ -21,7 +21,7 @@
 ]
 ```
 
-每次行为变更考虑 change 和 preserve 两面。尚无旧行为的全新入口、只保行为的重构可在规格中说明适用范围。可复现 bug 先用独立的预期值通过真实入口重现，再修复；保留测试并纳入日常 CI。人工场景使用 `id/kind/basis/expect/manual/gap`，在 manual 写可重复的操作和预期，在 gap 写当前局限，并在质量记录附实际观察和日期。
+业务实现发生变化时，即使提交标题和 PR 没有 bug 标签，CI 也会查找经过验证的交付记录。涉及行为的改动关联 change 回归。纯保行为重构可以使用 preserve-only 记录，附决定出处、保留场景及用户对该范围的确认。每次行为变更考虑 change 和 preserve 两面。尚无旧行为的全新入口、只保行为的重构可在规格中说明适用范围。可复现 bug 先用独立的预期值通过真实入口重现，再修复；保留测试并纳入日常 CI。人工场景使用 `id/kind/basis/expect/manual/gap`，在 manual 写可重复的操作和预期，在 gap 写当前局限，并在质量记录附实际观察和日期。
 
 ## 运行和交接
 

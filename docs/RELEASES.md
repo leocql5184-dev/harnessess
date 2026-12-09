@@ -1,6 +1,8 @@
 # 当前发布与可视化验收
 
-根 AGENTS.md 导航到 docs/FEATURES.md。该页展示最后一次确认发布仍在提供的功能、实际发布布尔值，以及可复跑的测试方法和可打开的交付物。
+根 AGENTS.md 导航到[当前工作流已激活功能清单](FEATURES.md)。每项给出实际开关、可复跑的入口测试和实录。清单覆盖本项目在 tools/feature-audit.json 的 sources 中登记的功能。新项目的业务清单初始为空；随模板安装的研发工具由 harnessess 自身的功能清单验收。开发完成后运行 `python tools/verify_behavior.py activate` 更新该页。最近一次确认的部署另存于[部署记录](DEPLOYED_FEATURES.md)，关联回执及历史附件可在 Git 中追溯。
+
+公开说明的新增或改写段落需要核对。文档扫描打印文件、段落摘要和原文。将审核后的 SHA-256 与该段涉及的所有激活功能 ID 写入 tools/public-claims.json 对应文件的映射。纯说明段可登记为空数组。HTTP 入口登记为 `GET /download` 等实际方法和路径。http.server 指定启动服务的命令数组，服务将本地监听端口写入 HARNESS_PORT_FILE，http.on 和 http.off 分别给出 status 与可选 contains。服务及业务依赖列入 inputs。Python 测试驱动可在 entry_programs 列出必须实际运行的命令文件。
 
 ## 功能开发与验收
 
@@ -19,7 +21,7 @@ run 检查整份当前清单并实际运行所有非退役功能两态，候选�
 
 ## 脚本验收与模型补验
 
-每项功能默认用脚本验收。把可以稳定判断的产品行为写进 `probe` 的断言，调用真实入口，检查输出、错误、状态变化或交付文件。当前清单的第三栏会自动列出脚本、两态预期、发布证据和单项复跑命令。本地复跑生成独立的候选包，当前清单继续指向已确认的发布。
+每项功能默认用脚本验收。把可以稳定判断的产品行为写进 `probe` 的断言，调用真实入口，检查输出、错误、状态变化或交付文件。当前清单的第三栏会自动列出脚本、两态预期、发布证据和单项复跑命令。本地复跑生成独立的候选包，激活清单指向已验证的本地入口实录。用 `activate --model-reviews FILE` 提交按功能 ID 编排的模型判断，digest 须对应激活清单已保存的那份实录。
 
 遇到无法用脚本稳定判定的语义或视觉要求，在该项登记里增加 `model_check`。下面的 JSON 对象展示需要加入登记的字段。写明脚本已经覆盖什么、还缺哪一项判断，以及什么现象算通过。例如下载拒绝文案可能有多种正确措辞。
 
@@ -76,13 +78,13 @@ python tools/verify_behavior.py publish --deployment deployment.json --bundle .h
 python tools/scan_docs.py --repo-root . --ci
 ~~~
 
-发布命令只接纳同版本、同目标、同实际测试方法且内容散列正确的证据。一次回执包含全部当前发布项。程序保存不可变证据，更新 tools/current-release.json 并自动重建当前页。计划下线时先将项目登记为 withdrawing 并保持其开关开启，删除将失效的公开上线声明。现有清单和完工检查继续覆盖该入口。部署器确认撤下功能后，新快照移除其条目，随即可以关闭实际开关并标为 retired。回滚时将原版本的干净 Git 检出传入 --release-root，同时使用该版本的候选和本次成功回滚事件并绑定前次回执。GitHub 回调会自行检出部署 SHA；即使默认分支已修改测试方法，也能复核被部署版本的原始证据。开关意外关闭、附件损坏或审查不通过时旧页保留。需要修复中断或误编辑导致的展示漂移时，用 verify_behavior.py refresh 从有效回执重建。
+发布命令只接纳同版本、同目标、同实际测试方法且内容散列正确的证据。一次回执包含全部当前发布项。程序保存不可变证据，更新 tools/current-release.json 并自动重建部署记录页。计划下线时先将项目登记为 withdrawing 并保持其开关开启，删除将失效的公开上线声明。现有清单和完工检查继续覆盖该入口。部署器确认撤下功能后，新快照移除其条目，随即可以关闭实际开关并标为 retired。回滚时将原版本的干净 Git 检出传入 --release-root，同时使用该版本的候选和本次成功回滚事件并绑定前次回执。GitHub 回调会自行检出部署 SHA；即使默认分支已修改测试方法，也能复核被部署版本的原始证据。开关意外关闭、附件损坏或审查不通过时旧页保留。需要修复中断或误编辑导致的展示漂移时，用 verify_behavior.py refresh 重新生成当前工作流的激活清单。
 
-GitHub Actions 可从部署成功事件自动接入，下文约定了工作流与部署器之间的输入。其他 CI 在已有部署流程的成功回调中执行同一 publish 命令，并提交或分发当前页、回执和证据目录。默认模板为空项目保留空快照。升级有内容的旧表时保留原行及原稿，补充入口、方法、交付形式和发布凭据后再投影当前版本。
+GitHub Actions 可从部署成功事件自动接入，下文约定了工作流与部署器之间的输入。其他 CI 在已有部署流程的成功回调中执行同一 publish 命令，并提交或分发部署记录页、回执和证据目录。默认模板为空项目保留空快照。升级有内容的旧表时保留原行及原稿，补充入口、方法、交付形式和发布凭据后再投影当前版本。
 
 ## GitHub 成功部署回调
 
-研发 CI 在成功 push 上生成 harnessess-feature-evidence 制品。仓库变量 HARNESS_EVIDENCE_TARGET 填真实部署环境名，默认 production。部署器为相同 SHA 创建 GitHub Deployment，在 payload.harnessess 里提供 run_id、已审读的 features 映射，有前一版本时再提供 previous。成功的 deployment_status 触发工作流，从同仓库、同 SHA 的成功 push 下载候选，核对版本、环境、审读摘要和门禁，自动提交当前页、回执及证据。部署失败不会切换发布页。发布作业需要向默认分支写入的权限；保护分支项目可在现有发布流程使用同一命令，经正常变更审查提交生成结果。
+研发 CI 在成功 push 上生成 harnessess-feature-evidence 制品。仓库变量 HARNESS_EVIDENCE_TARGET 填真实部署环境名，默认 production。部署器为相同 SHA 创建 GitHub Deployment，在 payload.harnessess 里提供 run_id、已审读的 features 映射，有前一版本时再提供 previous。成功的 deployment_status 触发工作流，从同仓库、同 SHA 的成功 push 下载候选，核对版本、环境、审读摘要和门禁，自动提交部署记录页、回执及证据。部署失败不会切换发布页。发布作业需要向默认分支写入的权限；保护分支项目可在现有发布流程使用同一命令，经正常变更审查提交生成结果。
 
 previous 的算法为对旧回执按 UTF-8、sort_keys=True、ensure_ascii=False、indent=2 序列化，末尾加换行后计算 SHA-256。成功发布会打印本次摘要供下次事件引用。文件内容按 SHA-256 保存，已归档内容仍可供历史版本查看。
 

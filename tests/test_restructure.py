@@ -110,6 +110,9 @@ class RestructureTest(unittest.TestCase):
         self.assertIn("inventory pending", self.run_cmd(sys.executable, "tools/verify_behavior.py", "run", code=1))
         audit_file = self.root / "tools/feature-audit.json"
         audit = json.loads(audit_file.read_text(encoding="utf-8"))
+        import hashlib
+        navigation = " ".join(line.strip() for line in home.splitlines() if line.strip() and not line.startswith("#"))
+        self.write("tools/public-claims.json", json.dumps({"README.md":{hashlib.sha256(navigation.encode()).hexdigest():["login"]}}))
         self.write("tools/feature-audit.json", json.dumps(dict(audit, inventory="reviewed", sources=["config/login.json"])))
         self.write("tools/feature-catalog.json", json.dumps({"login": dict(name="Login",state="released",
                    probe="tests/login_probe.py",on="ok",off="closed",entry="src.app.login",surface="api",
@@ -119,6 +122,7 @@ class RestructureTest(unittest.TestCase):
                    "(Path(os.environ['HARNESS_EVIDENCE_DIR'])/'trace.json').write_text(json.dumps("
                    "[{'action':'Call login', 'result':'Response: '+r}]))\n")
         out = self.temp / "observed"
+        self.run_cmd(sys.executable, "tools/verify_behavior.py", "activate")
         self.run_cmd(sys.executable,"tools/verify_behavior.py","capture","--out",out,"--version","v1","--target","test")
         idx = json.loads((out / "bundle.json").read_text(encoding="utf-8"))
         self.write("deploy.json",json.dumps(dict(version="v1",target="test",status="success",

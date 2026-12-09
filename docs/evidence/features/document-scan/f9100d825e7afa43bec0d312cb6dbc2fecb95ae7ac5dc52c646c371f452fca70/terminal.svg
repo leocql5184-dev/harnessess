@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="609" viewBox="0 0 940 609"><rect width="100%" height="100%" fill="#172330"/><g font-family="monospace" font-size="15"><text x="20" y="28" fill="#ffffff">document-scan</text>
+<text x="20" y="51" fill="#9edbb3">GATE ON</text>
+<text x="20" y="74" fill="#9ec9ff">skills/docs-review/scripts/scan_docs.py --repo-root &lt;trial&gt;\p --ci</text>
+<text x="20" y="97" fill="#e5eaf1">archived_plan_listed_as_active</text>
+<text x="20" y="120" fill="#9ec9ff">skills/harnessess/assets/project/tools/scan_docs.py --repo-root &lt;trial&gt;\p --ci</text>
+<text x="20" y="143" fill="#e5eaf1">archived_plan_listed_as_active</text>
+<text x="20" y="166" fill="#9ec9ff">skills/docs-review/scripts/scan_docs.py --repo-root &lt;trial&gt;\p --ci</text>
+<text x="20" y="189" fill="#e5eaf1">{&#x27;advisory&#x27;: 0, &#x27;blocking&#x27;: 0}</text>
+<text x="20" y="212" fill="#9ec9ff">skills/docs-review/scripts/scan_docs.py --repo-root &lt;trial&gt;\p --ci</text>
+<text x="20" y="235" fill="#e5eaf1">export: missing ledger entry</text>
+<text x="20" y="258" fill="#9ec9ff">skills/harnessess/assets/project/tools/scan_docs.py --repo-root &lt;trial&gt;\p --ci</text>
+<text x="20" y="281" fill="#e5eaf1">export: missing ledger entry</text>
+<text x="20" y="304" fill="#9ec9ff">Run skills/docs-review/scripts/scan_docs.py</text>
+<text x="20" y="327" fill="#e5eaf1">exit 1, 0, 1</text>
+<text x="20" y="350" fill="#9ec9ff">Run skills/harnessess/assets/project/tools/scan_docs.py</text>
+<text x="20" y="373" fill="#e5eaf1">exit 1, 1</text>
+<text x="20" y="396" fill="#f4c78c">GATE OFF</text>
+<text x="20" y="419" fill="#9ec9ff">skills/docs-review/scripts/scan_docs.py --repo-root &lt;trial&gt;\p --ci</text>
+<text x="20" y="442" fill="#e5eaf1">feature disabled: document-scan</text>
+<text x="20" y="465" fill="#9ec9ff">skills/harnessess/assets/project/tools/scan_docs.py --repo-root &lt;trial&gt;\p --ci</text>
+<text x="20" y="488" fill="#e5eaf1">feature disabled: document-scan</text>
+<text x="20" y="511" fill="#9ec9ff">Run skills/docs-review/scripts/scan_docs.py</text>
+<text x="20" y="534" fill="#e5eaf1">exit 2</text>
+<text x="20" y="557" fill="#9ec9ff">Run skills/harnessess/assets/project/tools/scan_docs.py</text>
+<text x="20" y="580" fill="#e5eaf1">exit 2</text>
+</g></svg>

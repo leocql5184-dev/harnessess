@@ -1,0 +1,62 @@
+{
+  "contract": "ae3d9b72918bedaef8b80104968e4a8cbfd59efe486ae45d7e6775a04a6496a1",
+  "definition": {
+    "entry": "init.py → AGENTS.md → 当前激活清单",
+    "entry_programs": [
+      "skills/harnessess/scripts/init.py"
+    ],
+    "inputs": [
+      "skills/harnessess/scripts/init.py"
+    ],
+    "method": "初始化空项目，从根导航打开清单，再升级并读取保留的团队规则。",
+    "name": "初始化及升级项目知识库",
+    "off": "feature disabled: project-init",
+    "on": "Project navigation installed",
+    "probe": "tests/probe_workflow.py",
+    "skills": [
+      "harnessess"
+    ],
+    "state": "released",
+    "surface": "cli"
+  },
+  "feature": "project-init",
+  "files": {
+    "terminal.svg": "28014b74fa46f7731597541669c758566539e68b128f667decfad93a758e737d"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "init.py <trial>\\p",
+        "result": "feature disabled: project-init"
+      },
+      {
+        "action": "Run skills/harnessess/scripts/init.py",
+        "result": "exit 1"
+      }
+    ],
+    "on": [
+      {
+        "action": "init.py <trial>\\p",
+        "result": "create: docs/FEATURES.md"
+      },
+      {
+        "action": "Open AGENTS.md → docs/FEATURES.md",
+        "result": "# 当前工作流已激活功能清单"
+      },
+      {
+        "action": "init.py <trial>\\p --upgrade",
+        "result": "keep (compare existing): AGENTS.md"
+      },
+      {
+        "action": "Open upgraded AGENTS.md and read the team rule",
+        "result": "Keep the operations runbook."
+      },
+      {
+        "action": "Run skills/harnessess/scripts/init.py",
+        "result": "exit 0, 0"
+      }
+    ]
+  },
+  "target": "active",
+  "version": "workflow"
+}

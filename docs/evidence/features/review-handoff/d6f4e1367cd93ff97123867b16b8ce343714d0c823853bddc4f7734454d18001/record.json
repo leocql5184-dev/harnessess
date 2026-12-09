@@ -1,0 +1,56 @@
+{
+  "contract": "1f6db23859b52e9efd843aeca6f54ec48818d302e319833b0aadcc39a04650fc",
+  "definition": {
+    "entry": "review_checkpoint.py save → list → resume",
+    "entry_programs": [
+      "skills/docs-review/scripts/review_checkpoint.py"
+    ],
+    "inputs": [
+      "skills/docs-review/scripts/review_checkpoint.py"
+    ],
+    "method": "保存待办，移除原计划，在新进程恢复同一条下一步和待确认项。",
+    "name": "保存、列出及恢复审查检查点",
+    "off": "feature disabled: review-handoff",
+    "on": "Next action and owner decision recovered",
+    "probe": "tests/probe_workflow.py",
+    "state": "released",
+    "surface": "cli"
+  },
+  "feature": "review-handoff",
+  "files": {
+    "recording.gif": "4fb005b76f7d320e80d111894335e571d9830d1f6d31139cb6207a046da9dac9",
+    "terminal.svg": "147fa59098a6221adce8533d5896945d956dfc2ea9c7a2cc0298a88575b83690"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "review_checkpoint.py --repo-root <trial>\\p --store <trial>\\store save export --plan <trial>\\p\\plan.json --progress <trial>\\p\\progress.json",
+        "result": "feature disabled: review-handoff"
+      },
+      {
+        "action": "Run skills/docs-review/scripts/review_checkpoint.py",
+        "result": "exit 2"
+      }
+    ],
+    "on": [
+      {
+        "action": "review_checkpoint.py --repo-root <trial>\\p --store <trial>\\store save export --plan <trial>\\p\\plan.json --progress <trial>\\p\\progress.json",
+        "result": "Saved export • revision 1"
+      },
+      {
+        "action": "review_checkpoint.py --repo-root <trial>\\p --store <trial>\\store list",
+        "result": "{\n  \"reviews\": [\n    \"export\"\n  ]\n}"
+      },
+      {
+        "action": "review_checkpoint.py --repo-root <trial>\\p --store <trial>\\store resume export",
+        "result": "{\"stage\": \"planning\", \"next\": \"Verify the export contract\", \"pending\": [\"Owner to confirm scope\"]}"
+      },
+      {
+        "action": "Run skills/docs-review/scripts/review_checkpoint.py",
+        "result": "exit 0, 0, 0"
+      }
+    ]
+  },
+  "target": "active",
+  "version": "workflow"
+}

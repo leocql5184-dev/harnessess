@@ -22,4 +22,6 @@
 
 现有九项功能的单项命令均登记在清单第三栏。模型补验路径用隔离报表项目实测，旧候选、判据变动和缺失证据都各有发布拒绝用例。[脚本与模型验收记录](exec-plans/completed/script-first-acceptance.md)。
 
+当前工作流的 10 项激活功能各有开关两态的入口实录。公开承诺、HTTP 请求、无标签修复和退役后的历史部署均有独立反例。[四项复验图](evidence/workflow-activation.svg) · [当前激活清单](FEATURES.md) · [最近一次已确认部署](DEPLOYED_FEATURES.md)。
+
 依据：[行为规格](product-specs/behavior-verification.md)、[三条 CI 路径](design-docs/wiring.md)。

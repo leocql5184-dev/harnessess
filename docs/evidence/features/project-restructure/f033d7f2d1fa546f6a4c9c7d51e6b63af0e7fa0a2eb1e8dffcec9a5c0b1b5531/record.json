@@ -1,0 +1,55 @@
+{
+  "contract": "8cf135352a006aeb14f76fdf8d0f02b034a40614a0ebb9e91bf01456d78d1a68",
+  "definition": {
+    "entry": "restructure.py 预览、按摘要应用、打开迁入的规格",
+    "entry_programs": [
+      "skills/harnessess/scripts/restructure.py"
+    ],
+    "inputs": [
+      "skills/harnessess/scripts/restructure.py"
+    ],
+    "method": "给旧项目放入登录需求，核对预览目的地并读取迁移后的原文。",
+    "name": "预览和重构已有项目",
+    "off": "feature disabled: project-restructure",
+    "on": "Existing specification migrated and readable",
+    "probe": "tests/probe_workflow.py",
+    "state": "released",
+    "surface": "cli"
+  },
+  "feature": "project-restructure",
+  "files": {
+    "terminal.svg": "3871e15d9209b49091977cf3726ffd355907aaf343ca99ddb85f9749d3efee20"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "restructure.py <trial>\\p",
+        "result": "feature disabled: project-restructure"
+      },
+      {
+        "action": "Run skills/harnessess/scripts/restructure.py",
+        "result": "exit 1"
+      }
+    ],
+    "on": [
+      {
+        "action": "restructure.py <trial>\\p",
+        "result": "{\"notes/Login PRD.md\": \"docs/product-specs/Login PRD.md\"}"
+      },
+      {
+        "action": "restructure.py <trial>\\p --apply --expect 0b5a3c2dad63a3087e813ec07b0a8a5b638dc2286f954c9af6bed26d4ac2b470",
+        "result": "applied=True"
+      },
+      {
+        "action": "Open docs/product-specs/Login PRD.md",
+        "result": "Keep existing accounts."
+      },
+      {
+        "action": "Run skills/harnessess/scripts/restructure.py",
+        "result": "exit 0, 0"
+      }
+    ]
+  },
+  "target": "active",
+  "version": "workflow"
+}

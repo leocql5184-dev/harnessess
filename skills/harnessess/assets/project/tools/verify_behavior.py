@@ -155,6 +155,12 @@ def run_scenario(row, root):
 def verify_feature_gates(root, evidence_dir=None):
     from feature_registry import inspect_features
     report, flags, rows, runner = inspect_features(root)
+    # A local development run updates the live page. CI checks the committed projection.
+    if (report["errors"] == ["active inventory or entry evidence needs refresh: run verify_behavior.py activate"]
+            and os.environ.get("CI", "").lower() not in {"true", "1"}):
+        from release_features import activate
+        activate(root)
+        report, flags, rows, runner = inspect_features(root)
     if report["errors"]:
         raise ValueError("\n".join(report["errors"]))
     if report["status"] != "checked":
@@ -487,6 +493,8 @@ def main():
     origin.add_argument("--github-event", type=Path, help="successful GitHub deployment_status payload")
     publish.add_argument("--bundle", type=Path, required=True)
     publish.add_argument("--release-root", type=Path, help="clean source checkout of the deployed commit")
+    activation = modes.add_parser("activate", help="capture live workflow entries and regenerate the activation inventory")
+    activation.add_argument("--model-reviews", type=Path)
     modes.add_parser("refresh", help="rebuild the current view from the verified deployment receipt")
     modes.add_parser("list", help="validate the acceptance catalog and list traceability")
     baseline = modes.add_parser("compare", help="verify named scenarios on old and current implementations")
@@ -503,10 +511,12 @@ def main():
     try:
         from feature_registry import require_capability
         require_capability("behavior-check")
-        if args.mode in {"publish", "capture", "refresh"}:
+        if args.mode in {"publish", "capture", "refresh", "activate"}:
             import release_features
             if args.mode == "capture":
                 release_features.capture(root, args.out, args.version, args.target, args.feature)
+            elif args.mode == "activate":
+                release_features.activate(root, args.model_reviews)
             elif args.mode == "publish":
                 release_features.publish(root, args.deployment, args.bundle, github_event=args.github_event, release_root=args.release_root)
             else:

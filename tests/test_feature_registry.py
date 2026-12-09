@@ -113,7 +113,7 @@ class FeatureRegistryTest(unittest.TestCase):
         self.save("AGENTS.md", "# Team\n\n~~~md\n[Example](docs/FEATURES.md)\n~~~\n")
         self.cli(SKILL / "scripts/init.py", self.root, "--upgrade")
         nav = (self.root / "AGENTS.md").read_text(encoding="utf-8")
-        self.assertTrue(nav.endswith("[上线功能清单](docs/FEATURES.md)\n"))
+        self.assertTrue(nav.endswith("[当前工作流已激活功能清单](docs/FEATURES.md)\n"))
         self.cli(SKILL / "scripts/init.py", self.root, "--upgrade")
         self.assertEqual(nav, (self.root / "AGENTS.md").read_text(encoding="utf-8"))
         self.assertIn("inventory pending", self.cli("tools/scan_docs.py", "--repo-root", ".", "--ci", code=1))

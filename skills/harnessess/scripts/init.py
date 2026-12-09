@@ -15,7 +15,7 @@ ASSETS = Path(__file__).resolve().parents[1] / "assets"
 sys.path.insert(0, str(ASSETS / "project/tools"))
 from check_harness import prose
 from feature_registry import inspect_features, ledger_rows, local_file, read_json, require_capability
-from feature_evidence import CURRENT, current_view
+from feature_evidence import CURRENT
 
 
 PREVIOUS = {
@@ -60,6 +60,24 @@ PREVIOUS = {
 }
 
 
+# Pre-activation templates are upgraded only when their content still matches.
+for path, signature in {
+    "github-ci.yml": "4d697cf7fbdbf8225478ac46c73343ffca3b5942c2bd16c3ad1300f1ce8d93b4",
+    "project/AGENTS.md": "e8cdb5df0e53de02bf39a5242f567a7ec871a1f5310436cd97ced21f52ec0dd0",
+    "project/docs/ACCEPTANCE.md": "cee4381be71655e647dbf4db6d4a09d8a9ae2a051b218848180f624ee7eafd8f",
+    "project/docs/FEATURES.md": "8bc087df6ecf81cbd5a66ba0319081bb2e636a3d3a54f3bb9799c51fb80072ca",
+    "project/docs/RELEASES.md": "0ed3fc5c1f98ca670e17e35c6b154d807f62fee2ee216a01d608e06088b19796",
+    "project/tools/check_delivery.py": "4f59097262a485cfd78d1b6735ec7bdeb69027ab5ed286c04c16d85e8439230a",
+    "project/tools/feature_evidence.py": "d548bfd04b4a399235fa61edddb74001347259b6ce6facdabd98d0a574b2ee01",
+    "project/tools/feature_registry.py": "2b1f6b74beb849049d40aa7e242fb5615e6249ee0bf8318f3e16e44f9d65ccf8",
+    "project/tools/release_features.py": "c3665b3250ddd3eef543a61ea6831b6a4fa1658f35b856e03e8692e30c35021c",
+    "project/tools/verify_behavior.py": "7a9ee8f8962a7eb03112080f956cf9c9283707d634e787dcdf4be9ce8c6c6e9a",
+    "project/tools/workflow-gates.json": "8c69486b436fe5d3e90dd9dc344e35fb39b1c175f1ae6f36f6b7c68407d439b8",
+}.items():
+    PREVIOUS.setdefault(path, set()).add(signature)
+
+
+
 def refresh_navigation(existing, template, prior):
     # Only edit our released block. Preserve all surrounding bytes, including BOM and CRLF.
     title = re.escape("## harnessess 项目导航".encode())
@@ -75,19 +93,6 @@ def refresh_navigation(existing, template, prior):
         return existing
     newline = b"\r\n" if b"\r\n" in block[0] else b"\n"
     return existing[:block.start(1)] + body.strip().replace(b"\n", newline) + existing[block.end(1):]
-
-
-def upgrade_feature_page(root, original):
-    # Only replace an exact projection of the prior receipt. Keep project-authored edits.
-    report, flags, rows, runner = inspect_features(root, publication=False)
-    if report["status"] != "checked":
-        return None
-    receipt = read_json(local_file(root, CURRENT))
-    prior, _ = current_view(root, rows, flags, runner, receipt, show_acceptance=False)
-    if original.replace(b"\r\n", b"\n") == prior.encode():
-        updated, _ = current_view(root, rows, flags, runner, receipt)
-        return updated.encode()
-    return None
 
 
 def template_files(root, github_ci, upgrade=False, existing_project=None):
@@ -110,6 +115,14 @@ def template_files(root, github_ci, upgrade=False, existing_project=None):
             if backup.exists() and backup.read_bytes() != legacy_bytes:
                 raise ValueError("existing legacy feature backup differs; preserve both before adopting")
             sources.insert(0, (template / "docs/FEATURES.md", Path("docs/FEATURES.legacy.md")))
+    # A configured release-only project opts into the new view on upgrade.
+    deployment_page = Path("docs/DEPLOYED_FEATURES.md")
+    active_index = Path("tools/active-evidence.json")
+    old_release = (legacy_page.read_bytes() if legacy_page.is_file() and legacy_page.resolve() == legacy_page
+                   and not (root / deployment_page).exists() and (root / CURRENT).is_file() else None)
+    if old_release is not None and not upgrade:
+        sources = [(source, relative) for source, relative in sources if relative not in {deployment_page, active_index}]
+    migrate_release = upgrade and old_release is not None and b"<!-- harness-current-release -->" in old_release
     plan_index = Path("docs/exec-plans/active/README.md")
     upstream_index = Path("docs/plans/active/README.md")
     if (root / upstream_index.parent).is_dir() and not (root / upstream_index).exists():
@@ -154,6 +167,8 @@ def template_files(root, github_ci, upgrade=False, existing_project=None):
             data = (json.dumps(legacy, ensure_ascii=False, indent=2) + "\n").encode()
         if legacy is not None and relative == Path("docs/FEATURES.legacy.md"):
             data = legacy_bytes
+        if migrate_release and relative == deployment_page:
+            data = old_release
         status = "create"
         existing = dest.read_bytes() if dest.exists() else None
         if existing is not None:
@@ -161,25 +176,17 @@ def template_files(root, github_ci, upgrade=False, existing_project=None):
             prior = PREVIOUS.get(source.relative_to(ASSETS).as_posix(), set())
             if normalized == data.replace(b"\r\n", b"\n"):
                 status = "keep"
-            elif legacy is not None and relative == Path("docs/FEATURES.md"):
+            elif (legacy is not None or migrate_release) and relative == Path("docs/FEATURES.md"):
                 status = "upgrade"
             elif upgrade and hashlib.sha256(normalized).hexdigest() in prior:
                 status = "upgrade"
-            elif (upgrade and relative == Path("docs/FEATURES.md") and (root / CURRENT).is_file()
-                  and b"<!-- harness-current-release -->" in existing
-                  and "脚本验收通过".encode() not in existing):
-                upgraded = upgrade_feature_page(root, existing)
-                if upgraded is None:
-                    status = "keep (compare existing)"
-                else:
-                    data, status = upgraded, "upgrade"
             elif upgrade and relative == Path("AGENTS.md"):
                 data = refresh_navigation(existing, data, prior)
                 status = "upgrade" if data != existing else "keep (compare existing)"
             else:
                 status = "keep (compare existing)"
         if relative == Path("AGENTS.md") and existing is not None and status.startswith("keep ("):
-            link = "[上线功能清单](docs/FEATURES.md)"
+            link = "[当前工作流已激活功能清单](docs/FEATURES.md)"
             visible = prose(existing.decode("utf-8-sig"))
             if not re.search(r"\]\(\s*<?(?:\./)?docs/FEATURES\.md>?(?:#[^)]*)?\s*\)", visible):
                 newline = b"\r\n" if b"\r\n" in existing else b"\n"

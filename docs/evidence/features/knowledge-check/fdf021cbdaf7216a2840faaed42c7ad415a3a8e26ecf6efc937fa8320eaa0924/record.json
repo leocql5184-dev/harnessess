@@ -1,0 +1,51 @@
+{
+  "contract": "abfddda5acc8177782eea54acefce7e1349c9e5c52b7b788ebf7e5a3b0fb1e35",
+  "definition": {
+    "entry": "check_harness.py 检查项目根导航",
+    "entry_programs": [
+      "skills/harnessess/assets/project/tools/check_harness.py"
+    ],
+    "inputs": [
+      "skills/harnessess/assets/project/tools/check_harness.py"
+    ],
+    "method": "先检查完整项目，再移除激活清单直链并核对失败诊断。",
+    "name": "知识库结构与内容就绪检查",
+    "off": "feature disabled: knowledge-check",
+    "on": "Broken feature navigation rejected",
+    "probe": "tests/probe_workflow.py",
+    "state": "released",
+    "surface": "cli"
+  },
+  "feature": "knowledge-check",
+  "files": {
+    "terminal.svg": "a51f01b13d9bb7c24bfa0fd72da5533069dc9ebdeddfcd7961d12163b46301b7"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "check_harness.py --root <trial>\\p",
+        "result": "feature disabled: knowledge-check"
+      },
+      {
+        "action": "Run skills/harnessess/assets/project/tools/check_harness.py",
+        "result": "exit 1"
+      }
+    ],
+    "on": [
+      {
+        "action": "check_harness.py --root <trial>\\p",
+        "result": "Harness structure: 0 issue(s)"
+      },
+      {
+        "action": "check_harness.py --root <trial>\\p",
+        "result": "Harness structure: 2 issue(s)\nAGENTS.md: broken link to missing.md\nAGENTS.md: add a direct navigation link to docs/FEATURES.md"
+      },
+      {
+        "action": "Run skills/harnessess/assets/project/tools/check_harness.py",
+        "result": "exit 0, 1"
+      }
+    ]
+  },
+  "target": "active",
+  "version": "workflow"
+}

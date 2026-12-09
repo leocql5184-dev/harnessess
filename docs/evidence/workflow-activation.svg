@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="864" viewBox="0 0 1080 864">
+<rect width="100%" height="100%" fill="#132132"/>
+<g font-family="Segoe UI, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="32" y="41" fill="white" font-size="25">harnessess · 四项工作流回归实录</text>
+<text x="32" y="88" font-size="21" fill="#8be2b5">公开承诺是否登记</text>
+<text x="32" y="118" font-size="16" fill="#e0e8f1">未登记的 README 承诺 → 文档 CI 1</text>
+<text x="32" y="148" font-size="16" fill="#e0e8f1">关联 export 并运行 activate → 文档 CI 0</text>
+<text x="32" y="178" font-size="16" fill="#e0e8f1">在同一页追加另一项承诺 → 文档 CI 1</text>
+<text x="32" y="208" font-size="16" fill="#e0e8f1">Verified public-claim-coverage</text>
+<text x="32" y="268" font-size="21" fill="#8be2b5">HTTP 请求是否抵达真实路由</text>
+<text x="32" y="298" font-size="16" fill="#e0e8f1">内部函数成功，缺 HTTP 实测配置 → capture 1</text>
+<text x="32" y="328" font-size="16" fill="#e0e8f1">gate on | GET /download → HTTP 200 download delivered</text>
+<text x="32" y="358" font-size="16" fill="#e0e8f1">gate off | GET /download → HTTP 409 download refused</text>
+<text x="32" y="388" font-size="16" fill="#e0e8f1">错误路径、错误方法均被验收拒绝</text>
+<text x="32" y="418" font-size="16" fill="#e0e8f1">Verified observed-entry</text>
+<text x="32" y="478" font-size="21" fill="#8be2b5">无标签业务修复是否被拦截</text>
+<text x="32" y="508" font-size="16" fill="#e0e8f1">仅有文档变化 → 交付 CI 0</text>
+<text x="32" y="538" font-size="16" fill="#e0e8f1">无标签提交 Adjust total，未附修复记录 → delivery: business changes require a verified delivery record:</text>
+<text x="32" y="568" font-size="16" fill="#e0e8f1">sum.py</text>
+<text x="32" y="598" font-size="16" fill="#e0e8f1">附无关的 preserve-only 记录 → 交付 CI 1</text>
+<text x="32" y="628" font-size="16" fill="#e0e8f1">Verified unmarked-fix</text>
+<text x="32" y="688" font-size="21" fill="#8be2b5">激活清单与部署记录是否独立</text>
+<text x="32" y="718" font-size="16" fill="#e0e8f1">activate → export = true，附 terminal.svg；未启用的 future 没有进入表格</text>
+<text x="32" y="748" font-size="16" fill="#e0e8f1">意外关掉 export → 文档 CI 1</text>
+<text x="32" y="778" font-size="16" fill="#e0e8f1">退役后重新生成 → export 已移除，部署记录字节比对一致</text>
+<text x="32" y="808" font-size="16" fill="#e0e8f1">Verified workflow-activation</text>
+</g></svg>

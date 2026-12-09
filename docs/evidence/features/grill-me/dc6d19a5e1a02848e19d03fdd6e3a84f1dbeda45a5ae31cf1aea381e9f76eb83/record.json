@@ -1,0 +1,48 @@
+{
+  "contract": "0f5df30402c854f20ad8a2bef73653679f99848406dff917d3b7802548ce2d93",
+  "definition": {
+    "entry": "harnessess → tools/grill_me.py → Matt 的原版访谈",
+    "entry_programs": [
+      "skills/harnessess/assets/project/tools/grill_me.py"
+    ],
+    "inputs": [
+      "skills/harnessess/assets/project/tools/grill_me.py",
+      "skills/harnessess/assets/project/docs/references/matt-pocock/grilling.md"
+    ],
+    "method": "从工作流分派入口读取原版指令并核对全文；只验证到分派，访谈质量由实际对话确认。",
+    "name": "Grill Me 原版访谈分派",
+    "off": "feature disabled: grill-me",
+    "on": "Original interview dispatched",
+    "probe": "tests/probe_workflow.py",
+    "state": "released",
+    "surface": "cli"
+  },
+  "feature": "grill-me",
+  "files": {
+    "terminal.svg": "33fa960d80629d0ca583e7f5ae731072cf22787770e5f11fd29858736f664162"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "grill_me.py",
+        "result": "feature disabled: grill-me"
+      },
+      {
+        "action": "Run skills/harnessess/assets/project/tools/grill_me.py",
+        "result": "exit 1"
+      }
+    ],
+    "on": [
+      {
+        "action": "grill_me.py",
+        "result": "Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round."
+      },
+      {
+        "action": "Run skills/harnessess/assets/project/tools/grill_me.py",
+        "result": "exit 0"
+      }
+    ]
+  },
+  "target": "active",
+  "version": "workflow"
+}

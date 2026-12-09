@@ -69,7 +69,7 @@ class HarnessessTest(unittest.TestCase):
         self.assertFalse(ci.exists())
         self.run_cli(SKILL / "scripts/init.py", self.root, "--github-ci")
         self.assertEqual(agents.read_text(encoding="utf-8").splitlines(),
-                         ["# Existing instructions", "", "[上线功能清单](docs/FEATURES.md)"])
+                         ["# Existing instructions", "", "[当前工作流已激活功能清单](docs/FEATURES.md)"])
         self.assertIn("--ready", ci.read_text(encoding="utf-8"))
         ci.write_bytes(b"# Existing job\n")
         self.run_cli(SKILL / "scripts/init.py", self.root, "--github-ci")
@@ -101,7 +101,7 @@ class HarnessessTest(unittest.TestCase):
         self.run_cli(SKILL / "scripts/init.py", self.root, "--upgrade", "--github-ci")
         self.assertIn("verify_behavior.py run", ci.read_text(encoding="utf-8"))
         self.assertEqual(agents.read_text(encoding="utf-8").splitlines(),
-                         ["Local rules", "", "[上线功能清单](docs/FEATURES.md)"])
+                         ["Local rules", "", "[当前工作流已激活功能清单](docs/FEATURES.md)"])
         self.assertNotIn("upgrade:", self.run_cli(SKILL / "scripts/init.py", self.root, "--upgrade", "--github-ci"))
 
     def test_conflicting_ancestor_stops_before_writing(self):

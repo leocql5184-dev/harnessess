@@ -84,7 +84,10 @@ def catalog_rows(root):
         paths = row.get("inputs", [])
         if not isinstance(paths, list):
             raise ValueError(f"{key}: inputs must be repository files")
-        for path in [row["probe"], *paths]:
+        programs = row.get("entry_programs", [])
+        if not isinstance(programs, list) or not all(isinstance(p, str) for p in programs):
+            raise ValueError(f"{key}: entry_programs must list repository commands")
+        for path in [row["probe"], *paths, *programs]:
             local_file(root, path)
     return rows
 
@@ -92,7 +95,7 @@ def catalog_rows(root):
 def contract_hash(root, row, runner):
     fields = {k: v for k, v in row.items() if k != "state"}
     files = {p: digest(local_file(root, p).read_bytes().replace(b"\r\n", b"\n"))
-             for p in [row["probe"], *row.get("inputs", [])]}
+             for p in [row["probe"], *row.get("inputs", []), *row.get("entry_programs", [])]}
     return digest(encode([fields, files, runner]))
 
 
@@ -224,7 +227,7 @@ def cell(value):
     return html.escape(value).replace("|", "&#124;").replace("\n", " ").replace("[", "&#91;").replace("]", "&#93;")
 
 
-def current_view(root, rows, flags, runner, receipt, evidence_root=None, *, show_acceptance=True):
+def current_view(root, rows, flags, runner, receipt, evidence_root=None, *, show_acceptance=True, historical=False, archive_sources=None):
     """Derive membership only from a successful deployment. Invalid rows stop publication."""
     lines = ["# 当前上线功能清单", "", "<!-- harness-current-release -->", ""]
     features = {}
@@ -235,7 +238,7 @@ def current_view(root, rows, flags, runner, receipt, evidence_root=None, *, show
                   f"[发布记录]({receipt['reference']})", ""]
     released = {key for key, row in rows.items() if row["state"] == "released"}
     serving = released | {key for key, row in rows.items() if row["state"] == "withdrawing"}
-    if set(features) - serving or (evidence_root is not None and set(features) != released):
+    if not historical and (set(features) - serving or (evidence_root is not None and set(features) != released)):
         raise ValueError(f"confirmed deployment and released registrations differ: {sorted(set(features) ^ released)}")
     lines += ["| 当前上线功能和用户入口 | 发布开关 | 验证测试和可视化交付 |", "| --- | --- | --- |"]
     reviews = []
@@ -245,21 +248,22 @@ def current_view(root, rows, flags, runner, receipt, evidence_root=None, *, show
     for key, info in sorted(features.items()):
         if not isinstance(info, dict) or not meaningful(info.get("by")) or not meaningful(info.get("observed")):
             raise ValueError(f"{key}: record who inspected the artifact and the actual observed outcome")
-        if flags.get(key) is not True:
+        if not historical and flags.get(key) is not True:
             raise ValueError(f"{key}: released gate is off")
-        row = rows[key]
+        row = rows.get(key, {})
         sha = info.get("digest")
         prefix = f"{key}/{sha}"
         relative = f"{STORE}/{prefix}"
         record = validate_record(evidence_root or root, prefix if evidence_root else relative, key, sha,
                                  row, receipt["version"], receipt["target"], runner, root, require_current=evidence_root is not None)
-        changed = record["contract"] != contract_hash(root, row, runner)
+        changed = (not row or row["state"] == "retired" or record["contract"] != contract_hash(root, row, runner))
         row = record["definition"]
         destination = relative.removeprefix("docs/")
         attachments = [f"[{'终端实录' if n == 'terminal.svg' else '查看 '+n.split('.')[0]}]({destination}/{n})"
                        for n in sorted(record["files"])]
-        links = " · ".join(f"[配置{idx}](../{quote(src)})" for idx, src in enumerate(
-            (src for src, values in sources.items() if key in values), 1))
+        paths = (archive_sources.get(key, []) if archive_sources is not None else
+                 [src for src, values in sources.items() if key in values])
+        links = " · ".join(f"[配置{idx}](../{quote(src)})" for idx, src in enumerate(paths, 1))
         rule = model_requirement(key, row)
         judgment = accepted_model_review(key, rule, info, record["files"])
         acceptance = ""

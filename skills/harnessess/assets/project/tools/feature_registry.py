@@ -163,7 +163,26 @@ def inspect_features(root, publication=True):
         for name, number, key in published_claims(root):
             if rows.get(key, {}).get("state") not in {"released", "withdrawing"}:
                 report["errors"].append(f"{name}:{number}: {key} is documented as released without a released ledger entry")
-        if modern and publication and not report["errors"]:
+        from active_features import active_mode, active_view
+        if modern and active_mode(root):
+            from public_claims import public_inventory
+            report["errors"].extend(public_inventory(root, rows))
+            if publication and not report["errors"]:
+                from active_features import DEPLOYED, archived_sources
+                archived = read_json(local_file(root, CURRENT))
+                saved = local_file(root, DEPLOYED).read_text(encoding="utf-8-sig")
+                sources_then = archived_sources(archived, saved)
+                archive, archive_reviews = current_view(root, rows, flags, runner, archived, historical=True, archive_sources=sources_then)
+                if saved != archive:
+                    prior, _ = current_view(root, rows, flags, runner, archived, show_acceptance=False, historical=True, archive_sources=sources_then)
+                    if saved != prior:
+                        report["errors"].append("deployment archive differs from the confirmed receipt")
+                report["deployment_reviews"] = archive_reviews
+                view, reviews, gaps = active_view(root, rows, flags, runner)
+                report.update(active=len(reviews), released=len(reviews), evidence_reviews=reviews, pending_evidence=gaps)
+                if page != view or gaps:
+                    report["errors"].append("active inventory or entry evidence needs refresh: run verify_behavior.py activate")
+        elif modern and publication and not report["errors"]:
             receipt = read_json(local_file(root, CURRENT))
             view, reviews = current_view(root, rows, flags, runner, receipt)
             confirmed = set(receipt["features"]) if receipt else set()

@@ -4,5 +4,6 @@
   "knowledge-check": true,
   "behavior-check": true,
   "delivery-check": true,
-  "document-scan": true
+  "document-scan": true,
+  "grill-me": true
 }

@@ -1,0 +1,44 @@
+{
+  "work_item": "harnessess: 工作流激活清单及三项漏检",
+  "type": "bugfix",
+  "base": "978db64fd9ff5ee7ecd7d8ae293076e69a17765c",
+  "risks": [
+    "prior-promise"
+  ],
+  "features": [
+    "behavior-check",
+    "document-scan",
+    "delivery-check",
+    "grill-me"
+  ],
+  "implementer": "Codex",
+  "change": [
+    "public-claim-coverage",
+    "observed-entry",
+    "unmarked-fix",
+    "workflow-activation"
+  ],
+  "preserve": [
+    "preserve-custom-ci"
+  ],
+  "decisions": [
+    {
+      "file": "docs/product-specs/workflow-activation.md",
+      "quote": "这四个，1和2必须解决，3也要解决，4的话，我们可以把上线，改成当前工作流已激活功能清单",
+      "decision": "公开承诺关联登记，HTTP 走真实入口，无标签业务修复也查证；当前激活与历史部署分别记录，保留定制 CI。",
+      "covers": [
+        "public-claim-coverage",
+        "observed-entry",
+        "unmarked-fix",
+        "workflow-activation",
+        "preserve-custom-ci"
+      ]
+    }
+  ],
+  "confirmation": {
+    "by": "项目用户",
+    "reference": "本聊天确认卡 call_c78ddce4006e4b40887405a541998948",
+    "file": "docs/product-specs/workflow-activation.md",
+    "quote": "确认 26915441d487887f"
+  }
+}

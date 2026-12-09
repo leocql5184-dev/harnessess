@@ -66,7 +66,8 @@ def check(root, path, mode, base=None, pr_base=None):
         raise ValueError("old_failure must map automated change IDs to expected diagnostics")
     for key, message in failures.items():
         selected[key]["old_failure"] = message
-    if risks:
+    preserve_scope = not changes and bool(kept) and bool(data.get("decisions") or data.get("confirmation"))
+    if risks or preserve_scope:
         review_scope(root, receipt, data, risks, selected, mode)
     if mode == "verify":
         if "base" in data:
@@ -80,6 +81,10 @@ def check(root, path, mode, base=None, pr_base=None):
                 base = pr_base
         verify_cases(root, receipt, data, selected, base)
     labels = ({"bugfix"} if fix else set()) | ({"high-impact"} if risks else set())
+    if changes:
+        labels.add("behavior-change")
+    elif preserve_scope:
+        labels.add("confirmed-preserve")
     if features:
         labels.add("feature")
     return data["work_item"].casefold(), labels
@@ -184,6 +189,38 @@ def metadata_labels(labels):
     return (names & {"bugfix", "high-impact", "feature"}) | ({"feature"} if "enhancement" in names else set())
 
 
+def implementation_changes(root, base):
+    """Require a classified, verified delivery for product changes even when nobody labels them."""
+    if base:
+        paths = git(root, "diff", "--name-only", "-z", "--no-renames", base).split("\0")
+    else:
+        paths = git(root, "ls-files", "-z").split("\0")
+    paths += git(root, "ls-files", "--others", "--exclude-standard", "-z").split("\0")
+    def product(name):
+        path = Path(name)
+        if not name or name.startswith(("docs/", ".harnessess/", ".github/ISSUE_TEMPLATE/")):
+            return False
+        if path.name == "SKILL.md":
+            return True
+        if name in {"tools/current-release.json", "tools/active-evidence.json", "tools/public-claims.json"}:
+            return False
+        if path.suffix.lower() in {".md", ".rst", ".txt"} or path.name in {"LICENSE", "NOTICE", ".gitignore", ".gitattributes"}:
+            return False
+        return not any(part in {"tests", "__tests__", "fixtures", "__pycache__"} for part in path.parts)
+    changes = {p for p in paths if product(p)}
+    register = "tools/feature-catalog.json"
+    if register in changes and base and not git(root, "ls-tree", "--name-only", base, "--", register).strip():
+        from feature_registry import LEDGER, ledger_rows
+        if git(root, "ls-tree", "--name-only", base, "--", LEDGER).strip():
+            prefix = git(root, "rev-parse", "--show-prefix").strip()
+            original = git(root, "show", f"{base}:{prefix}{LEDGER}")
+            if "<!-- harness-features -->" in original:
+                migrated = {key: dict(row, entry="", method="", surface="") for key, row in ledger_rows(original).items()}
+                if inside(root, register).is_file() and json.loads(inside(root, register).read_text(encoding="utf-8-sig")) == migrated:
+                    changes.remove(register)
+    return sorted(changes)
+
+
 def ci(root, event, linked, required, base_override):
     pr = event.get("pull_request", {})
     requirements = set(required) | metadata_labels(pr.get("labels", []))
@@ -216,6 +253,17 @@ def ci(root, event, linked, required, base_override):
     for issue, labels in linked.items():
         if labels and not any(item == issue.casefold() and labels <= found for item, found in deliveries.values()):
             raise ValueError(f"marked issue {issue} requires a matching delivery record")
+    changed = implementation_changes(root, base)
+    if changed:
+        if not deliveries:
+            raise ValueError("business changes require a verified delivery record: " + ", ".join(changed[:5]))
+        if not any("behavior-change" in labels or "confirmed-preserve" in labels for _, labels in candidates):
+            raise ValueError("business changes need a changed behavior regression or a scope-confirmed preserve-only delivery record")
+        titles = git(root, "log", "--format=%s", (base + "..HEAD") if base else "HEAD")
+        titles += "\n" + str(pr.get("title") or "")
+        if re.search(r"(?im)^\s*(?:fix(?:ed|es)?(?:\b|\()|bugfix\b|修复|修正)", titles):
+            if not any("bugfix" in labels for _, labels in candidates):
+                raise ValueError("a repair needs a bugfix delivery record with a regression scenario")
     print(f"Verified {len(paths)} changed delivery record(s)")
 
 

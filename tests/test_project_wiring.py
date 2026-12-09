@@ -179,7 +179,7 @@ class WiringTest(unittest.TestCase):
         customized = initial.replace(b"## harnessess ", b"## custom ")
         path.write_bytes(customized)
         self.assertIn("AGENTS.md", self.migrate("--apply")["compare_existing"])
-        self.assertEqual(path.read_bytes(), customized + "\r\n[上线功能清单](docs/FEATURES.md)\r\n".encode())
+        self.assertEqual(path.read_bytes(), customized + "\r\n[当前工作流已激活功能清单](docs/FEATURES.md)\r\n".encode())
         self.assertEqual(self.migrate("--apply")["files"], [])
         print("Published navigation upgraded and custom instructions survived")
 

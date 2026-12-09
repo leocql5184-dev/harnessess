@@ -5,12 +5,18 @@
     "probe": "tests/probe_workflow.py",
     "on": "Project navigation installed",
     "off": "feature disabled: project-init",
-    "entry": "init.py → AGENTS.md → 当前上线清单",
+    "entry": "init.py → AGENTS.md → 当前激活清单",
     "method": "初始化空项目，从根导航打开清单，再升级并读取保留的团队规则。",
     "inputs": [
       "skills/harnessess/scripts/init.py"
     ],
-    "surface": "cli"
+    "surface": "cli",
+    "skills": [
+      "harnessess"
+    ],
+    "entry_programs": [
+      "skills/harnessess/scripts/init.py"
+    ]
   },
   "project-restructure": {
     "name": "预览和重构已有项目",
@@ -23,7 +29,10 @@
     "inputs": [
       "skills/harnessess/scripts/restructure.py"
     ],
-    "surface": "cli"
+    "surface": "cli",
+    "entry_programs": [
+      "skills/harnessess/scripts/restructure.py"
+    ]
   },
   "knowledge-check": {
     "name": "知识库结构与内容就绪检查",
@@ -32,11 +41,14 @@
     "on": "Broken feature navigation rejected",
     "off": "feature disabled: knowledge-check",
     "entry": "check_harness.py 检查项目根导航",
-    "method": "先检查完整项目，再移除上线清单直链并核对失败诊断。",
+    "method": "先检查完整项目，再移除激活清单直链并核对失败诊断。",
     "inputs": [
       "skills/harnessess/assets/project/tools/check_harness.py"
     ],
-    "surface": "cli"
+    "surface": "cli",
+    "entry_programs": [
+      "skills/harnessess/assets/project/tools/check_harness.py"
+    ]
   },
   "behavior-check": {
     "name": "行为验收、基线对照及保护审查",
@@ -49,9 +61,14 @@
     "inputs": [
       "skills/harnessess/assets/project/tools/verify_behavior.py",
       "skills/harnessess/assets/project/tools/release_features.py",
-      "skills/harnessess/assets/project/tools/feature_evidence.py"
+      "skills/harnessess/assets/project/tools/feature_evidence.py",
+      "skills/harnessess/assets/project/tools/entry_observation.py",
+      "skills/harnessess/assets/project/tools/active_features.py"
     ],
-    "surface": "cli"
+    "surface": "cli",
+    "entry_programs": [
+      "skills/harnessess/assets/project/tools/verify_behavior.py"
+    ]
   },
   "delivery-check": {
     "name": "变更交付及修复证据验证",
@@ -64,7 +81,10 @@
     "inputs": [
       "skills/harnessess/assets/project/tools/check_delivery.py"
     ],
-    "surface": "cli"
+    "surface": "cli",
+    "entry_programs": [
+      "skills/harnessess/assets/project/tools/check_delivery.py"
+    ]
   },
   "document-scan": {
     "name": "文档审查、上线对账与文档 CI",
@@ -77,9 +97,18 @@
     "inputs": [
       "skills/docs-review/scripts/scan_docs.py",
       "skills/docs-review/scripts/feature_evidence.py",
-      "skills/docs-review/scripts/feature_registry.py"
+      "skills/docs-review/scripts/feature_registry.py",
+      "skills/docs-review/scripts/active_features.py",
+      "skills/docs-review/scripts/public_claims.py"
     ],
-    "surface": "cli"
+    "surface": "cli",
+    "skills": [
+      "docs-review"
+    ],
+    "entry_programs": [
+      "skills/docs-review/scripts/scan_docs.py",
+      "skills/harnessess/assets/project/tools/scan_docs.py"
+    ]
   },
   "docs-closure": {
     "name": "分片及合并文档审查报告",
@@ -92,7 +121,10 @@
     "inputs": [
       "skills/docs-review/scripts/merge_closure_audits.py"
     ],
-    "surface": "cli"
+    "surface": "cli",
+    "entry_programs": [
+      "skills/docs-review/scripts/merge_closure_audits.py"
+    ]
   },
   "review-handoff": {
     "name": "保存、列出及恢复审查检查点",
@@ -105,7 +137,10 @@
     "inputs": [
       "skills/docs-review/scripts/review_checkpoint.py"
     ],
-    "surface": "cli"
+    "surface": "cli",
+    "entry_programs": [
+      "skills/docs-review/scripts/review_checkpoint.py"
+    ]
   },
   "history-replay": {
     "name": "重放历史交付收据",
@@ -118,6 +153,26 @@
     "inputs": [
       "tools/check_history.py"
     ],
-    "surface": "cli"
+    "surface": "cli",
+    "entry_programs": [
+      "tools/check_history.py"
+    ]
+  },
+  "grill-me": {
+    "name": "Grill Me 原版访谈分派",
+    "state": "released",
+    "probe": "tests/probe_workflow.py",
+    "surface": "cli",
+    "entry": "harnessess → tools/grill_me.py → Matt 的原版访谈",
+    "method": "从工作流分派入口读取原版指令并核对全文；只验证到分派，访谈质量由实际对话确认。",
+    "on": "Original interview dispatched",
+    "off": "feature disabled: grill-me",
+    "inputs": [
+      "skills/harnessess/assets/project/tools/grill_me.py",
+      "skills/harnessess/assets/project/docs/references/matt-pocock/grilling.md"
+    ],
+    "entry_programs": [
+      "skills/harnessess/assets/project/tools/grill_me.py"
+    ]
   }
 }

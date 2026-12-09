@@ -13,7 +13,7 @@ description: 启动或接入项目研发工作流。用户说“用 harnessess �
 
 当“看怎么改”和“动手改”容易混淆时，先用自己的一句话说清本轮交付物和操作范围。例如“先看看怎么改”交付只读分析与建议；随后收到“可以，按这个方案改”，沿已讨论的范围实施。明确的请求直接推进。复述后仍有会改变验收或授权的分歧时，再用 Grill-me 追问。
 
-立项先读简报与仓库，形成简短草案。行为变更在方案定稿前核对来源。已明确的需求、有效规格及用户委托直接使用，事实由 AI 查证。用户点名 Grill Me，或两种合理解释会改变用户可见行为、兼容承诺、授权范围或引发明显返工时，使用 Matt Pocock 的原版访谈。按 [grill-me 原版入口](assets/project/docs/references/matt-pocock/grill-me.md) 调用 `grilling`；当前环境无法调用该技能时，读取并执行随包分发的 [grilling 原版指令](assets/project/docs/references/matt-pocock/grilling.md)。已有项目先沿文档、实现和测试查历史决定。实现途中需要推翻承诺时，只重开受影响的决定。明确的 bug、常规重构和日常运行直接推进。用户已定的细节无需再次确认。
+立项先读简报与仓库，形成简短草案。行为变更在方案定稿前核对来源。已明确的需求、有效规格及用户委托直接使用，事实由 AI 查证。用户点名 Grill Me，或两种合理解释会改变用户可见行为、兼容承诺、授权范围或引发明显返工时，使用 Matt Pocock 的原版访谈。在已接入项目根目录运行 `python -B -X utf8 tools/grill_me.py`。首次初始化前，可从本技能目录运行 `python -B -X utf8 assets/project/tools/grill_me.py`。只有成功返回才按 [grill-me 原版入口](assets/project/docs/references/matt-pocock/grill-me.md) 执行输出的 [grilling 原版指令](assets/project/docs/references/matt-pocock/grilling.md)；关闭时按工具反馈结束访谈分派。已有项目先沿文档、实现和测试查历史决定。实现途中需要推翻承诺时，只重开受影响的决定。明确的 bug、常规重构和日常运行直接推进。用户已定的细节无需再次确认。
 
 每个重要决定在原产品规格中留下依据、预期、保护场景和测试入口。有长期影响的设计理由链接现有设计页。新项目或升级项目采用随模板安装的 [行为验收规范](assets/project/docs/ACCEPTANCE.md)。它同时是独立项目后续对话的操作入口。
 
@@ -30,15 +30,17 @@ description: 启动或接入项目研发工作流。用户说“用 harnessess �
 
 7. 在 `tools/harness-suite.json` 配置并实跑项目日常测试命令。已有环境按其锁文件准备依赖。纯立项项目据实记录 planning 和原因。CI 同时执行 `python tools/verify_behavior.py run`，有可比 Git 基线时运行 `review --base <提交>`。升级旧版可加 `--upgrade`，按提示将文档扫描、检查点入口和保护撤销确认合并到定制入口与 CI，再实际验证。
 
-## 上线清单与功能开关
+## 当前工作流已激活功能清单与功能开关
 
-从目标项目根 AGENTS.md 直接打开[上线功能清单模板](assets/project/docs/FEATURES.md)对应的项目页面。每新增一项独立交付的功能，在项目的 tools/feature-catalog.json 登记 ID、状态、用户入口、开关两态的探针和可观察结果。业务执行路径读取同名布尔开关。已有项目优先复用原有开关和测试，盘点线上入口并按实际发布配置补齐。功能交付记录的 features 列出涉及的功能 ID，feature 或 enhancement 标签触发 CI 的记录校验。发布前对齐表格、开关及用户文档，实跑文档扫描与行为验收；显式关闭比对时在交付中记录 skipped。
+从目标项目根 AGENTS.md 直接打开[激活功能清单模板](assets/project/docs/FEATURES.md)对应的项目页面。每新增一项独立交付的功能，在项目的 tools/feature-catalog.json 登记 ID、状态、用户入口、开关两态的探针和可观察结果。业务执行路径读取同名布尔开关。已有项目优先复用原有开关和测试，盘点线上入口并按实际发布配置补齐。功能交付记录的 features 列出涉及的功能 ID，feature 或 enhancement 标签触发 CI 的记录校验。发布前对齐表格、开关及用户文档，实跑文档扫描与行为验收；显式关闭比对时在交付中记录 skipped。
 
 功能验收优先采用可复跑脚本，登记可观察结果和断言。遇到语义或视觉判断，先自动化能判定的部分，再在 model_check 中写明余下判据及原因。从 bundle.json 的 model_requests 取任务，打开实际附件，按发布说明记录模型、观察、结论与同版证据摘要。模型补验缺失或不确定时保留待审，脚本失败须修复并重跑。
 
 当前发布页由成功交付回执生成。使用[当前发布和可视化证据](assets/project/docs/RELEASES.md)登记真实入口、方法、交付形式，执行开关两态并交付可打开的证据。开发结束运行验收得到候选，既有项目的历史功能须补齐盘点、视觉证据和实际发布事实。独立复核者从用户入口审读证据后记录观察。连接目标项目实际的成功部署回调，发布、退役和回滚时更新当前页。功能故障继续列出并报错。
 
 ## 在项目中持续使用
+
+开发结束运行 `python tools/verify_behavior.py activate` 更新当前激活清单。成功部署、撤回或回滚时，发布回调更新独立的 docs/DEPLOYED_FEATURES.md。
 
 为核心用户旅程在原产品规格登记 `entry`，包含用户从哪里触发、运行哪个真实入口以及可观察的结果。新项目、旧项目接入和行为变更都沿该入口验证。自动场景由现有 `verify_behavior.py run` 与 CI 执行。只能人工观察时记录具体入口、步骤和缺口，交付报告区分两类证据。字段和示例见目标项目的 `docs/ACCEPTANCE.md`。
 

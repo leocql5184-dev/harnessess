@@ -21,6 +21,12 @@ class ReleaseEvidenceTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
         self.cli(SKILL / "scripts/init.py", self.root)
+        # These scenarios exercise the supported deployment-receipt format, including its upgrade.
+        archived = self.root / "docs/DEPLOYED_FEATURES.md"
+        if archived.exists():
+            (self.root/"docs/FEATURES.md").write_bytes(archived.read_bytes())
+            archived.unlink()
+            (self.root/"tools/active-evidence.json").unlink()
 
     def cli(self, *args, code=0):
         p = subprocess.run([sys.executable, "-B", *map(str, args)], cwd=self.root,
@@ -43,10 +49,13 @@ class ReleaseEvidenceTest(unittest.TestCase):
                           "out=Path(os.environ['HARNESS_EVIDENCE_DIR'])\n"
                           "(out/'trace.json').write_text(json.dumps([{'action':'GET /download','result':result}]))\n",
                           encoding="utf-8")
+        (self.root / "server.py").write_text("from http.server import BaseHTTPRequestHandler, HTTPServer\nimport json, os\nfrom pathlib import Path\nfrom api import download\nclass Handler(BaseHTTPRequestHandler):\n    def do_GET(self):\n        if self.path not in ('/download', '/preview'):\n            self.send_error(404)\n            return\n        flags=json.loads(Path(os.environ['HARNESS_GATE_SNAPSHOT']).read_text())\n        result=download(flags['export' if self.path == '/download' else 'future'])\n        self.send_response(200 if result == 'download delivered' else 409)\n        self.end_headers()\n        self.wfile.write(result.encode())\nwith HTTPServer(('127.0.0.1',0), Handler) as server:\n    Path(os.environ['HARNESS_PORT_FILE']).write_text(str(server.server_port))\n    server.serve_forever()\n", encoding="utf-8")
         row = dict(name="下载报表", state="released", probe="probe.py", on="download delivered",
                    off="download refused", entry="GET /download", method="请求报表并核对响应内容",
-                   surface="api")
-        self.save("tools/feature-catalog.json", {"export":row, "future":dict(row, state="development")})
+                   surface="api", inputs=["server.py", "api.py"],
+                   http=dict(server=["python","server.py"],on=dict(status=200,contains="download delivered"),
+                             off=dict(status=409,contains="download refused")))
+        self.save("tools/feature-catalog.json", {"export":row, "future":dict(row, state="development", entry="GET /preview")})
         self.save("config/feature-gates.json", {"export":True, "future":False})
 
     def test_confirmed_release_and_gate_drift(self):
@@ -173,15 +182,19 @@ class ReleaseEvidenceTest(unittest.TestCase):
         page.write_text(old, encoding="utf-8")
         receipt = (self.root/"tools/current-release.json").read_bytes()
         self.cli(SKILL/"scripts/init.py", self.root, "--upgrade")
-        self.assertEqual(page.read_text(encoding="utf-8"), new)
+        archive = self.root/"docs/DEPLOYED_FEATURES.md"
+        self.assertEqual(archive.read_text(encoding="utf-8"), old)
+        self.cli("tools/verify_behavior.py", "activate")
+        self.assertIn("当前工作流已激活功能清单", page.read_text(encoding="utf-8"))
         self.assertEqual((self.root/"tools/current-release.json").read_bytes(), receipt)
         catalog = self.read("tools/feature-catalog.json")
         catalog["export"]["model_check"] = {"criterion":"Is the reason clear?", "reason":"Wording varies"}
         self.save("tools/feature-catalog.json", catalog)
-        prior = self.read_audit()["evidence_reviews"][0]
+        report = json.loads(self.cli("tools/scan_docs.py", "--repo-root", ".", "--ci", code=1))["feature_audit"]
+        prior = report["deployment_reviews"][0]
         self.assertEqual(prior["acceptance_mode"], "script")
         self.assertTrue(prior["candidate_method_changed"])
-        self.assertEqual(page.read_text(encoding="utf-8"), new)
+        self.assertEqual(archive.read_text(encoding="utf-8"), old)
         self.assertIn("stale evidence", self.promote("bundle", code=1))
 
     def test_invalid_model_requirement_is_rejected_by_both_scanners(self):

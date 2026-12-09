@@ -2,6 +2,8 @@
 
 from contextlib import contextmanager
 import os
+import json
+import sys
 import re
 from pathlib import Path
 import shutil
@@ -93,23 +95,50 @@ def capture(root, out, version, target, selection=(), verify_current=False):
             artifact = base / "record"
             artifact.mkdir()
             states = {}
+            http_results = []
+            entry = row["entry"]
+            needs_http = (row.get("http") is not None or
+                          re.search(r"\b(?:GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS|TRACE|CONNECT)\s+(?:/|https?://)", entry, re.I)
+                          or row["surface"] == "api" and re.search(r"\bhttps?://|\bHTTP\b", entry, re.I))
+            if row["surface"] == "cli" and not row.get("entry_programs") and re.search(r"\b(?:python\d*|node|bash|pwsh)\s+|[\w./-]+\.(?:py|js|sh|ps1)\b", entry, re.I):
+                raise ValueError(f"{key}: declare entry_programs for this CLI command")
             for state, other in (("on","off"), ("off","on")):
                 work = base / state
                 work.mkdir()
                 snapshot = base / "gates.json"
                 snapshot.write_bytes(encode(dict(flags, **{key:state=="on"})))
-                result = run_test([*runner, row["probe"], key], root, environment={
-                    "HARNESS_GATE_SNAPSHOT":str(snapshot), "HARNESS_EVIDENCE_DIR":str(work),
-                    "PYTHONUTF8": "1", "PYTHONIOENCODING":"utf-8"})
+                environment = {"HARNESS_GATE_SNAPSHOT":str(snapshot), "HARNESS_EVIDENCE_DIR":str(work),
+                               "PYTHONUTF8":"1", "PYTHONIOENCODING":"utf-8"}
+                argv = [*runner, row["probe"], key]
+                programs = row.get("entry_programs", [])
+                boundary_file = base / (state + "-processes.json")
+                if programs:
+                    if not isinstance(programs, list) or runner != ["python"]:
+                        raise ValueError("entry_programs requires a Python probe and a list of product commands")
+                    argv = [sys.executable, "-B", str(Path(__file__).with_name("entry_observation.py")),
+                            row["probe"], key, json.dumps(programs), str(boundary_file)]
+                result = run_test(argv, root, environment=environment)
                 lines = result.stdout.splitlines()
                 if result.returncode or row[state] not in lines or row[other] in lines:
                     raise ValueError(f"{key} {state}: expected {row[state]!r}; observed:\n{result.stdout}\n{result.stderr or ''}")
                 states[state] = read_json(local_file(work, "trace.json"))
                 validate_trace(states[state])
+                observed = []
+                if programs:
+                    observed.extend(read_json(local_file(base, boundary_file.name)))
+                if needs_http:
+                    from entry_observation import http_observation
+                    response = http_observation(root, row, state, environment)
+                    http_results.append(response["result"])
+                    observed.append(response)
+                states[state].extend(observed)
+
                 if state == "on":
                     for name in MEDIA:
                         if (work / name).exists():
                             shutil.copyfile(local_file(work, name), artifact / name)
+            if http_results and http_results[0] == http_results[1]:
+                raise ValueError(f"{key}: identical HTTP responses in both gate states")
             (artifact / "terminal.svg").write_bytes(preview(key, states))
             record = dict(feature=key, version=version, target=target, definition=row, contract=contract_hash(root,row,runner),
                           states=states, files={p.name:digest(p.read_bytes()) for p in artifact.iterdir()})
@@ -177,11 +206,17 @@ def publish(root, deployment, bundle, github_event=None, release_root=None):
         expected_request = model_request(key, record, sha)
         if requests.get(key) != expected_request or (key in requests and expected_request is None):
             raise ValueError(f"{key}: model review request differs from the captured criterion or artifacts")
-    for name, line, key in published_claims(root):
+    from active_features import active_mode, DEPLOYED
+    for name, line, key in ([] if active_mode(root) else published_claims(root)):
         if key not in receipt["features"]:
             raise ValueError(f"{name}:{line}: {key} has no confirmed deployment")
     destination = writable(root, CURRENT)
-    page = writable(root, LEDGER)
+    if active_mode(root):
+        config = read_json(local_file(release, "tools/feature-audit.json"))
+        snapshots = {src: read_json(local_file(release, src)) for src in config["sources"]}
+        receipt["gate_sources"] = {key: [src for src, values in snapshots.items() if key in values]
+                                   for key in receipt["features"]}
+    page = writable(root, DEPLOYED if active_mode(root) else LEDGER)
     with publication_lock(root):
         previous = read_json(local_file(root, CURRENT))
         if receipt != previous and receipt.get("previous") != (digest(encode(previous)) if previous else None):
@@ -196,7 +231,8 @@ def publish(root, deployment, bundle, github_event=None, release_root=None):
                     shutil.copyfile(local_file(bundle, f"{prefix}/{name}"), staging / name)
                 immutable(staging, writable(root, f"{STORE}/{prefix}"))
         # Revalidate the saved bytes before switching the published inventory.
-        view, _ = current_view(root, rows, flags, runner, receipt)
+        view, _ = current_view(root, rows, flags, runner, receipt, historical=active_mode(root),
+                               archive_sources=receipt.get("gate_sources") if active_mode(root) else None)
         old = page.read_bytes()
         replace(page, view.encode())
         try:
@@ -213,6 +249,57 @@ def refresh(root):
     if report["status"] != "checked":
         raise ValueError(f"cannot refresh: {report}")
     with publication_lock(root):
+        from active_features import active_mode, active_view
+        if active_mode(root):
+            view, _, _ = active_view(root, rows, flags, runner)
+            replace(writable(root, LEDGER), view.encode())
+            return
         receipt = read_json(local_file(root, CURRENT))
         view, _ = current_view(root, rows, flags, runner, receipt)
         replace(writable(root, LEDGER), view.encode())
+
+def activate(root, judgments=None):
+    from active_features import INDEX, active_view
+    from feature_evidence import accepted_model_review, model_requirement
+    report, flags, rows, runner = inspect_features(root, publication=False)
+    if report["status"] != "checked":
+        raise ValueError(f"cannot update active inventory: {report}")
+    keys = sorted(key for key, row in rows.items() if flags.get(key) and row["state"] in {"released", "withdrawing"})
+    supplied = read_json(judgments) if judgments else {}
+    if not isinstance(supplied, dict) or supplied.keys() - set(keys):
+        raise ValueError("model judgments must belong to currently active features")
+    with publication_lock(root), tempfile.TemporaryDirectory() as temp:
+        bundle = Path(temp).resolve()
+        prior = read_json(local_file(root, INDEX))
+        pending = [key for key in keys if key not in supplied]
+        info = capture(root, bundle, "workflow", "active", pending)["features"] if pending else {}
+        for key, review in supplied.items():
+            sha = prior.get(key, {}).get("digest")
+            prefix = f"{STORE}/{key}/{sha}"
+            record = validate_record(root, prefix, key, sha, rows[key], "workflow", "active", runner, root)
+            item = dict(digest=sha, model_review=review)
+            accepted_model_review(key, model_requirement(key, rows[key]), item, record["files"])
+            info[key] = item
+        for key in pending:
+            item = info[key]
+            sha = item["digest"]
+            record = read_json(local_file(bundle, f"{key}/{sha}/record.json"))
+            rule = model_requirement(key, rows[key])
+            if prior.get(key, {}).get("digest") == sha and "model_review" in prior[key]:
+                item["model_review"] = prior[key]["model_review"]
+            if "model_review" in item:
+                accepted_model_review(key, rule, item, record["files"])
+            immutable(bundle / key / sha, writable(root, f"{STORE}/{key}/{sha}"))
+        # Keep the pair consistent even if rendering or the final write fails.
+        index = local_file(root, INDEX)
+        old = index.read_bytes()
+        replace(index, encode(info))
+        try:
+            view, _, gaps = active_view(root, rows, flags, runner)
+            replace(writable(root, LEDGER), view.encode())
+        except BaseException:
+            replace(index, old)
+            raise
+    if gaps:
+        raise ValueError("awaiting evidence or model review: " + ", ".join(gaps))
+    print(f"Verified {len(keys)} active workflow features")

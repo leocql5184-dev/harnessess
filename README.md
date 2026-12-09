@@ -88,6 +88,6 @@ Windows 本地运行上游测试前，先在 PowerShell 中设置 `$env:PYTHONUT
 
 模板保留原文章中的示例路径，数据库、前端和具体工具链按项目填写适用性。文档状态、来源指纹及检查脚本属于 harnessess 的实现。[技能说明](skills/harnessess/SKILL.md) · [执行计划参考](https://developers.openai.com/cookbook/articles/codex_exec_plans)
 
-上线功能从根 [AGENTS.md](AGENTS.md) 导航至[上线功能清单](docs/FEATURES.md)。开发、重构与文档审查共用该清单，项目行为测试逐项运行开关两态。
+从根 [AGENTS.md](AGENTS.md) 可打开[当前工作流已激活功能清单](docs/FEATURES.md)，查看每项功能的实际开关、入口测试及可视化实录。
 
-当前清单从成功发布回执生成。日常验收产生可看的候选证据，文档审查复核真实入口和交付结果，操作见[发布与证据](docs/RELEASES.md)。
+运行 `python tools/verify_behavior.py activate` 更新清单。成功部署另有[部署记录](docs/DEPLOYED_FEATURES.md)，验收命令和证据格式见[发布与证据](docs/RELEASES.md)。

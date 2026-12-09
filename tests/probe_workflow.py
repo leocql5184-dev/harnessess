@@ -66,7 +66,12 @@ def observe(key, workspace):
                                         *args], cwd=project, encoding="utf-8").strip()
 
     try:
-        if key == "project-init":
+        if key == "grill-me":
+            source = tools.parent / "docs/references/matt-pocock/grilling.md"
+            result = call(tools / "grill_me.py", select=lambda text: next(l for l in text.splitlines() if l.startswith("Work the tree")))
+            assert result.strip() == source.read_text(encoding="utf-8").strip()
+            outcome = "Original interview dispatched"
+        elif key == "project-init":
             call(scripts / "init.py", project, select=lambda t: next(l for l in t.splitlines() if "docs/FEATURES.md" in l))
             entry = (project / "AGENTS.md").read_text(encoding="utf-8")
             assert "(docs/FEATURES.md)" in entry
@@ -98,6 +103,14 @@ def observe(key, workspace):
             assert "docs/FEATURES.md" in steps[-1]["result"]
             outcome = "Broken feature navigation rejected"
         elif key == "document-scan":
+            if not config[key]:
+                for program in (docs / "scan_docs.py", tools / "scan_docs.py"):
+                    try:
+                        call(program, "--repo-root", project, "--ci")
+                    except Disabled:
+                        continue
+                    raise ValueError(f"still active: {program}")
+                raise Disabled("feature disabled: " + key)
             p = save("docs/exec-plans/active/README.md", "# Index\n## 当前计划\n- [Old](../completed/old.md)\n")
             save("docs/exec-plans/completed/old.md", "# Old\n")
             for scanner in (docs / "scan_docs.py", tools / "scan_docs.py"):
@@ -162,15 +175,17 @@ def observe(key, workspace):
             record = dict(type="bugfix", change=["value"], base=base, work_item="Export value fix")
             if key == "behavior-check":
                 out = call(tools / "verify_behavior.py", "--root", project, "compare", "--base", base, "value")
-                probe = ("import json,os\nfrom pathlib import Path\nfrom app import value\n"
-                         "enabled=json.loads(Path(os.environ['HARNESS_GATE_SNAPSHOT']).read_text())['export']\n"
-                         "result=str(value) if enabled else 'Export unavailable'\nprint(result)\n"
-                         "out=Path(os.environ['HARNESS_EVIDENCE_DIR'])\n"
-                         "(out/'trace.json').write_text(json.dumps([{'action':'Read export', 'result':'Result: '+result}]))\n")
+                save("export.py", "import json,os\nfrom pathlib import Path\nfrom app import value\n"
+                     "flags=json.loads(Path(os.environ['HARNESS_GATE_SNAPSHOT']).read_text())\n"
+                     "print(value if flags['export'] else 'Export unavailable')\n")
+                probe = ("import json,os,subprocess,sys\nfrom pathlib import Path\n"
+                         "result=subprocess.run([sys.executable,'export.py'],capture_output=True,text=True,check=True).stdout.strip()\n"
+                         "print(result)\nout=Path(os.environ['HARNESS_EVIDENCE_DIR'])\n"
+                         "(out/'trace.json').write_text(json.dumps([{'action':'Run export.py', 'result':'Result: '+result}]))\n")
                 save("probe.py", probe)
                 save("tools/feature-catalog.json", {"export":dict(name="Export", state="released", probe="probe.py",
-                     entry="app.value", method="Read export value with both gate configurations",
-                     surface="cli", on="1", off="Export unavailable")})
+                     entry="python export.py", method="Execute export.py with both gate configurations",
+                     surface="cli", inputs=["app.py"],entry_programs=["export.py"],on="1", off="Export unavailable")})
                 save("config/feature-gates.json", {"export":True})
                 bundle = workspace / "observed"
                 call(tools / "verify_behavior.py", "--root", project, "capture", "--version", fixed, "--target", "trial", "--out", bundle,
@@ -181,7 +196,7 @@ def observe(key, workspace):
                      by="synthetic trial", observed="The trial export returned 1")}))
                 call(tools / "verify_behavior.py", "--root", project, "publish", "--deployment", "trial-deploy.json", "--bundle", bundle,
                      select=lambda t: next(line for line in t.splitlines() if line.startswith("Published")))
-                assert "export = true" in (project/"docs/FEATURES.md").read_text(encoding="utf-8")
+                assert "export = true" in (project/"docs/DEPLOYED_FEATURES.md").read_text(encoding="utf-8")
             elif key == "delivery-check":
                 name = "docs/exec-plans/changes/export.json"
                 save(name,record)

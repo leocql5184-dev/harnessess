@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="310" viewBox="0 0 940 310"><rect width="100%" height="100%" fill="#172330"/><g font-family="monospace" font-size="15"><text x="20" y="28" fill="#ffffff">docs-closure</text>
+<text x="20" y="51" fill="#9edbb3">GATE ON</text>
+<text x="20" y="74" fill="#9ec9ff">merge_closure_audits.py --audit-manifest manifest.json --report-file &lt;each shard&gt;</text>
+<text x="20" y="97" fill="#e5eaf1">Validated shard reports: 2; verdict: ready_for_fresh_synthesis; assigned role:</text>
+<text x="20" y="120" fill="#e5eaf1">synthesis.md</text>
+<text x="20" y="143" fill="#9ec9ff">Run skills/docs-review/scripts/merge_closure_audits.py</text>
+<text x="20" y="166" fill="#e5eaf1">exit 0</text>
+<text x="20" y="189" fill="#f4c78c">GATE OFF</text>
+<text x="20" y="212" fill="#9ec9ff">merge_closure_audits.py --audit-manifest trial.json</text>
+<text x="20" y="235" fill="#e5eaf1">feature disabled: docs-closure</text>
+<text x="20" y="258" fill="#9ec9ff">Run skills/docs-review/scripts/merge_closure_audits.py</text>
+<text x="20" y="281" fill="#e5eaf1">exit 2</text>
+</g></svg>

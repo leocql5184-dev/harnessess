@@ -1,0 +1,120 @@
+{
+  "README.md": {
+    "879c244e1400d5d201b525ad92e4f5262a3919e586ae56cbc072f5f80a5018c0": [
+      "knowledge-check"
+    ],
+    "097866df5cac23d5946b6b07a25c9c684a1eff03f1db649478e1f40c61172b4a": [
+      "project-init",
+      "knowledge-check"
+    ],
+    "60130eb91ea417854c796f49a8d25693554e1a2b0369ae50f6d3501445037318": [
+      "project-init",
+      "document-scan",
+      "review-handoff",
+      "docs-closure"
+    ],
+    "6e0ed5d91ff06b8117545834b7702f2a66e9962d11d0b5ef842f960813d90c38": [
+      "project-init"
+    ],
+    "93be8e67ce23fc81bcf6c6d08c2f55b97f2ef34e6cf3612772d590b4352943e7": [
+      "project-init",
+      "knowledge-check"
+    ],
+    "415f7c3c94ecf7709d473c9da9ab28b035687a7ea4ff557794c6d13d15312556": [
+      "project-restructure"
+    ],
+    "bd7a33bab9c24cf5b6e0b5592c5b622ab21bc77ca0a75723cdacbca1f166aa54": [],
+    "218c1913fa2da0ef7633d823a35d510b6771637a3bfc0e1f7167c9f9dc44946e": [
+      "project-init",
+      "knowledge-check"
+    ],
+    "900a8b325672940db54589a050f7be1141f7b4ed3a105fdc5bfb5f567d072c01": [
+      "project-init",
+      "behavior-check",
+      "document-scan",
+      "delivery-check"
+    ],
+    "80e4840ac0997f4b18e61bf4c602a8fbb66a241afae721a9518191d6ea157b5c": [
+      "behavior-check"
+    ],
+    "9f5cd85b3cdb0f1b6482573ee22471a6e552da38f04c6805ed7dec37ee74df63": [
+      "grill-me"
+    ],
+    "a6538d2a6e9054de0237db0da3de8387affd77e7b7b5898dcd1f7241a2fdee94": [
+      "delivery-check",
+      "behavior-check"
+    ],
+    "a3db647717c02216aff3f8ac6baf0c47b3dd38e60aa120690b495b6312497e92": [],
+    "9156eba80009e98117eb4d45113b513624ea1e60bbcf46af9f9a21cd7b7d0e38": [
+      "behavior-check",
+      "delivery-check"
+    ],
+    "b3b794877be4c4522a087a4861f10af3c943a5d23d52c9e2ddda9750f7388680": [
+      "document-scan",
+      "behavior-check",
+      "knowledge-check",
+      "delivery-check"
+    ],
+    "71b2f5c843517c5b9736c6e48277d5fa22607dcd76c4cd0937c32cf45adc1b6b": [
+      "document-scan",
+      "review-handoff",
+      "docs-closure"
+    ],
+    "d37dfc8f935f435d74ceaaba05dd07ded1e08fa8414ad34ddfa5aa6c539c8d74": [
+      "knowledge-check",
+      "behavior-check",
+      "delivery-check",
+      "document-scan",
+      "history-replay"
+    ],
+    "0d2d560435c6cd46ff5474ba4dc0c51d8cdce98a0f496b314f2fe9abf886269e": [],
+    "187e25c61a010c206fc3889d3d249cfda9d705282be444f420267f348732b7e7": [
+      "project-init",
+      "knowledge-check"
+    ],
+    "c460ce9c497516fbfcea2055c58ab6a3ef0c552abdbf12662f7d21db9d587a08": [
+      "behavior-check"
+    ],
+    "694c2a6fde4aae240b5cd55879727aa632b60ebc49cfcb2d2eb817897e35eaed": [
+      "behavior-check"
+    ],
+    "bbaead4f49bf2394ff02a32067c5832599db933e2ba8fef025110fdc85e9f20a": [
+      "project-init"
+    ],
+    "229f2deed9c749e6165d2cf31e9b9e59b6f8cc64ab7e383829d0e2b84727e38f": [
+      "project-init",
+      "knowledge-check"
+    ],
+    "330fa9e3ac1b5c985059ddcaa8673c2371b59b326f9d2140926db170de05715a": [
+      "grill-me",
+      "behavior-check",
+      "delivery-check"
+    ],
+    "a78017d231e71fae215f1c8e3f7c3cbabcdb4452faccd09f42a9ef1521d252f7": [
+      "document-scan",
+      "review-handoff",
+      "docs-closure"
+    ],
+    "6fb2cdd45cc125d943363179a3fcd4382a2e633a5aeb6b86fa50074d214a2fba": [
+      "behavior-check",
+      "knowledge-check"
+    ]
+  },
+  "docs/product-specs/workflow-activation.md": {
+    "7413beb39799d43e7ceec7e6b8a6d79592be3523f8c5525a1ab7f91b26b9dbd5": [
+      "behavior-check",
+      "document-scan",
+      "delivery-check",
+      "grill-me"
+    ],
+    "2386fefdae7104b237d8e536a3b89dd8b9f0d4bea70ed741f95e84dd3122bdc4": [
+      "behavior-check"
+    ]
+  },
+  "skills/harnessess/SKILL.md": {
+    "29eb27bbdc40dcd04297b32c092868b2d7b8d8017d420e95239bea4181101b39": [
+      "behavior-check",
+      "document-scan"
+    ]
+  }
+}

@@ -447,7 +447,7 @@ def build(root, decisions, policy):
     template = (ASSETS / "project/AGENTS.md").read_text(encoding="utf-8")
     if entry.decode("utf-8-sig").splitlines() != template.splitlines() and b"<!-- harnessess:navigation -->" not in entry:
         original = (root / "AGENTS.md").read_bytes() if (root / "AGENTS.md").is_file() else None
-        if original and entry.startswith(original) and entry[len(original):].strip() == "[上线功能清单](docs/FEATURES.md)".encode():
+        if original and entry.startswith(original) and entry[len(original):].strip() == "[当前工作流已激活功能清单](docs/FEATURES.md)".encode():
             changes.put("AGENTS.md", original)
         changes.append("AGENTS.md", "<!-- harnessess:navigation -->\n## harnessess 项目导航\n\n"
                        + template.split("\n", 1)[1].strip() + "\n<!-- /harnessess:navigation -->")

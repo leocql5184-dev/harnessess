@@ -1,0 +1,47 @@
+{
+  "contract": "c54fefc37748f09aa218b211689e9c27ec81fcb338e1e417c2ec21786a16a40e",
+  "definition": {
+    "entry": "merge_closure_audits.py 合并分片报告",
+    "entry_programs": [
+      "skills/docs-review/scripts/merge_closure_audits.py"
+    ],
+    "inputs": [
+      "skills/docs-review/scripts/merge_closure_audits.py"
+    ],
+    "method": "准备真实分片输入，合并两份报告并核对综合审查分派。",
+    "name": "分片及合并文档审查报告",
+    "off": "feature disabled: docs-closure",
+    "on": "Shard reports merged for synthesis",
+    "probe": "tests/probe_workflow.py",
+    "state": "released",
+    "surface": "cli"
+  },
+  "feature": "docs-closure",
+  "files": {
+    "terminal.svg": "a260524df67f63e45c291ac3539885bef32e50aded09be182a8edd30ed62e6c1"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "merge_closure_audits.py --audit-manifest trial.json",
+        "result": "feature disabled: docs-closure"
+      },
+      {
+        "action": "Run skills/docs-review/scripts/merge_closure_audits.py",
+        "result": "exit 2"
+      }
+    ],
+    "on": [
+      {
+        "action": "merge_closure_audits.py --audit-manifest manifest.json --report-file <each shard>",
+        "result": "Validated shard reports: 2; verdict: ready_for_fresh_synthesis; assigned role: synthesis.md"
+      },
+      {
+        "action": "Run skills/docs-review/scripts/merge_closure_audits.py",
+        "result": "exit 0"
+      }
+    ]
+  },
+  "target": "active",
+  "version": "workflow"
+}

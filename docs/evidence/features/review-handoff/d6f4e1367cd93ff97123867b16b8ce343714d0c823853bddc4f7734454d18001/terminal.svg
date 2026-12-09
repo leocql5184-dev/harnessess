@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="540" viewBox="0 0 940 540"><rect width="100%" height="100%" fill="#172330"/><g font-family="monospace" font-size="15"><text x="20" y="28" fill="#ffffff">review-handoff</text>
+<text x="20" y="51" fill="#9edbb3">GATE ON</text>
+<text x="20" y="74" fill="#9ec9ff">review_checkpoint.py --repo-root &lt;trial&gt;\p --store &lt;trial&gt;\store save export --plan</text>
+<text x="20" y="97" fill="#9ec9ff">&lt;trial&gt;\p\plan.json --progress &lt;trial&gt;\p\progress.json</text>
+<text x="20" y="120" fill="#e5eaf1">Saved export • revision 1</text>
+<text x="20" y="143" fill="#9ec9ff">review_checkpoint.py --repo-root &lt;trial&gt;\p --store &lt;trial&gt;\store list</text>
+<text x="20" y="166" fill="#e5eaf1">{</text>
+<text x="20" y="189" fill="#e5eaf1">  &quot;reviews&quot;: [</text>
+<text x="20" y="212" fill="#e5eaf1">    &quot;export&quot;</text>
+<text x="20" y="235" fill="#e5eaf1">  ]</text>
+<text x="20" y="258" fill="#e5eaf1">}</text>
+<text x="20" y="281" fill="#9ec9ff">review_checkpoint.py --repo-root &lt;trial&gt;\p --store &lt;trial&gt;\store resume export</text>
+<text x="20" y="304" fill="#e5eaf1">{&quot;stage&quot;: &quot;planning&quot;, &quot;next&quot;: &quot;Verify the export contract&quot;, &quot;pending&quot;: [&quot;Owner to</text>
+<text x="20" y="327" fill="#e5eaf1">confirm scope&quot;]}</text>
+<text x="20" y="350" fill="#9ec9ff">Run skills/docs-review/scripts/review_checkpoint.py</text>
+<text x="20" y="373" fill="#e5eaf1">exit 0, 0, 0</text>
+<text x="20" y="396" fill="#f4c78c">GATE OFF</text>
+<text x="20" y="419" fill="#9ec9ff">review_checkpoint.py --repo-root &lt;trial&gt;\p --store &lt;trial&gt;\store save export --plan</text>
+<text x="20" y="442" fill="#9ec9ff">&lt;trial&gt;\p\plan.json --progress &lt;trial&gt;\p\progress.json</text>
+<text x="20" y="465" fill="#e5eaf1">feature disabled: review-handoff</text>
+<text x="20" y="488" fill="#9ec9ff">Run skills/docs-review/scripts/review_checkpoint.py</text>
+<text x="20" y="511" fill="#e5eaf1">exit 2</text>
+</g></svg>
