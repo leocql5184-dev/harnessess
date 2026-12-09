@@ -486,6 +486,7 @@ def main():
     origin.add_argument("--deployment", type=Path)
     origin.add_argument("--github-event", type=Path, help="successful GitHub deployment_status payload")
     publish.add_argument("--bundle", type=Path, required=True)
+    publish.add_argument("--release-root", type=Path, help="clean source checkout of the deployed commit")
     modes.add_parser("refresh", help="rebuild the current view from the verified deployment receipt")
     modes.add_parser("list", help="validate the acceptance catalog and list traceability")
     baseline = modes.add_parser("compare", help="verify named scenarios on old and current implementations")
@@ -507,7 +508,7 @@ def main():
             if args.mode == "capture":
                 release_features.capture(root, args.out, args.version, args.target, args.feature)
             elif args.mode == "publish":
-                release_features.publish(root, args.deployment, args.bundle, github_event=args.github_event)
+                release_features.publish(root, args.deployment, args.bundle, github_event=args.github_event, release_root=args.release_root)
             else:
                 release_features.refresh(root)
             return 0

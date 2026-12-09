@@ -5,6 +5,7 @@ import os
 import re
 from pathlib import Path
 import shutil
+import subprocess
 import tempfile
 
 from feature_evidence import (CATALOG, CURRENT, MEDIA, STORE, contract_hash, current_view, digest,
@@ -137,7 +138,7 @@ def event_receipt(path):
     return receipt
 
 
-def publish(root, deployment, bundle, github_event=None):
+def publish(root, deployment, bundle, github_event=None, release_root=None):
     report, flags, rows, runner = inspect_features(root, publication=False)
     if report["status"] != "checked":
         raise ValueError(f"cannot publish: {report}")
@@ -147,7 +148,16 @@ def publish(root, deployment, bundle, github_event=None):
     index = read_json(local_file(bundle, "bundle.json"))
     if not isinstance(index, dict) or (index.get("version"), index.get("target")) != (receipt["version"],receipt["target"]):
         raise ValueError("candidate and deployment version/target differ")
-    view, _ = current_view(root, rows, flags, runner, receipt, evidence_root=bundle)
+    release = release_root.resolve(strict=True) if release_root else root
+    if release_root:
+        revision = subprocess.check_output(["git", "-C", str(release), "rev-parse", "HEAD"], text=True).strip()
+        dirty = subprocess.check_output(["git", "-C", str(release), "status", "--porcelain"], text=True)
+        if revision != receipt["version"] or dirty:
+            raise ValueError("release source must be a clean checkout of the deployed revision")
+    release_report, release_flags, release_rows, release_runner = inspect_features(release, publication=False)
+    if release_report["status"] != "checked":
+        raise ValueError(f"invalid deployment source: {release_report}")
+    current_view(release, release_rows, release_flags, release_runner, receipt, evidence_root=bundle)
     for key, info in receipt["features"].items():
         if index.get("features", {}).get(key) != {"digest":info["digest"]}:
             raise ValueError(f"{key}: deployment review did not select this captured artifact")
@@ -170,7 +180,7 @@ def publish(root, deployment, bundle, github_event=None):
                     shutil.copyfile(local_file(bundle, f"{prefix}/{name}"), staging / name)
                 immutable(staging, writable(root, f"{STORE}/{prefix}"))
         # Revalidate the saved bytes before switching the published inventory.
-        current_view(root, rows, flags, runner, receipt)
+        view, _ = current_view(root, rows, flags, runner, receipt)
         old = page.read_bytes()
         replace(page, view.encode())
         try:

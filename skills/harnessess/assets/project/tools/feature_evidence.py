@@ -4,9 +4,7 @@ import hashlib
 import html
 import json
 import re
-import struct
 import textwrap
-import zlib
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
@@ -90,60 +88,49 @@ def preview(key, states):
             f'{body}</g></svg>\n').encode()
 
 
-def valid_png(data):
-    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
-        return False
-    pos = 8
-    pixels = False
-    while pos + 12 <= len(data):
-        size, tag = struct.unpack_from(">I4s", data, pos)
-        end = pos + 8 + size
-        if end + 4 > len(data) or zlib.crc32(data[pos + 4:end]) != int.from_bytes(data[end:end + 4], "big"):
-            return False
-        if pos == 8 and (tag != b"IHDR" or size != 13 or min(struct.unpack_from(">II", data, pos + 8)) <= 1):
-            return False
-        pixels |= tag == b"IDAT" and size > 0
-        pos = end + 4
-        if tag == b"IEND":
-            return size == 0 and pixels and pos == len(data)
-    return False
-
-
-def animated_gif(data):
-    if len(data) < 14 or data[:6] not in (b"GIF87a", b"GIF89a") or min(struct.unpack_from("<HH", data, 6)) <= 1:
-        return False
-    def palette_size(flag):
-        return 3 * (2 << (flag & 7)) if flag & 128 else 0
-    pos = 13 + palette_size(data[10])
-    frames = 0
-    while pos < len(data):
-        block = data[pos]
-        pos += 1
-        if block == 0x3b:
-            return pos == len(data) and frames > 1
-        if block == 0x2c and pos + 9 < len(data):
-            pos += 10 + palette_size(data[pos + 8])
-            frames += 1
-        elif block == 0x21:
-            pos += 1
-        else:
-            return False
-        while pos < len(data) and data[pos]:
-            pos += data[pos] + 1
-        pos += 1
-    return False
-
-
-def media_ok(name, data):
-    if name.endswith(".png"):
-        return valid_png(data)
-    if name.endswith(".jpg"):
-        return len(data) > 32 and data.startswith(b"\xff\xd8\xff") and data.endswith(b"\xff\xd9")
-    if name.endswith(".gif"):
-        return animated_gif(data)
-    if name.endswith(".mp4"):
-        return len(data) > 32 and data[4:8] == b"ftyp" and b"mdat" in data
-    return len(data) > 32 and data.startswith(b"\x1a\x45\xdf\xa3") and b"webm" in data[:256]
+def decode_media(path):
+    """Decode captured media at capture and promotion. Offline audits verify those exact bytes."""
+    if path.suffix in {".png", ".jpg", ".gif"}:
+        try:
+            from PIL import Image
+        except ImportError as exc:
+            raise ValueError("install Pillow to validate image evidence") from exc
+        formats = {".png":"PNG", ".jpg":"JPEG", ".gif":"GIF"}
+        with Image.open(path, formats=[formats[path.suffix]]) as image:
+            image.verify()
+        with Image.open(path, formats=[formats[path.suffix]]) as image:
+            if min(image.size) < 2:
+                raise ValueError("image has no usable dimensions")
+            frames = getattr(image, "n_frames", 1)
+            first = None
+            changed = False
+            for index in range(frames):
+                image.seek(index)
+                image.load()
+                if path.suffix == ".gif":
+                    frame = digest(image.convert("RGB").tobytes())
+                    if index == 0:
+                        first = frame
+                    changed |= frame != first
+            if path.suffix == ".gif" and not changed:
+                raise ValueError("a recording must contain distinct decoded frames")
+        return
+    import shutil
+    import subprocess
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        try:
+            from imageio_ffmpeg import get_ffmpeg_exe
+            ffmpeg = get_ffmpeg_exe()
+        except ImportError as exc:
+            raise ValueError("install FFmpeg or imageio-ffmpeg to validate video evidence") from exc
+    container = "mov" if path.suffix == ".mp4" else "matroska"
+    video = subprocess.run([ffmpeg, "-nostdin", "-v", "error", "-xerror", "-protocol_whitelist", "file,pipe",
+                            "-f", container, "-i", str(path), "-map", "0:v:0", "-an", "-vf", "scale=160:-2",
+                            "-threads", "1", "-f", "framemd5", "pipe:1"], capture_output=True, text=True)
+    frames = {line.rsplit(",", 1)[-1].strip() for line in video.stdout.splitlines() if line.startswith("0,")}
+    if video.returncode or len(frames) < 2:
+        raise ValueError("a recording must contain distinct decodable video frames")
 
 
 def validate_record(root, prefix, key, expected, row, version, target, runner, project, require_current=True):
@@ -173,9 +160,14 @@ def validate_record(root, prefix, key, expected, row, version, target, runner, p
     if set(files) - MEDIA - {"terminal.svg"}:
         raise ValueError(f"{key}: unknown attachment")
     for name, sha in files.items():
-        raw = local_file(root, f"{prefix}/{name}").read_bytes()
-        if digest(raw) != sha or (name in MEDIA and not media_ok(name, raw)):
+        artifact = local_file(root, f"{prefix}/{name}")
+        if digest(artifact.read_bytes()) != sha:
             raise ValueError(f"{key}: invalid or changed artifact {name}")
+        if require_current and name in MEDIA:
+            try:
+                decode_media(artifact)
+            except (ValueError, OSError, SyntaxError, RuntimeError) as exc:
+                raise ValueError(f"{key}: invalid or changed artifact {name}: {exc}") from exc
     if files["terminal.svg"] != digest(preview(key, states)):
         raise ValueError(f"{key}: visual report does not match its observations")
     if row["surface"].startswith("ui") and not (files.keys() & MEDIA):

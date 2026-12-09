@@ -6,7 +6,7 @@
 
 在 tools/feature-catalog.json 用功能 ID 登记 name、state、probe、on、off、entry、method、surface。surface 可为 ui、ui-flow、cli、api 或 job。inputs 可列出直接影响功能的仓库文件，发布校验会把其内容、测试脚本、方法和执行器一并绑定到候选记录。运行时始终读取 tools/feature-audit.json 的 sources 所指向的业务配置。development 为 false，released 为 true，retired 允许关闭或移除。用户从 UI、API、任务队列等多个入口进入时，让测试实际操作承诺覆盖的入口。
 
-验收脚本收到功能 ID，并使用 HARNESS_GATE_SNAPSHOT 指定的隔离配置。输出当前状态独有的整行预期。在 HARNESS_EVIDENCE_DIR 内写 trace.json，内容是按顺序排列的真实 action、result 对象数组。记录应用实际输出和用户可以复查的状态变化。界面功能还须在开启态写 screenshot.png、screenshot.jpg 或 recording.gif、recording.webm、recording.mp4；多步 ui-flow 须提供录屏。CLI、API 和后台任务自动将两态真实观测渲染为可浏览的终端图；可同时附录屏。证据可能公开，使用合成账号和业务数据，避免捕获密钥或私有客户记录。
+验收脚本收到功能 ID，并使用 HARNESS_GATE_SNAPSHOT 指定的隔离配置。输出当前状态独有的整行预期。在 HARNESS_EVIDENCE_DIR 内写 trace.json，内容是按顺序排列的真实 action、result 对象数组。记录应用实际输出和用户可以复查的状态变化。界面功能还须在开启态写 screenshot.png、screenshot.jpg 或 recording.gif、recording.webm、recording.mp4；多步 ui-flow 须提供录屏。采集与发布均解码图片和录屏，录屏须有至少两帧不同画面。对图片安装 Pillow，对视频安装 FFmpeg 或 Python 包 imageio-ffmpeg；纯终端图使用标准库。CLI、API 和后台任务自动将两态真实观测渲染为可浏览的终端图；可同时附录屏。证据可能公开，使用合成账号和业务数据，避免捕获密钥或私有客户记录。
 
 从项目根运行：
 
@@ -42,7 +42,7 @@ python tools/verify_behavior.py publish --deployment deployment.json --bundle .h
 python tools/scan_docs.py --repo-root . --ci
 ~~~
 
-发布命令只接纳同版本、同目标、同实际测试方法且内容散列正确的证据。一次回执包含全部当前发布项。程序保存不可变证据，更新 tools/current-release.json 并自动重建当前页。计划下线时先将项目登记为 withdrawing 并保持其开关开启，删除将失效的公开上线声明。现有清单和完工检查继续覆盖该入口。部署器确认撤下功能后，新快照移除其条目，随即可以关闭实际开关并标为 retired。回滚使用原版本匹配的配置、候选和本次成功回滚事件，绑定前次回执。开关意外关闭、附件损坏或审查不通过时旧页保留。需要修复中断或误编辑导致的展示漂移时，用 verify_behavior.py refresh 从有效回执重建。
+发布命令只接纳同版本、同目标、同实际测试方法且内容散列正确的证据。一次回执包含全部当前发布项。程序保存不可变证据，更新 tools/current-release.json 并自动重建当前页。计划下线时先将项目登记为 withdrawing 并保持其开关开启，删除将失效的公开上线声明。现有清单和完工检查继续覆盖该入口。部署器确认撤下功能后，新快照移除其条目，随即可以关闭实际开关并标为 retired。回滚时将原版本的干净 Git 检出传入 --release-root，同时使用该版本的候选和本次成功回滚事件并绑定前次回执。GitHub 回调会自行检出部署 SHA；即使默认分支已修改测试方法，也能复核被部署版本的原始证据。开关意外关闭、附件损坏或审查不通过时旧页保留。需要修复中断或误编辑导致的展示漂移时，用 verify_behavior.py refresh 从有效回执重建。
 
 GitHub Actions 可从部署成功事件自动接入，下文约定了工作流与部署器之间的输入。其他 CI 在已有部署流程的成功回调中执行同一 publish 命令，并提交或分发当前页、回执和证据目录。默认模板为空项目保留空快照。升级有内容的旧表时保留原行及原稿，补充入口、方法、交付形式和发布凭据后再投影当前版本。
 

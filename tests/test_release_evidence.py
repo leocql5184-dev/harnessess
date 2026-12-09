@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import struct
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -135,6 +136,31 @@ class ReleaseEvidenceTest(unittest.TestCase):
         self.assertIn("changed artifact", self.cli("tools/scan_docs.py", "--repo-root", ".", "--ci", code=1))
         self.assertEqual(original, page.read_bytes())
 
+    def test_rollback_verifies_the_deployed_revision_after_default_branch_has_changed(self):
+        self.install_download()
+        def git(*args):
+            return subprocess.check_output(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                                            *map(str, args)], cwd=self.root, text=True).strip()
+        git("init", "-q")
+        git("add", ".")
+        git("commit", "-qm", "Build release A")
+        version = git("rev-parse", "HEAD")
+        with tempfile.TemporaryDirectory() as scratch:
+            historical = Path(scratch) / "a"
+            shutil.copytree(self.root, historical)
+            self.capture(version, "release-a")
+            selected = self.read("release-a/bundle.json")["features"]["export"]
+            self.event(version, {"export":dict(selected, by="fixture QA", observed="GET /download served the report")})
+            catalog = self.read("tools/feature-catalog.json")
+            catalog["export"]["method"] += "。在新版复核报告字段"
+            self.save("tools/feature-catalog.json", catalog)
+            self.assertIn("stale evidence", self.promote("release-a", code=1))
+            self.cli("tools/verify_behavior.py", "publish", "--github-event", "event.json",
+                     "--bundle", "release-a", "--release-root", historical)
+            result = json.loads(self.cli("tools/scan_docs.py", "--repo-root", ".", "--ci"))
+            self.assertTrue(result["feature_audit"]["evidence_reviews"][0]["candidate_method_changed"])
+            self.assertNotIn("新版复核", (self.root/"docs/FEATURES.md").read_text(encoding="utf-8"))
+
     def test_enabled_configuration_cannot_hide_a_disconnected_entry(self):
         self.install_download()
         self.capture("original", "before")
@@ -182,6 +208,22 @@ class ReleaseEvidenceTest(unittest.TestCase):
         catalog["export"]["surface"] = "ui-flow"
         self.save("tools/feature-catalog.json", catalog)
         self.assertIn("requires a recording", self.capture("flow", "missing-recording", code=1))
+
+    def test_media_signatures_alone_do_not_prove_decodable_frames(self):
+        self.install_download()
+        probe = self.root/"probe.py"
+        with probe.open("a", encoding="utf-8") as f:
+            print("for p in Path('.').glob('fake.*'): (out/('screenshot.jpg' if p.suffix=='.jpg' else 'recording'+p.suffix)).write_bytes(p.read_bytes())", file=f)
+        cases = {".jpg":bytes.fromhex("ffd8ff") + b"x"*64 + bytes.fromhex("ffd9"),
+                 ".mp4":bytes(4) + b"ftyp" + b"mdat" + b"x"*64,
+                 ".webm":bytes.fromhex("1a45dfa3") + b"webm" + b"x"*64}
+        for suffix, fake in cases.items():
+            with self.subTest(suffix=suffix):
+                fixture = self.root/("fake"+suffix)
+                fixture.write_bytes(fake)
+                self.assertIn("invalid or changed artifact", self.capture("broken-media", "bad", code=1))
+                self.assertFalse((self.root/"bad/bundle.json").exists())
+                fixture.unlink()
 
     def test_populated_legacy_table_keeps_original_and_enters_review(self):
         (self.root / "tools/feature-catalog.json").unlink()
