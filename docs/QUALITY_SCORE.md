@@ -2,7 +2,7 @@
 
 <!-- harness-status: grounded -->
 
-在仓库根目录执行下列命令。要复跑本仓的截图、GIF、MP4 和 WebM 正例，先在测试环境执行 `python -m pip install Pillow imageio-ffmpeg`。基于 Git 的对照需要对应的提交历史；推送和 PR 的 CI 使用完整历史。
+在仓库根目录执行下列命令。要复跑本仓的截图、GIF、MP4 和 WebM 正例，先在测试环境执行 `python -m pip install Pillow imageio-ffmpeg`。在 Windows PowerShell 复跑 docs-review 原测试时，先执行 `$env:PYTHONUTF8='1'`，让整个子进程链使用与 CI 相同的编码。基于 Git 的对照需要对应的提交历史；推送和 PR 的 CI 使用完整历史。
 
 | 命令 | 能回答的问题 |
 | --- | --- |
