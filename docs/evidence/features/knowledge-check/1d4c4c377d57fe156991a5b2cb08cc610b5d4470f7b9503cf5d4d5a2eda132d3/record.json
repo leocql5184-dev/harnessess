@@ -1,0 +1,40 @@
+{
+  "contract": "944b892e0d140bc1a6cac504eefc8b4612d3325231466dd45be2c8e1b5f7c37e",
+  "definition": {
+    "entry": "check_harness.py 检查项目根导航",
+    "inputs": [
+      "skills/harnessess/assets/project/tools/check_harness.py"
+    ],
+    "method": "先检查完整项目，再移除上线清单直链并核对失败诊断。",
+    "name": "知识库结构与内容就绪检查",
+    "off": "feature disabled: knowledge-check",
+    "on": "Broken feature navigation rejected",
+    "probe": "tests/probe_workflow.py",
+    "state": "released",
+    "surface": "cli"
+  },
+  "feature": "knowledge-check",
+  "files": {
+    "terminal.svg": "8fac590a726a82c2c7734c7fb37cc4fde2d2f600401c5537f2d46f84f9e35450"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "check_harness.py --root <trial>\\p",
+        "result": "feature disabled: knowledge-check"
+      }
+    ],
+    "on": [
+      {
+        "action": "check_harness.py --root <trial>\\p",
+        "result": "Harness structure: 0 issue(s)"
+      },
+      {
+        "action": "check_harness.py --root <trial>\\p",
+        "result": "Harness structure: 3 issue(s)\nAGENTS.md: broken link to missing.md\nAGENTS.md: add a direct navigation link to docs/FEATURES.md\ndocs/FEATURES.md: unreachable from AGENTS.md"
+      }
+    ]
+  },
+  "target": "GitHub main 技能包",
+  "version": "d7beb4e3201be33cd07cf15fa663547f410fc118"
+}

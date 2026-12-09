@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="333" viewBox="0 0 940 333"><rect width="100%" height="100%" fill="#172330"/><g font-family="monospace" font-size="15"><text x="20" y="28" fill="#ffffff">project-init</text>
+<text x="20" y="51" fill="#9edbb3">GATE ON</text>
+<text x="20" y="74" fill="#9ec9ff">init.py &lt;trial&gt;\p</text>
+<text x="20" y="97" fill="#e5eaf1">create: docs/FEATURES.md</text>
+<text x="20" y="120" fill="#9ec9ff">Open AGENTS.md → docs/FEATURES.md</text>
+<text x="20" y="143" fill="#e5eaf1"># 当前上线功能清单</text>
+<text x="20" y="166" fill="#9ec9ff">init.py &lt;trial&gt;\p --upgrade</text>
+<text x="20" y="189" fill="#e5eaf1">keep (compare existing): AGENTS.md</text>
+<text x="20" y="212" fill="#9ec9ff">Open upgraded AGENTS.md and read the team rule</text>
+<text x="20" y="235" fill="#e5eaf1">Keep the operations runbook.</text>
+<text x="20" y="258" fill="#f4c78c">GATE OFF</text>
+<text x="20" y="281" fill="#9ec9ff">init.py &lt;trial&gt;\p</text>
+<text x="20" y="304" fill="#e5eaf1">feature disabled: project-init</text>
+</g></svg>

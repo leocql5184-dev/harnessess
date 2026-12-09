@@ -1,0 +1,46 @@
+{
+  "contract": "36b85a03ab87dcebb57c7802d1b6e4663b71e745e52fbd01da1b6a77c260cb04",
+  "definition": {
+    "entry": "verify_behavior.py compare、capture、publish → 当前发布页",
+    "inputs": [
+      "skills/harnessess/assets/project/tools/verify_behavior.py",
+      "skills/harnessess/assets/project/tools/release_features.py",
+      "skills/harnessess/assets/project/tools/feature_evidence.py"
+    ],
+    "method": "比较两个 Git 版本的导出结果，然后采集双态证据，用演练回执发布到测试项目的清单。",
+    "name": "行为验收、基线对照及保护审查",
+    "off": "feature disabled: behavior-check",
+    "on": "Broken baseline and working export verified",
+    "probe": "tests/probe_workflow.py",
+    "state": "released",
+    "surface": "cli"
+  },
+  "feature": "behavior-check",
+  "files": {
+    "terminal.svg": "3166015fb417a5a090783682ab6e3608948e63c043072438445c98d1ba3c73bb"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "verify_behavior.py --root <trial>\\p compare --base 0f33518c3d065a8e836d8ce0871d3f636041f098 value",
+        "result": "feature disabled: behavior-check"
+      }
+    ],
+    "on": [
+      {
+        "action": "verify_behavior.py --root <trial>\\p compare --base b88a208e02fd9aa5bf47adad4606ff8ce047e572 value",
+        "result": "RUN ('python', 'test_value.py')\nRUN ('python', 'test_value.py')\nOBSERVED value via from app import value: Export returned 1\nvalue baseline(b88a208e02)=1 current=0"
+      },
+      {
+        "action": "verify_behavior.py --root <trial>\\p capture --version 91c97421b09ee8dc4e69fba5e7cb187ae51d2670 --target trial --out <trial>\\observed",
+        "result": "PASS: 2 feature gate observations; candidate evidence: <trial>\\observed\\bundle.json"
+      },
+      {
+        "action": "verify_behavior.py --root <trial>\\p publish --deployment trial-deploy.json --bundle <trial>\\observed",
+        "result": "Published 1 current features for trial / 91c97421b09ee8dc4e69fba5e7cb187ae51d2670"
+      }
+    ]
+  },
+  "target": "GitHub main 技能包",
+  "version": "d7beb4e3201be33cd07cf15fa663547f410fc118"
+}

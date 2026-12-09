@@ -2,7 +2,7 @@
 
 <!-- harness-status: grounded -->
 
-在仓库根目录执行下列命令。基于 Git 的对照需要对应的提交历史；推送和 PR 的 CI 使用完整历史。
+在仓库根目录执行下列命令。要复跑本仓的截图、GIF、MP4 和 WebM 正例，先在测试环境执行 `python -m pip install Pillow imageio-ffmpeg`。基于 Git 的对照需要对应的提交历史；推送和 PR 的 CI 使用完整历史。
 
 | 命令 | 能回答的问题 |
 | --- | --- |
@@ -17,5 +17,7 @@
 2026-12-08，自用接入前在 `d29aee8` 运行就绪检查报告 39 项问题，接入后为 0。16 条自动入口验收通过，6 个新登记场景均已重现旧版失败。详见[执行记录](exec-plans/completed/self-host-wiring.md)与[技术债记录](exec-plans/tech-debt-tracker.md)。自然语言意图和人工审批原文仍需人判断。
 
 2026-12-09，九项上线能力均接入发布配置。两态测试有十八次真实入口观察，普通及 CI 文档扫描可核对上线声明。升级存量项目须完成盘点。验证证据见[开关执行记录](exec-plans/completed/feature-gates.md)。
+
+2026-12-09，当前页接入成功发布回执、真实入口两态验证与逐项视觉证据。九个专项黑盒用例覆盖断接、伪证据、下线和回滚；九项当前功能的实录已独立审读。[执行记录](exec-plans/completed/release-evidence.md) · [当前上线清单](FEATURES.md)。
 
 依据：[行为规格](product-specs/behavior-verification.md)、[三条 CI 路径](design-docs/wiring.md)。

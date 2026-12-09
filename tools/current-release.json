@@ -1,0 +1,53 @@
+{
+  "features": {
+    "behavior-check": {
+      "by": "Codex 独立交付证据复核",
+      "digest": "88a4f82bf1f6f4dedb4b9c7d40c5695448630fdc10d781ad35fdf121a695d1b7",
+      "observed": "导出测试在旧版本退出 1、当前退出 0。采集取得两次开关观察，演练目标随后发布一项；关闭时拒绝。"
+    },
+    "delivery-check": {
+      "by": "Codex 独立交付证据复核",
+      "digest": "05a600f1019b20f7d3710bbe66ebdb8716accf8d6ce5fb3f73f92071c69bca2d",
+      "observed": "验证 export.json 时实际执行两次 test_value.py，导出值为 1，旧版退出 1、当前退出 0；关闭时拒绝验证。"
+    },
+    "docs-closure": {
+      "by": "Codex 独立交付证据复核",
+      "digest": "e6351017fa56e3da7d59ed25b51191312dec411a67566438346ec11272ca49d6",
+      "observed": "合并命令验证两个分片后给出 ready_for_fresh_synthesis，指派 synthesis.md；关闭时拒绝合并。"
+    },
+    "document-scan": {
+      "by": "Codex 独立交付证据复核",
+      "digest": "ab31aaae68d848a4bf80743305896637bb415246d5bfd9d4f201fe06d63fa57d",
+      "observed": "独立技能和项目模板两个扫描入口均识别误列进行中的归档计划。修正后阻断数为零；两个入口又都报出 export 缺少登记，关闭时拒绝扫描。"
+    },
+    "history-replay": {
+      "by": "Codex 独立交付证据复核",
+      "digest": "bbce61dc976d6338e87987681dfc5df99ed4315a0eb5c23ce6580efb9169a7bd",
+      "observed": "回放 export 收据得到基线退出 1、当前退出 0，并显示交付提交 ae02f792 和通过的一条历史记录；关闭时拒绝回放。"
+    },
+    "knowledge-check": {
+      "by": "Codex 独立交付证据复核",
+      "digest": "1d4c4c377d57fe156991a5b2cb08cc610b5d4470f7b9503cf5d4d5a2eda132d3",
+      "observed": "完整项目报告零项问题。打断根导航后报三项，包括 missing.md、缺少上线清单直链和清单不可达；关闭时拒绝检查。"
+    },
+    "project-init": {
+      "by": "Codex 独立交付证据复核",
+      "digest": "1674c66156b9ce9a190743382c80afe20c1109233977ec7c6122086b0d942bb1",
+      "observed": "创建清单后从 AGENTS.md 读到当前上线功能清单标题。升级后仍能读回团队原句 Keep the operations runbook.；关闭时拒绝初始化。"
+    },
+    "project-restructure": {
+      "by": "Codex 独立交付证据复核",
+      "digest": "1a256767e0e31ec516a5a12530c366482f4b562e2756c088b5685aa377ac1233",
+      "observed": "预览给出 Login PRD 的迁移目的地，按摘要应用后从目的文件读回 Keep existing accounts.；关闭时拒绝重构。"
+    },
+    "review-handoff": {
+      "by": "Codex 独立交付证据复核",
+      "digest": "2d6f50fa1ae65f343eaccbd66d0f3cb39f37c440c3c7ee6da3bbb8e1905b2b6a",
+      "observed": "三帧依次展示保存 revision 1、列表中的 export、恢复 planning 阶段、Verify the export contract 及 Owner to confirm scope；关闭时拒绝保存。"
+    }
+  },
+  "reference": "https://github.com/leocql5184-dev/harnessess/commit/d7beb4e3201be33cd07cf15fa663547f410fc118",
+  "status": "success",
+  "target": "GitHub main 技能包",
+  "version": "d7beb4e3201be33cd07cf15fa663547f410fc118"
+}

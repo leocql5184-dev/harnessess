@@ -1,0 +1,36 @@
+{
+  "contract": "532d22288df61816337a0976ec30c6560b68673cd6f2afb9e293f454164bd054",
+  "definition": {
+    "entry": "check_history.py 重放历史修复",
+    "inputs": [
+      "tools/check_history.py"
+    ],
+    "method": "在旧版和实际交付修复版本重演同一条断言，核对非空回放记录。",
+    "name": "重放历史交付收据",
+    "off": "feature disabled: history-replay",
+    "on": "Delivered fix replayed",
+    "probe": "tests/probe_workflow.py",
+    "state": "released",
+    "surface": "cli"
+  },
+  "feature": "history-replay",
+  "files": {
+    "terminal.svg": "eb136266d360e4c3304b3ffa6d34719d6a18089e16226e5c965838877c7679df"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "check_history.py --root <trial>\\p",
+        "result": "feature disabled: history-replay"
+      }
+    ],
+    "on": [
+      {
+        "action": "check_history.py --root <trial>\\p",
+        "result": "RUN ('python', 'test_value.py')\nRUN ('python', 'test_value.py')\nOBSERVED value via from app import value: Export returned 1\nvalue baseline(19e10d45f2)=1 current=0\nReplayed docs/exec-plans/completed/receipts/export.json at delivered commit ae02f79243bab8e4ea4f08482e80ed9ad8890b85\nVerified 1 retrospective receipt(s)"
+      }
+    ]
+  },
+  "target": "GitHub main 技能包",
+  "version": "d7beb4e3201be33cd07cf15fa663547f410fc118"
+}

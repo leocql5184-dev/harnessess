@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="448" viewBox="0 0 940 448"><rect width="100%" height="100%" fill="#172330"/><g font-family="monospace" font-size="15"><text x="20" y="28" fill="#ffffff">behavior-check</text>
+<text x="20" y="51" fill="#9edbb3">GATE ON</text>
+<text x="20" y="74" fill="#9ec9ff">verify_behavior.py --root &lt;trial&gt;\p compare --base</text>
+<text x="20" y="97" fill="#9ec9ff">b88a208e02fd9aa5bf47adad4606ff8ce047e572 value</text>
+<text x="20" y="120" fill="#e5eaf1">RUN (&#x27;python&#x27;, &#x27;test_value.py&#x27;)</text>
+<text x="20" y="143" fill="#e5eaf1">RUN (&#x27;python&#x27;, &#x27;test_value.py&#x27;)</text>
+<text x="20" y="166" fill="#e5eaf1">OBSERVED value via from app import value: Export returned 1</text>
+<text x="20" y="189" fill="#e5eaf1">value baseline(b88a208e02)=1 current=0</text>
+<text x="20" y="212" fill="#9ec9ff">verify_behavior.py --root &lt;trial&gt;\p capture --version</text>
+<text x="20" y="235" fill="#9ec9ff">91c97421b09ee8dc4e69fba5e7cb187ae51d2670 --target trial --out &lt;trial&gt;\observed</text>
+<text x="20" y="258" fill="#e5eaf1">PASS: 2 feature gate observations; candidate evidence: &lt;trial&gt;\observed\bundle.json</text>
+<text x="20" y="281" fill="#9ec9ff">verify_behavior.py --root &lt;trial&gt;\p publish --deployment trial-deploy.json --bundle</text>
+<text x="20" y="304" fill="#9ec9ff">&lt;trial&gt;\observed</text>
+<text x="20" y="327" fill="#e5eaf1">Published 1 current features for trial / 91c97421b09ee8dc4e69fba5e7cb187ae51d2670</text>
+<text x="20" y="350" fill="#f4c78c">GATE OFF</text>
+<text x="20" y="373" fill="#9ec9ff">verify_behavior.py --root &lt;trial&gt;\p compare --base</text>
+<text x="20" y="396" fill="#9ec9ff">0f33518c3d065a8e836d8ce0871d3f636041f098 value</text>
+<text x="20" y="419" fill="#e5eaf1">feature disabled: behavior-check</text>
+</g></svg>

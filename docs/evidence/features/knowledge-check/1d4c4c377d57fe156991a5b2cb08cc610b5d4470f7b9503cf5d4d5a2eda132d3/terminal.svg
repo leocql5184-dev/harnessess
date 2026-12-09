@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="310" viewBox="0 0 940 310"><rect width="100%" height="100%" fill="#172330"/><g font-family="monospace" font-size="15"><text x="20" y="28" fill="#ffffff">knowledge-check</text>
+<text x="20" y="51" fill="#9edbb3">GATE ON</text>
+<text x="20" y="74" fill="#9ec9ff">check_harness.py --root &lt;trial&gt;\p</text>
+<text x="20" y="97" fill="#e5eaf1">Harness structure: 0 issue(s)</text>
+<text x="20" y="120" fill="#9ec9ff">check_harness.py --root &lt;trial&gt;\p</text>
+<text x="20" y="143" fill="#e5eaf1">Harness structure: 3 issue(s)</text>
+<text x="20" y="166" fill="#e5eaf1">AGENTS.md: broken link to missing.md</text>
+<text x="20" y="189" fill="#e5eaf1">AGENTS.md: add a direct navigation link to docs/FEATURES.md</text>
+<text x="20" y="212" fill="#e5eaf1">docs/FEATURES.md: unreachable from AGENTS.md</text>
+<text x="20" y="235" fill="#f4c78c">GATE OFF</text>
+<text x="20" y="258" fill="#9ec9ff">check_harness.py --root &lt;trial&gt;\p</text>
+<text x="20" y="281" fill="#e5eaf1">feature disabled: knowledge-check</text>
+</g></svg>

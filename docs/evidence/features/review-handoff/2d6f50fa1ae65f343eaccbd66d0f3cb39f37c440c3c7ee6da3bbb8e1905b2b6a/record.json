@@ -1,0 +1,45 @@
+{
+  "contract": "44855d92d8ca72a5514d73441985fb1cbba41ae6d461d3997b2c106b414d8be3",
+  "definition": {
+    "entry": "review_checkpoint.py save → list → resume",
+    "inputs": [
+      "skills/docs-review/scripts/review_checkpoint.py"
+    ],
+    "method": "保存待办，移除原计划，在新进程恢复同一条下一步和待确认项。",
+    "name": "保存、列出及恢复审查检查点",
+    "off": "feature disabled: review-handoff",
+    "on": "Next action and owner decision recovered",
+    "probe": "tests/probe_workflow.py",
+    "state": "released",
+    "surface": "cli"
+  },
+  "feature": "review-handoff",
+  "files": {
+    "recording.gif": "4fb005b76f7d320e80d111894335e571d9830d1f6d31139cb6207a046da9dac9",
+    "terminal.svg": "47b7e1387aff2a33a5d333b0dc43d402c98a424b878d616e62309be2295a850a"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "review_checkpoint.py --repo-root <trial>\\p --store <trial>\\store save export --plan <trial>\\p\\plan.json --progress <trial>\\p\\progress.json",
+        "result": "feature disabled: review-handoff"
+      }
+    ],
+    "on": [
+      {
+        "action": "review_checkpoint.py --repo-root <trial>\\p --store <trial>\\store save export --plan <trial>\\p\\plan.json --progress <trial>\\p\\progress.json",
+        "result": "Saved export • revision 1"
+      },
+      {
+        "action": "review_checkpoint.py --repo-root <trial>\\p --store <trial>\\store list",
+        "result": "{\n  \"reviews\": [\n    \"export\"\n  ]\n}"
+      },
+      {
+        "action": "review_checkpoint.py --repo-root <trial>\\p --store <trial>\\store resume export",
+        "result": "{\"stage\": \"planning\", \"next\": \"Verify the export contract\", \"pending\": [\"Owner to confirm scope\"]}"
+      }
+    ]
+  },
+  "target": "GitHub main 技能包",
+  "version": "d7beb4e3201be33cd07cf15fa663547f410fc118"
+}

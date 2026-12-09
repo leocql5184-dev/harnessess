@@ -1,0 +1,36 @@
+{
+  "contract": "3ad6b46e3fbb7fe61a8dd735977f4b9e74943ae420b3a730601b37feb8aae9c1",
+  "definition": {
+    "entry": "check_delivery.py verify 核验当次修复收据",
+    "inputs": [
+      "skills/harnessess/assets/project/tools/check_delivery.py"
+    ],
+    "method": "为实际修复创建关联收据，重放历史失败并核对修复后的输出。",
+    "name": "变更交付及修复证据验证",
+    "off": "feature disabled: delivery-check",
+    "on": "Fix receipt verified",
+    "probe": "tests/probe_workflow.py",
+    "state": "released",
+    "surface": "cli"
+  },
+  "feature": "delivery-check",
+  "files": {
+    "terminal.svg": "c1116fe102fd081d26cd0874053c22915c1e756c7fe7e20b0a1432f44e11c62a"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "check_delivery.py --root <trial>\\p verify docs/exec-plans/changes/export.json",
+        "result": "feature disabled: delivery-check"
+      }
+    ],
+    "on": [
+      {
+        "action": "check_delivery.py --root <trial>\\p verify docs/exec-plans/changes/export.json",
+        "result": "RUN ('python', 'test_value.py')\nRUN ('python', 'test_value.py')\nOBSERVED value via from app import value: Export returned 1\nvalue baseline(440ada6cdc)=1 current=0"
+      }
+    ]
+  },
+  "target": "GitHub main 技能包",
+  "version": "d7beb4e3201be33cd07cf15fa663547f410fc118"
+}

@@ -1,0 +1,123 @@
+{
+  "project-init": {
+    "name": "初始化及升级项目知识库",
+    "state": "released",
+    "probe": "tests/probe_workflow.py",
+    "on": "Project navigation installed",
+    "off": "feature disabled: project-init",
+    "entry": "init.py → AGENTS.md → 当前上线清单",
+    "method": "初始化空项目，从根导航打开清单，再升级并读取保留的团队规则。",
+    "inputs": [
+      "skills/harnessess/scripts/init.py"
+    ],
+    "surface": "cli"
+  },
+  "project-restructure": {
+    "name": "预览和重构已有项目",
+    "state": "released",
+    "probe": "tests/probe_workflow.py",
+    "on": "Existing specification migrated and readable",
+    "off": "feature disabled: project-restructure",
+    "entry": "restructure.py 预览、按摘要应用、打开迁入的规格",
+    "method": "给旧项目放入登录需求，核对预览目的地并读取迁移后的原文。",
+    "inputs": [
+      "skills/harnessess/scripts/restructure.py"
+    ],
+    "surface": "cli"
+  },
+  "knowledge-check": {
+    "name": "知识库结构与内容就绪检查",
+    "state": "released",
+    "probe": "tests/probe_workflow.py",
+    "on": "Broken feature navigation rejected",
+    "off": "feature disabled: knowledge-check",
+    "entry": "check_harness.py 检查项目根导航",
+    "method": "先检查完整项目，再移除上线清单直链并核对失败诊断。",
+    "inputs": [
+      "skills/harnessess/assets/project/tools/check_harness.py"
+    ],
+    "surface": "cli"
+  },
+  "behavior-check": {
+    "name": "行为验收、基线对照及保护审查",
+    "state": "released",
+    "probe": "tests/probe_workflow.py",
+    "on": "Broken baseline and working export verified",
+    "off": "feature disabled: behavior-check",
+    "entry": "verify_behavior.py compare、capture、publish → 当前发布页",
+    "method": "比较两个 Git 版本的导出结果，然后采集双态证据，用演练回执发布到测试项目的清单。",
+    "inputs": [
+      "skills/harnessess/assets/project/tools/verify_behavior.py",
+      "skills/harnessess/assets/project/tools/release_features.py",
+      "skills/harnessess/assets/project/tools/feature_evidence.py"
+    ],
+    "surface": "cli"
+  },
+  "delivery-check": {
+    "name": "变更交付及修复证据验证",
+    "state": "released",
+    "probe": "tests/probe_workflow.py",
+    "on": "Fix receipt verified",
+    "off": "feature disabled: delivery-check",
+    "entry": "check_delivery.py verify 核验当次修复收据",
+    "method": "为实际修复创建关联收据，重放历史失败并核对修复后的输出。",
+    "inputs": [
+      "skills/harnessess/assets/project/tools/check_delivery.py"
+    ],
+    "surface": "cli"
+  },
+  "document-scan": {
+    "name": "文档审查、上线对账与文档 CI",
+    "state": "released",
+    "probe": "tests/probe_workflow.py",
+    "on": "Archived plan caught and corrected",
+    "off": "feature disabled: document-scan",
+    "entry": "独立和内置 scan_docs.py --ci",
+    "method": "将归档计划列为在做并纠正，再开启未登记的导出开关，核对两个扫描器的诊断。",
+    "inputs": [
+      "skills/docs-review/scripts/scan_docs.py",
+      "skills/docs-review/scripts/feature_evidence.py",
+      "skills/docs-review/scripts/feature_registry.py"
+    ],
+    "surface": "cli"
+  },
+  "docs-closure": {
+    "name": "分片及合并文档审查报告",
+    "state": "released",
+    "probe": "tests/probe_workflow.py",
+    "on": "Shard reports merged for synthesis",
+    "off": "feature disabled: docs-closure",
+    "entry": "merge_closure_audits.py 合并分片报告",
+    "method": "准备真实分片输入，合并两份报告并核对综合审查分派。",
+    "inputs": [
+      "skills/docs-review/scripts/merge_closure_audits.py"
+    ],
+    "surface": "cli"
+  },
+  "review-handoff": {
+    "name": "保存、列出及恢复审查检查点",
+    "state": "released",
+    "probe": "tests/probe_workflow.py",
+    "on": "Next action and owner decision recovered",
+    "off": "feature disabled: review-handoff",
+    "entry": "review_checkpoint.py save → list → resume",
+    "method": "保存待办，移除原计划，在新进程恢复同一条下一步和待确认项。",
+    "inputs": [
+      "skills/docs-review/scripts/review_checkpoint.py"
+    ],
+    "surface": "cli"
+  },
+  "history-replay": {
+    "name": "重放历史交付收据",
+    "state": "released",
+    "probe": "tests/probe_workflow.py",
+    "on": "Delivered fix replayed",
+    "off": "feature disabled: history-replay",
+    "entry": "check_history.py 重放历史修复",
+    "method": "在旧版和实际交付修复版本重演同一条断言，核对非空回放记录。",
+    "inputs": [
+      "tools/check_history.py"
+    ],
+    "surface": "cli"
+  }
+}
