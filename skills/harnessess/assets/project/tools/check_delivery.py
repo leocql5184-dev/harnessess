@@ -38,6 +38,16 @@ def check(root, path, mode, base=None, pr_base=None):
     if not isinstance(data, dict) or data.get("type") not in ("bugfix", "change") or not content(data.get("work_item")):
         raise ValueError(f"{path}: supply work_item and type (bugfix or change)")
     fix = data["type"] == "bugfix"
+    features = strings(data, "features")
+    if features and mode == "verify":
+        from feature_registry import inspect_features
+        report, _, entries, _ = inspect_features(root)
+        if report["status"] == "skipped":
+            print("Feature audit: skipped")
+        elif report["status"] != "checked":
+            raise ValueError(f"{path}: feature audit {report['status']}: {report['errors']}")
+        elif any(key not in entries or entries[key]["state"] == "retired" for key in features):
+            raise ValueError(f"{path}: unknown or retired feature in delivery: {features}")
     risks = strings(data, "risks")
     if set(risks) - RISKS:
         raise ValueError(f"{path}: unknown risk, choose from {sorted(RISKS)}")
@@ -70,6 +80,8 @@ def check(root, path, mode, base=None, pr_base=None):
                 base = pr_base
         verify_cases(root, receipt, data, selected, base)
     labels = ({"bugfix"} if fix else set()) | ({"high-impact"} if risks else set())
+    if features:
+        labels.add("feature")
     return data["work_item"].casefold(), labels
 
 
@@ -82,6 +94,8 @@ def review_scope(root, receipt, data, risks, selected, mode):
     scenarios = {key: {k: row[k] for k in scenario_fields if k in row} for key, row in selected.items()}
     scope = {"work_item": data["work_item"], "type": data["type"], "risks": sorted(risks), "decisions": [],
              "scenarios": scenarios}
+    if data.get("features"):
+        scope["features"] = sorted(data["features"])
     covered = set()
     for item in decisions:
         source = citation(root, item, receipt)
@@ -166,7 +180,8 @@ def changed_receipts(root, ref):
 
 
 def metadata_labels(labels):
-    return {item["name"].lower() for item in labels} & {"bugfix", "high-impact"}
+    names = {item["name"].lower() for item in labels}
+    return (names & {"bugfix", "high-impact", "feature"}) | ({"feature"} if "enhancement" in names else set())
 
 
 def ci(root, event, linked, required, base_override):
@@ -230,11 +245,13 @@ def main():
     pipeline = modes.add_parser("ci")
     pipeline.add_argument("--event-file", type=Path, default=os.environ.get("GITHUB_EVENT_PATH"))
     pipeline.add_argument("--linked-issues", type=Path)
-    pipeline.add_argument("--require", choices=("bugfix", "high-impact"), action="append", default=[])
+    pipeline.add_argument("--require", choices=("bugfix", "high-impact", "feature"), action="append", default=[])
     pipeline.add_argument("--base")
     args = parser.parse_args()
     root = args.root.resolve()
     try:
+        from feature_registry import require_capability
+        require_capability("delivery-check")
         if args.mode == "ci":
             event = json.loads(args.event_file.read_text(encoding="utf-8-sig")) if args.event_file else {}
             linked = linked_requirements(args.linked_issues) if args.linked_issues else {}

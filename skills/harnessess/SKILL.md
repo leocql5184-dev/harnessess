@@ -30,6 +30,10 @@ description: 启动或接入项目研发工作流。用户说“用 harnessess �
 
 7. 在 `tools/harness-suite.json` 配置并实跑项目日常测试命令。已有环境按其锁文件准备依赖。纯立项项目据实记录 planning 和原因。CI 同时执行 `python tools/verify_behavior.py run`，有可比 Git 基线时运行 `review --base <提交>`。升级旧版可加 `--upgrade`，按提示将文档扫描、检查点入口和保护撤销确认合并到定制入口与 CI，再实际验证。
 
+## 上线清单与功能开关
+
+从目标项目根 AGENTS.md 直接打开[上线功能清单模板](assets/project/docs/FEATURES.md)对应的项目页面。每新增一项独立交付的功能，在表中登记 ID、状态、真实入口双态探针以及不同的可观察结果。业务执行路径读取同名布尔开关。已有项目优先复用原有开关和测试，盘点线上入口并按实际发布配置补齐。功能交付记录的 features 列出涉及的功能 ID，feature 或 enhancement 标签触发 CI 的记录校验。发布前对齐表格、开关及用户文档，实跑文档扫描与行为验收；显式关闭比对时在交付中记录 skipped。
+
 ## 在项目中持续使用
 
 为核心用户旅程在原产品规格登记 `entry`，包含用户从哪里触发、运行哪个真实入口以及可观察的结果。新项目、旧项目接入和行为变更都沿该入口验证。自动场景由现有 `verify_behavior.py run` 与 CI 执行。只能人工观察时记录具体入口、步骤和缺口，交付报告区分两类证据。字段和示例见目标项目的 `docs/ACCEPTANCE.md`。

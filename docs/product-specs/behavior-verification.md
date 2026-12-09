@@ -1,6 +1,8 @@
 # 研发工作流的行为承诺
 
 <!-- harness-status: grounded -->
+<!-- released-feature: document-scan -->
+<!-- released-feature: behavior-check -->
 
 依据：[用户可调用的研发工作流](../../skills/harnessess/SKILL.md)、[入口与 CI 接线](../design-docs/wiring.md)和下列按场景运行的回归测试。
 
@@ -209,6 +211,16 @@
     "test": "tests/test_behavior.py",
     "command": ["python", "tests/test_behavior.py", "BehaviorTest.test_high_impact_scope_requires_human_source_and_reconfirmation_on_changes"],
     "old_failure": "initializer did not supply the delivery check"
+  },
+  {
+    "id": "release-feature-gates",
+    "entry": {"via": "项目初始化 → 根导航、文档审查及行为测试", "output_line": "Release documentation and the real off path were both enforced"},
+    "kind": "change",
+    "basis": "用户要求新开发与重构登记上线功能，运行自动开关核对",
+    "expect": "上线配置关闭、漏登记和真实入口未接开关都会被相应检查拦截；根导航可找到清单",
+    "test": "tests/test_feature_registry.py",
+    "old_failure": "initializer omitted the shipped feature ledger",
+    "command": ["python", "tests/test_feature_registry.py", "FeatureRegistryTest.test_release_is_checked_by_docs_and_real_entry"]
   },
   {
     "id": "preserve-custom-ci",

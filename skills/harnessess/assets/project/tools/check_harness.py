@@ -28,6 +28,7 @@ REQUIRED = (
     "docs/design-docs/core-beliefs.md",
     "docs/design-docs/index.md",
     "docs/PLANS.md",
+    "docs/FEATURES.md",
     "docs/exec-plans/tech-debt-tracker.md",
     *REVIEW_PAGES,
 )
@@ -174,6 +175,8 @@ def check(root, ready):
         for name in sorted(pages):
             if name.startswith(section + "/") and name != index and name not in links.get(index, set()):
                 errors.append(f"{index}: add an inline link to {name}")
+    if "docs/FEATURES.md" not in links.get("AGENTS.md", set()):
+        errors.append("AGENTS.md: add a direct navigation link to docs/FEATURES.md")
     # Follow file links. A directory link exposes its direct children for navigation.
     seen = set()
     todo = ["AGENTS.md"]
@@ -198,6 +201,8 @@ def main():
     parser.add_argument("--fingerprint", metavar="SOURCE", help="print a marker for a repository-relative schema source")
     args = parser.parse_args()
     try:
+        from feature_registry import require_capability
+        require_capability("knowledge-check")
         root = args.root.resolve()
         if args.fingerprint:
             path = local_path(root, root, args.fingerprint)

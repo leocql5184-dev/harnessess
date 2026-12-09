@@ -262,7 +262,9 @@ def resume(root, folder):
     plan_file = directory / "plan.json"
     plan = json.loads(plan_file.read_bytes())
     progress = data["progress"]
-    check_errors = []
+    from feature_registry import inspect_features
+    feature_audit, _, _, _ = inspect_features(root)
+    check_errors = list(feature_audit["errors"])
     drift = set()
     for name, prior in data["inputs"].items():
         try:
@@ -316,7 +318,7 @@ def resume(root, folder):
         except (ClosureAuditError, OSError, ValueError, KeyError) as exc:
             check_errors.append(str(exc))
             action = "re-review"
-    return {"action": action, "recorded_stage": stage, "revision": data["revision"], "progress": progress,
+    return {"action": action, "feature_audit": feature_audit, "recorded_stage": stage, "revision": data["revision"], "progress": progress,
             "approved_files": plan.get("approved_files", []), "plan_file": str(plan_file),
             "artifacts": [str(directory / n) for n in data["files"] if n.startswith("artifacts/")],
             "changed_paths": sorted(drift), "affected_claims": {k: sorted(v & drift) for k, v in by_claim.items() if v & drift},
@@ -343,6 +345,8 @@ def main():
     write.add_argument("--updated-writes", type=Path, help="JSON path-to-{before,after} hashes for intentional repeated writes")
     args = parser.parse_args()
     try:
+        from feature_registry import require_capability
+        require_capability("review-handoff")
         root, store = project_store(args)
         if args.mode == "list":
             result = {"reviews": sorted(p.name[7:] for p in store.glob("review-*") if last(p))}

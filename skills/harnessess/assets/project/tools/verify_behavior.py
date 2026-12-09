@@ -103,9 +103,11 @@ def catalog(root, check_files=True):
     return records
 
 
-def run_test(args, root, entries=()):
+def run_test(args, root, entries=(), environment=None):
     argv = list(args)
     env = os.environ.copy()
+    if environment:
+        env.update(environment)
     if argv[0] == "python":
         argv[0] = sys.executable
         env["PYTHONIOENCODING"] = "utf-8"
@@ -115,7 +117,7 @@ def run_test(args, root, entries=()):
         argv[0] = executable
     print(f"RUN {args!r}", flush=True)
     result = subprocess.run(argv, cwd=root, env=env, stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE if entries else subprocess.STDOUT,
+                            stderr=subprocess.PIPE if entries or environment else subprocess.STDOUT,
                             text=True, encoding="utf-8", errors="replace")
     if entries:
         observed = result.stdout.splitlines()
@@ -150,7 +152,33 @@ def run_scenario(row, root):
     return result
 
 
+def verify_feature_gates(root):
+    from feature_registry import inspect_features
+    report, flags, rows, runner = inspect_features(root)
+    if report["errors"]:
+        raise ValueError("\n".join(report["errors"]))
+    if report["status"] != "checked":
+        print("Feature audit: " + report["status"])
+        return
+    count = 0
+    with tempfile.TemporaryDirectory(prefix="harnessess-gates-") as folder:
+        snapshot = Path(folder) / "gates.json"
+        for key, row in rows.items():
+            if row["state"] == "retired":
+                continue
+            for state, opposite in (("on", "off"), ("off", "on")):
+                snapshot.write_text(json.dumps(dict(flags, **{key: state == "on"})), encoding="utf-8")
+                result = run_test([*runner, row["probe"], key], root, environment={
+                    "HARNESS_GATE_SNAPSHOT": str(snapshot), "PYTHONIOENCODING": "utf-8"})
+                lines = result.stdout.splitlines()
+                if result.returncode or row[state] not in lines or row[opposite] in lines:
+                    raise ValueError(f"{key} {state}: expected {row[state]!r}; observed:\n{result.stdout}\n{result.stderr or ''}")
+                count += 1
+    print(f"PASS: {count} feature gate observations ({report['released']} released)")
+
+
 def suite(root, records):
+    verify_feature_gates(root)
     config = json.loads(inside(root, "tools/harness-suite.json").read_text(encoding="utf-8-sig"))
     if not isinstance(config, dict) or not isinstance(config.get("commands"), list):
         raise ValueError("configure stage and commands in tools/harness-suite.json")
@@ -340,7 +368,19 @@ def review(root, records, args):
     findings = set()
     withdrawals = {}
     for name in sorted(set(filter(None, paths))):
-        if name == "tools/harness-suite.json" or name.startswith(".github/workflows/"):
+        if name == "docs/FEATURES.md" and git(root, "ls-tree", "--name-only", base, "--", name).strip():
+            from feature_registry import ledger_rows
+            previous = git(root, "show", base + ":" + prefix + name)
+            if "<!-- harness-features -->" in previous:
+                prior_features = ledger_rows(previous)
+                current = ledger_rows(inside(root, name).read_text(encoding="utf-8-sig")) if (root / name).is_file() else {}
+                for key, prior in prior_features.items():
+                    now = current.get(key)
+                    if prior["state"] == "released" and (not now or now["state"] != "released"):
+                        findings.add(f"Review withdrawn released feature: {key}")
+                    if now and any(prior[field] != now[field] for field in ("probe", "on", "off")):
+                        findings.add(f"Review changed gate observations: {key}")
+        if name in {"tools/harness-suite.json", "tools/feature-audit.json"} or name.startswith(".github/workflows/"):
             findings.add(f"Review verification configuration: {name}")
         if name.startswith("docs/product-specs/") and name.endswith(".md"):
             if git(root, "ls-tree", "--name-only", base, "--", name).strip():
@@ -425,6 +465,8 @@ def main():
     args = parser.parse_args()
     root = args.root.resolve()
     try:
+        from feature_registry import require_capability
+        require_capability("behavior-check")
         records = catalog(root, check_files=args.mode != "review")
         if args.mode == "list":
             for key, row in records.items():

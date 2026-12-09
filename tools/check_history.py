@@ -43,6 +43,8 @@ def main():
     args = parser.parse_args()
     root = args.root.resolve()
     try:
+        from feature_registry import require_capability
+        require_capability("history-replay", Path(__file__).with_name("workflow-gates.json"))
         boundary = commit(root, args.base or "HEAD")
         directory = inside(root, ARCHIVE)
         names = {p.relative_to(root).as_posix() for p in directory.glob("*.json")}

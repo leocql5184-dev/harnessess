@@ -2,29 +2,42 @@
 
 import argparse
 import hashlib
+import json
 import os
 import re
+import sys
 import tempfile
 from pathlib import Path
 from urllib.parse import quote
 
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
+sys.path.insert(0, str(ASSETS / "project/tools"))
+from check_harness import prose
+from feature_registry import require_capability
+
+
 PREVIOUS = {
+    "project/tools/.gitattributes": {"f02065e7b23b8e3b356d440d7080902c6836b9c591836c122a0e85379a0d84a5"},
+    "project/tools/scan_docs.py": {"144bddd3ee68442ef4ac12102a9627edc949fc2f0337a4276dcd95686d686016"},
     "project/tools/harness-suite.json": {"dfd1066d93f28d8ae4776d16d8f35e7fd52e6e4ffce3c906c3609d510277aec7"},
-    "project/tools/check_delivery.py": {"9dde3a18ab9bd0555ccc7958168f91cf7b6f412d792156f5970ada9c33900d64"},
-    "project/tools/check_harness.py": {"581c8676ff3bcebb63b7f8f384bd28b8a6bd200fab3f08737659917aca7376cc"},
+    "project/tools/check_delivery.py": {"bbae24cf5f72abb9061bd56e415aa8d6422905eb7685d3d546485f024951fe76",
+                                        "9dde3a18ab9bd0555ccc7958168f91cf7b6f412d792156f5970ada9c33900d64"},
+    "project/tools/check_harness.py": {"c6eca7f29099f271e0b638c8c364faa597c17f1f457e271bf553c34ad8457568",
+                                       "581c8676ff3bcebb63b7f8f384bd28b8a6bd200fab3f08737659917aca7376cc"},
     "github-ci.yml": {"a4dabc45faf400f79c4dffd21579435ed1f21e4405328c0a92e5ce90620ea852",
                       "21eff09ace1656d087dfe0bd2a7d454b90bca40d6e8e7f0f18274324cfbd2dc9",
                       "409d72ef81542e47550fcacf17b6bcb878012d23a4e040125e91b0d1c763e430"},
-    "project/AGENTS.md": {"2d9c1d1aefcb4e225a373e38da2de9975498f3b20b968c12c130aacc95a72a5f",
+    "project/AGENTS.md": {"5d340288ca72adf5dde3123c8412b28dcd250465405230e53f344f73fb4b1fd9",
+                          "2d9c1d1aefcb4e225a373e38da2de9975498f3b20b968c12c130aacc95a72a5f",
                           "7a5e6204200f04738b7e1ff6874b7060ac346619335ecc356367d2cf3b2adb46",
                           "6f6462254990d1c72fafe27c0027a5b666afd0669173ac72c751c4bfc4a15e17",
                           "7eaa7a877be62bc98a5ef30960e7dd260530a321a92a53f83810e01fb86c3d9c"},
     "project/docs/ACCEPTANCE.md": {"c3f94c2cf12aece6df724363304f5255f5575c60af38ec70bbc6c8d016de5519",
                                    "f22282b8f424383085dab600022db2524055ec42aa0d725146430a9bcb8383af",
                                    "3a98ea0ef8cf24cc6beb94a5f977506d9cf3aa1e98e44031a11a916b0696ff4b"},
-    "project/tools/verify_behavior.py": {"620379bdfdfbe01dd7974ccf5b75d7cac0f65e2a3aa5e2331cac58e331e7eca8",
+    "project/tools/verify_behavior.py": {"bf4a21c2cba6477df3991c74ad501c04029d7fb68690625beafcbff602da095f",
+                                         "620379bdfdfbe01dd7974ccf5b75d7cac0f65e2a3aa5e2331cac58e331e7eca8",
                                          "da9394e8a92210f3274d825bdfe621a244429a13fb157ebec2726010a0626599",
                                          "d304de31ff680f4c20d7a2e738c8ebe4a544784126be3489e9200ce5f699e9e0",
                                          "1b4d7ff96d149322be4022acd65781dfa33d047ab39a790beb44af103635f5d8"},
@@ -52,7 +65,10 @@ def refresh_navigation(existing, template, prior):
     return existing[:block.start(1)] + body.strip().replace(b"\n", newline) + existing[block.end(1):]
 
 
-def template_files(root, github_ci, upgrade=False):
+def template_files(root, github_ci, upgrade=False, existing_project=None):
+    if existing_project is None:
+        existing_project = root.is_dir() and any(item.name not in {".git", ".gitignore", ".gitattributes"}
+                                                  for item in root.iterdir())
     template = ASSETS / "project"
     sources = [(p, p.relative_to(template)) for p in sorted(template.rglob("*"))
                if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc"]
@@ -92,6 +108,10 @@ def template_files(root, github_ci, upgrade=False):
                 entries.append(f"- [{label}]({quote(name)})")
             if entries:
                 data += ("\n" + "\n".join(entries) + "\n").encode("utf-8")
+        if relative == Path("tools/feature-audit.json") and existing_project and not dest.exists():
+            config = json.loads(data)
+            config["inventory"] = "pending"
+            data = (json.dumps(config, indent=2) + "\n").encode()
         status = "create"
         existing = dest.read_bytes() if dest.exists() else None
         if existing is not None:
@@ -106,6 +126,13 @@ def template_files(root, github_ci, upgrade=False):
                 status = "upgrade" if data != existing else "keep (compare existing)"
             else:
                 status = "keep (compare existing)"
+        if relative == Path("AGENTS.md") and existing is not None and status.startswith("keep ("):
+            link = "[上线功能清单](docs/FEATURES.md)"
+            visible = prose(existing.decode("utf-8-sig"))
+            if not re.search(r"\]\(\s*<?(?:\./)?docs/FEATURES\.md>?(?:#[^)]*)?\s*\)", visible):
+                newline = b"\r\n" if b"\r\n" in existing else b"\n"
+                data = existing + newline + link.encode() + newline
+                status = "upgrade"
         yield relative, status, data, existing
 
 
@@ -140,6 +167,7 @@ def main():
     parser.add_argument("--upgrade", action="store_true", help="also update matching unmodified released templates")
     args = parser.parse_args()
     try:
+        require_capability("project-init")
         initialize(args.root.resolve(), args.github_ci, args.upgrade)
     except (OSError, RuntimeError, ValueError) as exc:
         parser.exit(1, f"init: {exc}\n")

@@ -132,6 +132,11 @@ class WiringTest(unittest.TestCase):
         self.migrate(*args, "--apply", "--expect", plan["preview"])
         saved = json.loads(suite.read_text())
         self.assertEqual((saved["local_option"], saved["reason"]), (17, "team decision"))
+        # This fixture contains only the two test commands. Complete the migration inventory.
+        self.assertIn("inventory pending", self.call("tools/verify_behavior.py", "run", code=1))
+        settings = self.project / "tools/feature-audit.json"
+        audit = json.loads(settings.read_text(encoding="utf-8"))
+        settings.write_text(json.dumps(dict(audit, inventory="reviewed")), encoding="utf-8")
         out = self.call("tools/verify_behavior.py", "run")
         self.assertIn("first ran", out)
         self.assertIn("second ran", out)
@@ -174,7 +179,8 @@ class WiringTest(unittest.TestCase):
         customized = initial.replace(b"## harnessess ", b"## custom ")
         path.write_bytes(customized)
         self.assertIn("AGENTS.md", self.migrate("--apply")["compare_existing"])
-        self.assertEqual(path.read_bytes(), customized)
+        self.assertEqual(path.read_bytes(), customized + "\r\n[上线功能清单](docs/FEATURES.md)\r\n".encode())
+        self.assertEqual(self.migrate("--apply")["files"], [])
         print("Published navigation upgraded and custom instructions survived")
 
 

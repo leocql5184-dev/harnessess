@@ -117,7 +117,12 @@ class WorkflowIntegrationTest(unittest.TestCase):
         first = index.read_bytes()
         self.assertIn("在建 plan.md", first.decode())
         self.assertIn("legacy.md", (upstream / "README.md").read_text(encoding="utf-8"))
-        self.assertEqual(agents.read_bytes().decode().splitlines(), ["# Local collaboration rules"])
+        self.assertEqual(agents.read_bytes().decode().splitlines(), ["# Local collaboration rules", "",
+                         "[上线功能清单](docs/FEATURES.md)"])
+        self.assertIn("inventory pending", self.call(sys.executable, scan, "--repo-root", ".", "--ci", code=1))
+        settings = self.root / "tools/feature-audit.json"
+        config = json.loads(settings.read_text(encoding="utf-8"))
+        settings.write_text(json.dumps(dict(config, inventory="reviewed")), encoding="utf-8")
         self.call(sys.executable, scan, "--repo-root", ".", "--ci")
         self.init("--upgrade", "--github-ci")
         self.assertEqual(first, index.read_bytes())

@@ -255,6 +255,17 @@ class ValidateDocsReviewTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(payload["changed_files"], ["docs/current.md"])
 
+    def test_final_validation_cannot_waive_a_release_gate_failure(self) -> None:
+        plan = self.write_plan()
+        self.doc.write_text("# Current\n\nCorrected stable fact.\n", encoding="utf-8")
+        settings = self.repo / "tools/feature-audit.json"
+        settings.parent.mkdir()
+        settings.write_text(json.dumps({"enabled": True, "inventory": "pending"}), encoding="utf-8")
+        code, payload = self.run_validate("--phase", "post-apply", "--plan-file", str(plan),
+                                          "--changed-file", "docs/current.md")
+        self.assertEqual(code, 1)
+        self.assertIn("feature_gate_mismatch", [f["type"] for f in payload["findings"]])
+
     def test_audit_scope_manifest_must_cover_every_scanned_markdown_file(self) -> None:
         (self.repo / "docs" / "neighbor.md").write_text("# Neighbor\n", encoding="utf-8")
         plan = self.write_plan(

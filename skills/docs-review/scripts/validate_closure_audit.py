@@ -675,6 +675,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     try:
+        from feature_registry import require_capability
+        require_capability("docs-closure")
         args = build_parser().parse_args(argv)
         audit_id, batch_id, role_file, clauses = select_dispatch(
             load_json(args.audit_manifest, "audit manifest"), args.stage, args.batch_id
@@ -688,7 +690,7 @@ def main(argv: list[str] | None = None) -> int:
             role_file,
         )
         code = 2 if payload["errors"] else 1 if payload["findings"] else 0
-    except ClosureAuditError as exc:
+    except (ClosureAuditError, OSError, ValueError) as exc:
         payload, code = error_payload(str(exc)), 2
     print(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True))
     return code

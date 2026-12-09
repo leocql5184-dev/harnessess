@@ -58,7 +58,11 @@ class RestructureTest(unittest.TestCase):
         self.write("plans/completed/rollout.md", "# Rollout\n\nFinished in release 2.\n")
         self.write("docs/plans/active/import.md", "# Import plan\n\nOwner: data team.\n")
         self.write("images/model.png", "image fixture")
-        self.write("src/app.py", "def login(): return 'ok'\ndef public_id(): return 'notes/Login PRD.md'\n")
+        self.write("config/login.json", '{"login":true}')
+        self.write("src/app.py", "import json\nfrom pathlib import Path\n"
+                   "def login(config=Path('config/login.json')):\n"
+                   "    return 'ok' if json.loads(config.read_text())['login'] else 'closed'\n"
+                   "def public_id(): return 'notes/Login PRD.md'\n")
         login = dict(id="login", kind="preserve", basis="Login contract", expect="Login returns ok",
                      test="tests/test_docs.py", command=["python", "-m", "unittest", "discover", "-s", "tests"],
                      entry=dict(via="src.app.login()", command=["python", "-c", "from src.app import login; print(login())"],
@@ -102,6 +106,16 @@ class RestructureTest(unittest.TestCase):
         self.assertIn("../../src/app.py#login", doc)
         self.assertIn("../design-docs/design.md", doc)
         self.assertIn("scan_docs.py", (self.root / ".github/workflows/harnessess.yml").read_text())
+        self.assertEqual(preview["feature_inventory"], "pending")
+        self.assertIn("inventory pending", self.run_cmd(sys.executable, "tools/verify_behavior.py", "run", code=1))
+        audit_file = self.root / "tools/feature-audit.json"
+        audit = json.loads(audit_file.read_text(encoding="utf-8"))
+        self.write("tools/feature-audit.json", json.dumps(dict(audit, inventory="reviewed", sources=["config/login.json"])))
+        ledger = (self.root / "docs/FEATURES.md").read_text(encoding="utf-8")
+        self.write("docs/FEATURES.md", ledger.replace("<!-- /harness-features -->",
+                   "| login | Login | released | tests/login_probe.py | ok | closed |\n<!-- /harness-features -->"))
+        self.write("tests/login_probe.py", "import os, sys\nfrom pathlib import Path\nsys.path.insert(0, str(Path.cwd()))\n"
+                   "from src.app import login\nprint(login(Path(os.environ['HARNESS_GATE_SNAPSHOT'])))\n")
         for name, args in [("check_harness", []), ("scan_docs", ["--repo-root", ".", "--ci"]),
                            ("verify_behavior", ["run"]), ("check_delivery", ["ci"])]:
             if name == "check_delivery":

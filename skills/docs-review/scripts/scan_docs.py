@@ -1241,6 +1241,9 @@ def scan_docs(repo_root_raw: str, docs_root_raw: str = "docs", scope_raw: str | 
     repo_root, docs_root, scope, scope_display = resolve_roots(
         repo_root_raw, docs_root_raw, scope_raw
     )
+    from feature_registry import inspect_features, require_capability
+    require_capability("document-scan")
+    feature_audit, _, _, _ = inspect_features(repo_root)
     files = collect_markdown_files(scope, docs_root)
     inventory: list[dict[str, Any]] = []
     findings: list[dict[str, Any]] = []
@@ -1610,6 +1613,10 @@ def scan_docs(repo_root_raw: str, docs_root_raw: str = "docs", scope_raw: str | 
                 }
             )
 
+    for problem in feature_audit["errors"]:
+        findings.append({"type": "feature_gate_mismatch", "file": "docs/FEATURES.md", "line": 1,
+                         "ci_blocking": True, "message": problem, "evidence": {"reason": problem}})
+
     findings.sort(key=lambda item: (item.get("file", ""), item.get("line", 0), item["type"]))
     fingerprint_counts: dict[str, int] = defaultdict(int)
     for index, finding in enumerate(findings, start=1):
@@ -1669,6 +1676,7 @@ def scan_docs(repo_root_raw: str, docs_root_raw: str = "docs", scope_raw: str | 
         "repo_root": str(repo_root),
         "docs_root": docs_root_display,
         "scope": scope_display or docs_root_display,
+        "feature_audit": feature_audit,
         "summary": {
             "markdown_files": len(inventory),
             "findings": len(findings),
@@ -1757,7 +1765,7 @@ def ci_report(payload: dict[str, Any]) -> dict[str, Any]:
     advisory = [item for item in payload["findings"] if not item.get("ci_blocking")]
     return {"tool": "docs-review.ci", "scanner_manifest": payload["scanner_manifest"], "scope": payload["scope"],
             "summary": {"blocking": len(blockers), "advisory": len(advisory)},
-            "blocking": blockers, "advisory": advisory, "errors": []}
+            "feature_audit": payload["feature_audit"], "blocking": blockers, "advisory": advisory, "errors": []}
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -1,0 +1,15 @@
+{
+  "work_item": "harnessess: 上线功能清单与真实运行开关",
+  "type": "change",
+  "base": "791a66a2e3082b33fdc7afaecdd8503679c4f7fe",
+  "change": [
+    "release-feature-gates"
+  ],
+  "preserve": [
+    "preserve-custom-ci"
+  ],
+  "features": [
+    "document-scan",
+    "behavior-check"
+  ]
+}

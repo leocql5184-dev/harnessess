@@ -745,8 +745,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     try:
+        from feature_registry import require_capability
+        require_capability("docs-closure")
         payload = build_report(parse_args(argv))
-    except PrepareError as exc:
+    except (PrepareError, ValueError, OSError) as exc:
         print(json.dumps(error_payload(str(exc)), ensure_ascii=False, sort_keys=True))
         return 2
     print(json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")))

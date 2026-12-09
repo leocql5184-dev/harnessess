@@ -24,4 +24,6 @@
 
    脚本会补导航、索引，重定位文档链接与资源路径。核对 `files`、`references_to_check` 和 `compare_existing`；用 Git 搜索旧路径、文件名和路径拼接，实际修好脚本、配置、发布站点和测试中的消费者，包括非 UTF-8 资料。保留有依据的历史引用和示例。对已有工具、CI、知识页有定制的，逐项合并缺失能力并运行。
 5. **让下一次开发能接着做。** 沿新 `AGENTS.md` 补全架构入口、产品规格、技术依据和计划，迁入的旧稿核实后按项目规则填写状态与依据。用已有事实完成适用性标记。为已承诺且可自动验证的行为在规格里登记真实测试，将 `tools/harness-suite.json` 对接实际工程测试，覆盖多语言仓库里的各个相关模块。测试暂缺时记录具体缺口，只有确属立项阶段才声明 planning。让已有 CI 在正确的工作目录和依赖环境运行以下检查；GitHub 作业补齐项目自己的运行时、锁文件和服务，其他平台使用现有流水线的原生语法。子项目对接最外层的实际 CI 入口。无托管 CI 时把同一组命令接入项目本地开发入口与质量页。
+重构预览报告中的 feature_inventory 表示上线功能盘点进度。对于已有代码的项目，按根 AGENTS.md 导航打开上线清单，逐一追踪已发布的页面、接口、后台任务或命令。将已有发布态接入真实布尔值并补齐开关两态的验收。核实零项也须留下依据。更新项目比对设置的 inventory 为 reviewed，复跑下面的检查。
+
 6. **验收。** 运行 `python tools/check_harness.py --ready`、`python -X utf8 tools/scan_docs.py --repo-root . --ci`、`python tools/verify_behavior.py run`。有基线时再运行 `python tools/check_delivery.py ci --base <基线提交>` 和 `python tools/verify_behavior.py review --base <基线提交>`。复跑迁移前的真实测试或构建，核对结果、文件差异和保留的旧入口。再次预览，确认没有重复搬迁或重复写入。记录迁移结果、验证证据、无法验证的项目及交接入口。已有授权覆盖发布时再验证实际远端 CI。

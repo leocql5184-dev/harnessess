@@ -13,6 +13,9 @@ description: >-
 Run the manually triggered fact-reconciliation macro loop that complements incremental
 `docs impact`. Keep business facts, audit protocol, and implementation evidence separate.
 
+
+接入 harnessess 的项目从根 AGENTS.md 导航到上线功能清单。每次扫描（含局部范围）都只读核对项目发布配置。feature_audit.status 为 failed 时，先处理上线清单与布尔值的冲突，再完成审查。skipped 表示本次显式停用自动核对。修改应用的行为或发布状态需按原授权处理。
+
 ## Invocation and mode gate
 
 Accept `$docs-review`, `$docs-review scope=<domain-or-docs-path>`, `$docs-review list`, `$docs-review resume <name>`, and `$docs-review apply`.

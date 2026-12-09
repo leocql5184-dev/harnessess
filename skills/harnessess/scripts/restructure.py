@@ -12,7 +12,7 @@ import tempfile
 from pathlib import Path, PurePosixPath
 from urllib.parse import quote, unquote, urlsplit
 
-from init import ASSETS, template_files
+from init import ASSETS, require_capability, template_files
 
 
 PRODUCT = "docs/product-specs"
@@ -432,9 +432,11 @@ def build(root, decisions, policy):
     ci = choose_ci(root, names, policy)
     changes = Changes(root)
     compare = []
-    for rel, status, data, _ in template_files(root, ci == "github", True):
+    for rel, status, data, existing in template_files(root, ci == "github", True, existing_project=bool(names)):
         name = rel.as_posix()
         if status in {"create", "upgrade"}:
+            if name == "AGENTS.md" and existing and data.startswith(existing) and b"<!-- harnessess:navigation -->" in existing:
+                compare.append(name)
             if name == "docs/plans/active/README.md" and moves:
                 data = markdown(data, name, name, moves)
             changes.put(name, data)
@@ -444,6 +446,9 @@ def build(root, decisions, policy):
     entry = changes.read("AGENTS.md")
     template = (ASSETS / "project/AGENTS.md").read_text(encoding="utf-8")
     if entry.decode("utf-8-sig").splitlines() != template.splitlines() and b"<!-- harnessess:navigation -->" not in entry:
+        original = (root / "AGENTS.md").read_bytes() if (root / "AGENTS.md").is_file() else None
+        if original and entry.startswith(original) and entry[len(original):].strip() == "[上线功能清单](docs/FEATURES.md)".encode():
+            changes.put("AGENTS.md", original)
         changes.append("AGENTS.md", "<!-- harnessess:navigation -->\n## harnessess 项目导航\n\n"
                        + template.split("\n", 1)[1].strip() + "\n<!-- /harnessess:navigation -->")
 
@@ -529,6 +534,7 @@ def build(root, decisions, policy):
                 if name.startswith(section + "/") and name != index and not (section == ACTIVE and PurePosixPath(name).name.lower() == "readme.md"):
                     add_index(changes, index, name)
 
+    policy_path = "tools/feature-audit.json"
     suite_path = "tools/harness-suite.json"
     config = json.loads(changes.read(suite_path).decode("utf-8-sig"))
     if config.get("stage") == "pending" or "commands" in decisions:
@@ -551,6 +557,7 @@ def build(root, decisions, policy):
                      "review": review, "path_literals": literals, "references_to_check": references,
                      "unclassified_literals": len(seen - choices.keys()),
                      "compare_existing": compare, "ci": ci, "suite": config,
+                     "feature_inventory": json.loads(changes.read(policy_path)).get("inventory"),
                      "files": sorted(changes.after), "preview": changes.digest()}
 
 
@@ -563,6 +570,7 @@ def main():
     parser.add_argument("--ci", choices=["auto", "github", "native", "local"], default="auto")
     args = parser.parse_args()
     try:
+        require_capability("project-restructure")
         root = args.root.resolve(strict=True)
         decisions = json.loads(args.map.read_text(encoding="utf-8-sig")) if args.map else {}
         if not isinstance(decisions, dict) or set(decisions) - {"moves", "keep", "commands", "path_literals"}:

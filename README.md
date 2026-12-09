@@ -85,3 +85,5 @@ python -B -X utf8 -m unittest discover -s skills/docs-review/scripts/tests -v
 Windows 本地运行上游测试前，先在 PowerShell 中设置 `$env:PYTHONUTF8="1"`，让测试启动的子进程也使用 UTF-8。
 
 模板保留原文章中的示例路径，数据库、前端和具体工具链按项目填写适用性。文档状态、来源指纹及检查脚本属于 harnessess 的实现。[技能说明](skills/harnessess/SKILL.md) · [执行计划参考](https://developers.openai.com/cookbook/articles/codex_exec_plans)
+
+上线功能从根 [AGENTS.md](AGENTS.md) 导航至[上线功能清单](docs/FEATURES.md)。开发、重构与文档审查共用该清单，项目行为测试逐项运行开关两态。

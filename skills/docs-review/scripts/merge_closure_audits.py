@@ -546,8 +546,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     try:
+        from feature_registry import require_capability
+        require_capability("docs-closure")
         code, payload = merge(build_parser().parse_args(argv))
-    except (MergeError, ClosureAuditError, OSError) as exc:
+    except (MergeError, ClosureAuditError, OSError, ValueError) as exc:
         code, payload = 2, error_payload(str(exc))
     print(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True))
     return code

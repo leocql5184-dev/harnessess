@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "inventory": "reviewed",
+  "sources": [
+    "skills/harnessess/assets/project/tools/workflow-gates.json",
+    "skills/docs-review/scripts/workflow-gates.json",
+    "tools/workflow-gates.json"
+  ],
+  "runner": [
+    "python"
+  ],
+  "shared": {
+    "document-scan": [
+      "skills/harnessess/assets/project/tools/workflow-gates.json",
+      "skills/docs-review/scripts/workflow-gates.json"
+    ]
+  }
+}

@@ -1117,6 +1117,8 @@ def validate(args: argparse.Namespace) -> dict[str, Any]:
             findings.append(copied)
     else:
         preexisting_scan_findings = scan_payload["findings"]
+        if args.phase == "post-apply":
+            findings.extend(item for item in preexisting_scan_findings if item["type"] == "feature_gate_mismatch")
 
     findings.sort(key=lambda item: (item.get("file", ""), item.get("line", 0), item.get("claim_id", ""), item["type"]))
     for index, finding in enumerate(findings, start=1):
@@ -1126,6 +1128,7 @@ def validate(args: argparse.Namespace) -> dict[str, Any]:
         "plan_schema_version": PLAN_SCHEMA_VERSION,
         "scanner_manifest": scan_payload["scanner_manifest"],
         "tool": "docs-review.validate",
+        "feature_audit": scan_payload["feature_audit"],
         "phase": args.phase,
         "repo_root": str(repo_root),
         "docs_root": docs_root.relative_to(repo_root).as_posix(),
@@ -1153,7 +1156,7 @@ def main(argv: list[str] | None = None) -> int:
         args = build_parser().parse_args(argv)
         payload = validate(args)
         code = 1 if payload["findings"] else 0
-    except (DocsReviewError, FileNotFoundError, RuntimeError, OSError) as exc:
+    except (DocsReviewError, FileNotFoundError, RuntimeError, OSError, ValueError) as exc:
         payload = error_payload(str(exc), tool="docs-review.validate")
         code = 2
     print(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True))
