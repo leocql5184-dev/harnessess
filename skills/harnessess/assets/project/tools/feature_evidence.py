@@ -4,7 +4,6 @@ import hashlib
 import html
 import json
 import re
-import textwrap
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
@@ -40,8 +39,18 @@ def model_requirement(key, row):
     return rule
 
 
-def model_request(key, record, sha):
+def record_requirement(key, record):
     rule = model_requirement(key, record["definition"])
+    external = [item for item in record.get("evidence", []) if item.get("origin") == "external"]
+    if external:
+        rule = dict(rule or {"reason":"文件解码无法确认实际操作和最终结果。",
+                             "criterion":"逐份打开原件，核对真实入口、操作、开关两态和最终结果。"})
+        rule["inspect"] = sorted(item["file"] for item in external)
+    return rule
+
+
+def model_request(key, record, sha):
+    rule = record_requirement(key, record)
     if rule:
         return dict(rule, digest=sha, artifacts=sorted(record["files"]))
     return None
@@ -59,6 +68,10 @@ def accepted_model_review(key, rule, info, files):
             or not isinstance(review.get("artifact"), str) or review["artifact"] not in files):
         raise ValueError(f"{key}: model review must pass the registered criterion, name the model, "
                          "cite a captured artifact, describe its observed result and match the evidence digest")
+    if rule.get("inspect"):
+        inspected = review.get("inspected")
+        if not isinstance(inspected, dict) or set(inspected) != set(rule["inspect"]) or not all(meaningful(v) for v in inspected.values()) or review["artifact"] not in inspected:
+            raise ValueError(f"{key}: independently inspect each captured original and record its observed outcome")
     return review
 
 
@@ -107,35 +120,18 @@ def validate_trace(steps):
         raise ValueError("trace.json needs real actions and observed results")
 
 
-def preview(key, states):
-    """GitHub-renderable terminal/contact sheet constructed from the probe's actual observations."""
-    lines = [(key, "#ffffff")]
-    for state in ("on", "off"):
-        lines.append((f"GATE {state.upper()}", "#9edbb3" if state == "on" else "#f4c78c"))
-        for step in states[state]:
-            for content, color in [(step["action"], "#9ec9ff"), (step["result"], "#e5eaf1")]:
-                for line in re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", content).splitlines():
-                    lines.extend((part, color) for part in textwrap.wrap(line, 86) or [""])
-    height = 34 + len(lines) * 23
-    body = "".join(f'<text x="20" y="{28+i*23}" fill="{color}">{html.escape(line)}</text>\n'
-                   for i, (line, color) in enumerate(lines))
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="940" height="{height}" viewBox="0 0 940 {height}">'
-            f'<rect width="100%" height="100%" fill="#172330"/><g font-family="monospace" font-size="15">'
-            f'{body}</g></svg>\n').encode()
-
-
 def decode_media(path):
     """Decode captured media at capture and promotion. Offline audits verify those exact bytes."""
-    if path.suffix in {".png", ".jpg", ".gif"}:
+    if path.suffix in {".png", ".jpg", ".jpeg", ".gif"}:
         try:
             from PIL import Image
         except ImportError as exc:
             raise ValueError("install Pillow to validate image evidence") from exc
-        formats = {".png":"PNG", ".jpg":"JPEG", ".gif":"GIF"}
+        formats = {".png":"PNG", ".jpg":"JPEG", ".jpeg":"JPEG", ".gif":"GIF"}
         with Image.open(path, formats=[formats[path.suffix]]) as image:
             image.verify()
         with Image.open(path, formats=[formats[path.suffix]]) as image:
-            if min(image.size) < 2:
+            if min(image.size) < 16:
                 raise ValueError("image has no usable dimensions")
             frames = getattr(image, "n_frames", 1)
             first = None
@@ -187,13 +183,16 @@ def validate_record(root, prefix, key, expected, row, version, target, runner, p
         raise ValueError(f"{key}: invalid or mismatched captured definition")
     row = definition
     states, files = record.get("states"), record.get("files")
-    if not isinstance(states, dict) or not isinstance(files, dict) or "terminal.svg" not in files:
+    strict = record.get("evidence_version") == 2
+    if require_current and not strict:
+        raise ValueError(f"{key}: historical summary is ineligible; recapture original evidence")
+    if not isinstance(states, dict) or not isinstance(files, dict) or (not strict and "terminal.svg" not in files):
         raise ValueError(f"{key}: incomplete evidence")
     for state in ("on", "off"):
         validate_trace(states.get(state))
     if [s["result"] for s in states["on"]] == [s["result"] for s in states["off"]]:
         raise ValueError(f"{key}: identical visible results in both states")
-    if set(files) - MEDIA - {"terminal.svg"}:
+    if not strict and set(files) - MEDIA - {"terminal.svg"}:
         raise ValueError(f"{key}: unknown attachment")
     for name, sha in files.items():
         artifact = local_file(root, f"{prefix}/{name}")
@@ -204,8 +203,10 @@ def validate_record(root, prefix, key, expected, row, version, target, runner, p
                 decode_media(artifact)
             except (ValueError, OSError, SyntaxError, RuntimeError) as exc:
                 raise ValueError(f"{key}: invalid or changed artifact {name}: {exc}") from exc
-    if files["terminal.svg"] != digest(preview(key, states)):
-        raise ValueError(f"{key}: visual report does not match its observations")
+    if strict:
+        from evidence_contract import validate
+        validate(root, prefix, record, decode_media if require_current else None)
+        return record
     if row["surface"].startswith("ui") and not (files.keys() & MEDIA):
         raise ValueError(f"{key}: UI evidence requires a screenshot or recording")
     if row["surface"] == "ui-flow" and (len(states["on"]) < 2 or not any(n.startswith("recording.") for n in files)):
@@ -264,7 +265,7 @@ def current_view(root, rows, flags, runner, receipt, evidence_root=None, *, show
         paths = (archive_sources.get(key, []) if archive_sources is not None else
                  [src for src, values in sources.items() if key in values])
         links = " · ".join(f"[配置{idx}](../{quote(src)})" for idx, src in enumerate(paths, 1))
-        rule = model_requirement(key, row)
+        rule = record_requirement(key, record)
         judgment = accepted_model_review(key, rule, info, record["files"])
         acceptance = ""
         if show_acceptance:

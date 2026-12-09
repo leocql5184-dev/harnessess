@@ -1,0 +1,13 @@
+{
+  "work_item": "harnessess 真实验收原件",
+  "type": "bugfix",
+  "change": [
+    "original-acceptance-evidence"
+  ],
+  "features": [
+    "behavior-check",
+    "delivery-check",
+    "document-scan"
+  ],
+  "base": "978db64fd9ff5ee7ecd7d8ae293076e69a17765c"
+}

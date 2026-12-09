@@ -1,0 +1,40 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-h2hch5tn\\distribution\\skills\\docs-review\\scripts\\scan_docs.py",
+        "--repo-root",
+        "<HOME>\\AppData\\Local\\Temp\\hw-h2hch5tn\\p",
+        "--ci"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-h2hch5tn\\p",
+      "exit": 2,
+      "program": "skills/docs-review/scripts/scan_docs.py",
+      "stderr": "",
+      "stdout": "{\n  \"errors\": [\n    {\n      \"message\": \"feature disabled: document-scan\"\n    }\n  ],\n  \"findings\": [],\n  \"inventory\": [],\n  \"scanner_manifest\": {\n    \"scanner_sha256\": \"58492e63e87bc6f7899ae3159073406953ee9681424906a53b03106363d2d830\",\n    \"schema_version\": 5\n  },\n  \"schema_version\": 5,\n  \"signals\": {},\n  \"summary\": {\n    \"errors\": 1,\n    \"findings\": 0\n  },\n  \"tool\": \"docs-review.scan\"\n}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-h2hch5tn\\distribution\\skills\\harnessess\\assets\\project\\tools\\scan_docs.py",
+        "--repo-root",
+        "<HOME>\\AppData\\Local\\Temp\\hw-h2hch5tn\\p",
+        "--ci"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-h2hch5tn\\p",
+      "exit": 2,
+      "program": "skills/harnessess/assets/project/tools/scan_docs.py",
+      "stderr": "",
+      "stdout": "{\n  \"errors\": [\n    {\n      \"message\": \"feature disabled: document-scan\"\n    }\n  ],\n  \"findings\": [],\n  \"inventory\": [],\n  \"scanner_manifest\": {\n    \"scanner_sha256\": \"58492e63e87bc6f7899ae3159073406953ee9681424906a53b03106363d2d830\",\n    \"schema_version\": 5\n  },\n  \"schema_version\": 5,\n  \"signals\": {},\n  \"summary\": {\n    \"errors\": 1,\n    \"findings\": 0\n  },\n  \"tool\": \"docs-review.scan\"\n}\n"
+    }
+  ],
+  "entry": "独立和内置 scan_docs.py --ci",
+  "state": "off"
+}

@@ -1,0 +1,84 @@
+{
+  "contract": "026edeb9222b0f40fcfcbe275b7e4ab4836453b5fe5a9660d720182bd209e21a",
+  "definition": {
+    "cli_contains": {
+      "off": "feature disabled: project-init",
+      "on": "create: docs/FEATURES.md"
+    },
+    "entry": "init.py → AGENTS.md → 当前激活清单",
+    "entry_programs": [
+      "skills/harnessess/scripts/init.py"
+    ],
+    "inputs": [
+      "skills/harnessess/scripts/init.py"
+    ],
+    "method": "初始化空项目，从根导航打开清单，再升级并读取保留的团队规则。",
+    "name": "初始化及升级项目知识库",
+    "off": "feature disabled: project-init",
+    "on": "Project navigation installed",
+    "probe": "tests/probe_workflow.py",
+    "skills": [
+      "harnessess"
+    ],
+    "state": "released",
+    "surface": "cli"
+  },
+  "evidence": [
+    {
+      "entry": "init.py → AGENTS.md → 当前激活清单",
+      "file": "on-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "on"
+    },
+    {
+      "entry": "init.py → AGENTS.md → 当前激活清单",
+      "file": "off-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "off"
+    }
+  ],
+  "evidence_version": 2,
+  "feature": "project-init",
+  "files": {
+    "off-terminal-session.json": "b5d434a19ff5d9b4521db556feb75b7140cc80a4d6d90d8f955ad87d6695ef1c",
+    "on-terminal-session.json": "2b73324b971e2dfbcd36307a2081d4299c2b1bff51972650e4e00f5a7a59d718"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "init.py <trial>\\p",
+        "result": "feature disabled: project-init"
+      },
+      {
+        "action": "Run skills/harnessess/scripts/init.py",
+        "result": "exit 1"
+      }
+    ],
+    "on": [
+      {
+        "action": "init.py <trial>\\p",
+        "result": "create: docs/FEATURES.md"
+      },
+      {
+        "action": "Open AGENTS.md → docs/FEATURES.md",
+        "result": "# 当前工作流已激活功能清单"
+      },
+      {
+        "action": "init.py <trial>\\p --upgrade",
+        "result": "keep (compare existing): AGENTS.md"
+      },
+      {
+        "action": "Open upgraded AGENTS.md and read the team rule",
+        "result": "Keep the operations runbook."
+      },
+      {
+        "action": "Run skills/harnessess/scripts/init.py",
+        "result": "exit 0, 0"
+      }
+    ]
+  },
+  "target": "active",
+  "version": "workflow"
+}

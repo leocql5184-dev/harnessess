@@ -1,0 +1,118 @@
+[
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "D:\\harnessess\\tmp\\strict-evidence\\skills\\harnessess\\scripts\\init.py",
+      "<HOME>\\AppData\\Local\\Temp\\tmplv10blc8"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmplv10blc8",
+    "exit": 0,
+    "stdout": "create: AGENTS.md\ncreate: ARCHITECTURE.md\ncreate: config/feature-gates.json\ncreate: docs/ACCEPTANCE.md\ncreate: docs/ACCEPTANCE_EVIDENCE.md\ncreate: docs/DEPLOYED_FEATURES.md\ncreate: docs/design-docs/core-beliefs.md\ncreate: docs/design-docs/index.md\ncreate: docs/DESIGN.md\ncreate: docs/evidence/features/.gitattributes\ncreate: docs/exec-plans/active/.gitkeep\ncreate: docs/exec-plans/active/README.md\ncreate: docs/exec-plans/completed/.gitkeep\ncreate: docs/exec-plans/tech-debt-tracker.md\ncreate: docs/FEATURES.md\ncreate: docs/FRONTEND.md\ncreate: docs/generated/db-schema.md\ncreate: docs/PLANS.md\ncreate: docs/product-specs/index.md\ncreate: docs/product-specs/new-user-onboarding.md\ncreate: docs/PRODUCT_SENSE.md\ncreate: docs/QUALITY_SCORE.md\ncreate: docs/references/design-system-reference-llms.txt\ncreate: docs/references/matt-pocock/.gitattributes\ncreate: docs/references/matt-pocock/grill-me.md\ncreate: docs/references/matt-pocock/grilling.md\ncreate: docs/references/matt-pocock/LICENSE.txt\ncreate: docs/references/nixpacks-llms.txt\ncreate: docs/references/uv-llms.txt\ncreate: docs/RELEASES.md\ncreate: docs/RELIABILITY.md\ncreate: docs/SECURITY.md\ncreate: tools/.gitattributes\ncreate: tools/active-evidence.json\ncreate: tools/active_features.py\ncreate: tools/check_delivery.py\ncreate: tools/check_harness.py\ncreate: tools/closing-issues.graphql\ncreate: tools/current-release.json\ncreate: tools/docs-review-LICENSE.txt\ncreate: tools/entry_observation.py\ncreate: tools/evidence_contract.py\ncreate: tools/feature-audit.json\ncreate: tools/feature-catalog.json\ncreate: tools/feature_evidence.py\ncreate: tools/feature_registry.py\ncreate: tools/grill_me.py\ncreate: tools/harness-suite.json\ncreate: tools/public-claims.json\ncreate: tools/public_claims.py\ncreate: tools/release_features.py\ncreate: tools/scan_docs.py\ncreate: tools/verify_behavior.py\ncreate: tools/workflow-gates.json\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "D:\\harnessess\\tmp\\strict-evidence\\skills\\harnessess\\scripts\\init.py",
+      "<HOME>\\AppData\\Local\\Temp\\tmpe2she6pu"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpe2she6pu",
+    "exit": 0,
+    "stdout": "create: AGENTS.md\ncreate: ARCHITECTURE.md\ncreate: config/feature-gates.json\ncreate: docs/ACCEPTANCE.md\ncreate: docs/ACCEPTANCE_EVIDENCE.md\ncreate: docs/DEPLOYED_FEATURES.md\ncreate: docs/design-docs/core-beliefs.md\ncreate: docs/design-docs/index.md\ncreate: docs/DESIGN.md\ncreate: docs/evidence/features/.gitattributes\ncreate: docs/exec-plans/active/.gitkeep\ncreate: docs/exec-plans/active/README.md\ncreate: docs/exec-plans/completed/.gitkeep\ncreate: docs/exec-plans/tech-debt-tracker.md\ncreate: docs/FEATURES.md\ncreate: docs/FRONTEND.md\ncreate: docs/generated/db-schema.md\ncreate: docs/PLANS.md\ncreate: docs/product-specs/index.md\ncreate: docs/product-specs/new-user-onboarding.md\ncreate: docs/PRODUCT_SENSE.md\ncreate: docs/QUALITY_SCORE.md\ncreate: docs/references/design-system-reference-llms.txt\ncreate: docs/references/matt-pocock/.gitattributes\ncreate: docs/references/matt-pocock/grill-me.md\ncreate: docs/references/matt-pocock/grilling.md\ncreate: docs/references/matt-pocock/LICENSE.txt\ncreate: docs/references/nixpacks-llms.txt\ncreate: docs/references/uv-llms.txt\ncreate: docs/RELEASES.md\ncreate: docs/RELIABILITY.md\ncreate: docs/SECURITY.md\ncreate: tools/.gitattributes\ncreate: tools/active-evidence.json\ncreate: tools/active_features.py\ncreate: tools/check_delivery.py\ncreate: tools/check_harness.py\ncreate: tools/closing-issues.graphql\ncreate: tools/current-release.json\ncreate: tools/docs-review-LICENSE.txt\ncreate: tools/entry_observation.py\ncreate: tools/evidence_contract.py\ncreate: tools/feature-audit.json\ncreate: tools/feature-catalog.json\ncreate: tools/feature_evidence.py\ncreate: tools/feature_registry.py\ncreate: tools/grill_me.py\ncreate: tools/harness-suite.json\ncreate: tools/public-claims.json\ncreate: tools/public_claims.py\ncreate: tools/release_features.py\ncreate: tools/scan_docs.py\ncreate: tools/verify_behavior.py\ncreate: tools/workflow-gates.json\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/verify_behavior.py",
+      "capture",
+      "--version",
+      "v",
+      "--target",
+      "local",
+      "--out",
+      "candidate"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpe2she6pu",
+    "exit": 1,
+    "stdout": "RUN ['python', 'probe.py', 'export']\n",
+    "stderr": "HTTP acceptance requires METHOD /path and an http.server command with expected responses\n"
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "tools/verify_behavior.py",
+      "capture",
+      "--version",
+      "v",
+      "--target",
+      "production",
+      "--out",
+      "prefixed"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpe2she6pu",
+    "exit": 1,
+    "stdout": "RUN ['python', 'probe.py', 'export']\n",
+    "stderr": "HTTP acceptance requires METHOD /path and an http.server command with expected responses\n"
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "tools/verify_behavior.py",
+      "capture",
+      "--version",
+      "v",
+      "--target",
+      "production",
+      "--out",
+      "working"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpe2she6pu",
+    "exit": 0,
+    "stdout": "RUN ['python', 'probe.py', 'export']\nRUN ['python', 'probe.py', 'export']\nRUN ['python', 'probe.py', 'future']\nRUN ['python', 'probe.py', 'future']\nPASS: 4 feature gate observations; candidate evidence: <HOME>\\AppData\\Local\\Temp\\tmpe2she6pu\\working\\bundle.json\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "tools/verify_behavior.py",
+      "capture",
+      "--version",
+      "v",
+      "--target",
+      "production",
+      "--out",
+      "invalid"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpe2she6pu",
+    "exit": 1,
+    "stdout": "RUN ['python', 'probe.py', 'export']\n",
+    "stderr": "GET /wrong HTTP on: got 404 <!DOCTYPE HTML>\n<html lang=\"en\">\n    <head>\n        <meta charset=\"utf-8\">\n        <title>Error response</title>\n    </head>\n    <body>\n        <h1>Error response</h1>\n        <p>Error code: 404</p>\n \n"
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "tools/verify_behavior.py",
+      "capture",
+      "--version",
+      "v",
+      "--target",
+      "production",
+      "--out",
+      "invalid"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpe2she6pu",
+    "exit": 1,
+    "stdout": "RUN ['python', 'probe.py', 'export']\n",
+    "stderr": "POST /download HTTP on: got 501 <!DOCTYPE HTML>\n<html lang=\"en\">\n    <head>\n        <meta charset=\"utf-8\">\n        <title>Error response</title>\n    </head>\n    <body>\n        <h1>Error response</h1>\n        <p>Error code: 501</p>\n \n"
+  }
+]

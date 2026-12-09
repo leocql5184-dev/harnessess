@@ -6,10 +6,27 @@
 
 这四个，1和2必须解决，3也要解决，4的话，我们可以把上线，改成当前工作流已激活功能清单
 
-[查看四项验收实录](../evidence/workflow-activation.svg)。运行 `python tests/test_workflow_activation.py --visual docs/evidence/workflow-activation.svg` 可重新生成。
+[查看当次命令、输出和原始回包](../evidence/workflow-activation/)。运行 `python tests/test_workflow_activation.py --evidence docs/evidence/workflow-activation` 可重新生成。
 
 ```harness-acceptance
 [
+  {
+    "id": "original-acceptance-evidence",
+    "kind": "change",
+    "basis": "用户要求只按确认的十二种方式提供本次验收原件。",
+    "expect": "摘要图不能进入验收包；真实 GET /download 在开关两态留下可核验的原始回包。",
+    "test": "tests/test_workflow_activation.py",
+    "command": [
+      "python",
+      "tests/test_workflow_activation.py",
+      "WorkflowActivationTest.test_summary_evidence"
+    ],
+    "old_failure": "legacy gap: a text summary passed as delivery evidence",
+    "entry": {
+      "via": "初始化测试项目并执行 verify_behavior.py capture",
+      "output_line": "Verified original acceptance evidence"
+    }
+  },
   {
     "id": "public-claim-coverage",
     "kind": "change",

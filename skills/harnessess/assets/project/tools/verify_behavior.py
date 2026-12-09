@@ -103,7 +103,7 @@ def catalog(root, check_files=True):
     return records
 
 
-def run_test(args, root, entries=(), environment=None):
+def run_test(args, root, entries=(), environment=None, capture=None):
     argv = list(args)
     env = os.environ.copy()
     if environment:
@@ -117,8 +117,13 @@ def run_test(args, root, entries=(), environment=None):
         argv[0] = executable
     print(f"RUN {args!r}", flush=True)
     result = subprocess.run(argv, cwd=root, env=env, stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE if entries or environment else subprocess.STDOUT,
+                            stderr=subprocess.PIPE if entries or environment or capture is not None else subprocess.STDOUT,
                             text=True, encoding="utf-8", errors="replace")
+    if capture is not None:
+        capture.append(dict(argv=list(map(str,argv)),cwd=str(root),exit=result.returncode,
+                            stdout=result.stdout,stderr=result.stderr))
+        if not entries and result.stderr:
+            result.stdout += "\n" + result.stderr
     if entries:
         observed = result.stdout.splitlines()
         if result.stderr:
@@ -144,9 +149,9 @@ def scenario_commands(rows, commands=()):
     return checks
 
 
-def run_scenario(row, root):
+def run_scenario(row, root, capture=None):
     for args, entries in scenario_commands([row]).items():
-        result = run_test(args, root, entries)
+        result = run_test(args, root, entries, capture=capture)
         if result.returncode:
             break
     return result
@@ -289,7 +294,7 @@ def checkout_at(root, sha, checkout):
     return inside(checkout, prefix) if prefix else checkout
 
 
-def compare(root, records, ref, ids):
+def compare(root, records, ref, ids, sessions=None):
     base = commit(root, ref)
     selected = []
     for key in dict.fromkeys(ids):
@@ -308,8 +313,11 @@ def compare(root, records, ref, ids):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(inside(root, name), target)
         for row in selected:
-            before = run_scenario(row, old)
-            after = run_scenario(row, root)
+            runs = {"before":[], "after":[]} if sessions is not None else None
+            before = run_scenario(row, old, runs["before"] if runs is not None else None)
+            after = run_scenario(row, root, runs["after"] if runs is not None else None)
+            if sessions is not None:
+                sessions[row["id"]] = runs
             key = row["id"]
             print(f"{key} baseline({base[:10]})={before.returncode} current={after.returncode}")
             expected = before.returncode == 0 if row["kind"] == "preserve" else (
@@ -480,6 +488,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     modes = parser.add_subparsers(dest="mode", required=True)
+    replay = modes.add_parser("replay-session", help="read the original command session without executing commands")
+    replay.add_argument("file", type=Path)
     run = modes.add_parser("run", help="run the project suite and all active automated scenarios")
     run.add_argument("--evidence-dir", type=Path)
     capture = modes.add_parser("capture", help="record candidate evidence without declaring a release")
@@ -511,6 +521,10 @@ def main():
     try:
         from feature_registry import require_capability
         require_capability("behavior-check")
+        if args.mode == "replay-session":
+            from evidence_contract import replay
+            replay(args.file)
+            return 0
         if args.mode in {"publish", "capture", "refresh", "activate"}:
             import release_features
             if args.mode == "capture":

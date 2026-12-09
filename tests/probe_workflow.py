@@ -216,34 +216,7 @@ def observe(key, workspace):
     if os.environ.get("HARNESS_EVIDENCE_DIR"):
         (Path(os.environ["HARNESS_EVIDENCE_DIR"]) / "trace.json").write_text(
             json.dumps(steps, ensure_ascii=False), encoding="utf-8")
-        if key == "review-handoff" and config[key]:
-            handoff_replay(steps, Path(os.environ["HARNESS_EVIDENCE_DIR"]))
     return outcome
-
-
-def handoff_replay(steps, output):
-    try:
-        from PIL import Image, ImageDraw, ImageFont
-    except ImportError:
-        return  # The stdlib terminal contact sheet is always captured.
-    import textwrap
-    font = ImageFont.truetype("DejaVuSansMono.ttf", 16) if os.name != "nt" else ImageFont.truetype("consola.ttf", 16)
-    frames = []
-    for shown in range(1, len(steps) + 1):
-        frame = Image.new("RGB", (920, 540), "#172330")
-        draw = ImageDraw.Draw(frame)
-        draw.text((24, 16), "review-handoff   |   captured terminal session", font=font, fill="#ffffff")
-        y = 62
-        for step in steps[:shown]:
-            for text, color in ((step["action"], "#9ec9ff"), (step["result"], "#e5eaf1")):
-                for line in text.splitlines():
-                    for wrapped in textwrap.wrap(line, 83):
-                        draw.text((24, y), wrapped, font=font, fill=color)
-                        y += 21
-            y += 10
-        frames.append(frame)
-    frames[0].save(output / "recording.gif", save_all=True, append_images=frames[1:],
-                   duration=[1600] * (len(frames)-1) + [3600], loop=0)
 
 
 class Disabled(Exception):

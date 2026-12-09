@@ -47,6 +47,14 @@ jobs:
           set -o pipefail
           python -B -X utf8 tools/check_delivery.py ci "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
       - run: python -B -X utf8 tools/verify_behavior.py run
+      - name: Upload delivery command sessions
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: harnessess-delivery-sessions-${{ runner.os }}
+          path: .harnessess/deliveries/*.json
+          include-hidden-files: true
+          if-no-files-found: ignore
       - name: Upload observed feature evidence
         if: success() && runner.os == 'Linux'
         uses: actions/upload-artifact@v4
@@ -112,11 +120,8 @@ jobs:
           run-id: ${{ github.event.deployment.payload.harnessess.run_id }}
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/feature-candidate
-      - name: Prepare decoders for captured media
-        run: |
-          if find "$RUNNER_TEMP/feature-candidate" -type f \( -name 'screenshot.*' -o -name 'recording.*' \) -print -quit | grep -q .; then
-            python -m pip install Pillow imageio-ffmpeg
-          fi
+      - name: Install decoders for captured media
+        run: python -m pip install Pillow imageio-ffmpeg
       - name: Reconcile deployment and inspected visuals
         run: |
           python -B -X utf8 tools/verify_behavior.py publish --github-event "$GITHUB_EVENT_PATH" --bundle "$RUNNER_TEMP/feature-candidate" --release-root "$RUNNER_TEMP/harness-release"

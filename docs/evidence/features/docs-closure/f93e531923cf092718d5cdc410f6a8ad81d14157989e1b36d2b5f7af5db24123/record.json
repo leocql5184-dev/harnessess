@@ -1,0 +1,69 @@
+{
+  "contract": "19b7dc47f44ce5f73af2faf7e2d261bcae66a231336cdab912bfb4888ab043d3",
+  "definition": {
+    "cli_contains": {
+      "off": "feature disabled: docs-closure",
+      "on": "validated_shard_reports"
+    },
+    "entry": "merge_closure_audits.py 合并分片报告",
+    "entry_programs": [
+      "skills/docs-review/scripts/merge_closure_audits.py"
+    ],
+    "inputs": [
+      "skills/docs-review/scripts/merge_closure_audits.py"
+    ],
+    "method": "准备真实分片输入，合并两份报告并核对综合审查分派。",
+    "name": "分片及合并文档审查报告",
+    "off": "feature disabled: docs-closure",
+    "on": "Shard reports merged for synthesis",
+    "probe": "tests/probe_workflow.py",
+    "state": "released",
+    "surface": "cli"
+  },
+  "evidence": [
+    {
+      "entry": "merge_closure_audits.py 合并分片报告",
+      "file": "on-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "on"
+    },
+    {
+      "entry": "merge_closure_audits.py 合并分片报告",
+      "file": "off-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "off"
+    }
+  ],
+  "evidence_version": 2,
+  "feature": "docs-closure",
+  "files": {
+    "off-terminal-session.json": "5a601052c69df87b05eb67b1e67adc5e6d241f50143147ea955bf9f999cea53f",
+    "on-terminal-session.json": "7a46e7ecf31a98889a76381a8f0fce95da8d25ec05d389bfd35224d1639a4208"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "merge_closure_audits.py --audit-manifest trial.json",
+        "result": "feature disabled: docs-closure"
+      },
+      {
+        "action": "Run skills/docs-review/scripts/merge_closure_audits.py",
+        "result": "exit 2"
+      }
+    ],
+    "on": [
+      {
+        "action": "merge_closure_audits.py --audit-manifest manifest.json --report-file <each shard>",
+        "result": "Validated shard reports: 2; verdict: ready_for_fresh_synthesis; assigned role: synthesis.md"
+      },
+      {
+        "action": "Run skills/docs-review/scripts/merge_closure_audits.py",
+        "result": "exit 0"
+      }
+    ]
+  },
+  "target": "active",
+  "version": "workflow"
+}

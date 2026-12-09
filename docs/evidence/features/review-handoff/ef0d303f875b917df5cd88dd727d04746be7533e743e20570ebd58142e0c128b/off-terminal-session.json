@@ -1,0 +1,30 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-itrc5xwn\\distribution\\skills\\docs-review\\scripts\\review_checkpoint.py",
+        "--repo-root",
+        "<HOME>\\AppData\\Local\\Temp\\hw-itrc5xwn\\p",
+        "--store",
+        "<HOME>\\AppData\\Local\\Temp\\hw-itrc5xwn\\store",
+        "save",
+        "export",
+        "--plan",
+        "<HOME>\\AppData\\Local\\Temp\\hw-itrc5xwn\\p\\plan.json",
+        "--progress",
+        "<HOME>\\AppData\\Local\\Temp\\hw-itrc5xwn\\p\\progress.json"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-itrc5xwn\\p",
+      "exit": 2,
+      "program": "skills/docs-review/scripts/review_checkpoint.py",
+      "stderr": "",
+      "stdout": "{\"error\": \"feature disabled: review-handoff\"}\n"
+    }
+  ],
+  "entry": "review_checkpoint.py save → list → resume",
+  "state": "off"
+}

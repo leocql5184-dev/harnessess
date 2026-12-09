@@ -76,7 +76,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
         published = view.read_bytes()
         self.assertIn("下载报表", published.decode())
         self.assertNotIn("future", published.decode())
-        self.assertIn(".svg", published.decode())
+        self.assertIn("on-http-exchange.json", published.decode())
         scan = ["tools/scan_docs.py", "--repo-root", ".", "--ci"]
         self.assertEqual(json.loads(self.cli(*scan))["feature_audit"]["status"], "checked")
         self.save("config/feature-gates.json", {"export":False, "future":False})
@@ -128,12 +128,12 @@ class ReleaseEvidenceTest(unittest.TestCase):
         selected = dict(index["features"]["export"], by="fixture independent reviewer",
                         observed="The trace shows the download response and refusal")
         self.assertEqual(request["digest"], selected["digest"])
-        self.assertIn("terminal.svg", request["artifacts"])
+        self.assertIn("on-http-exchange.json", request["artifacts"])
         self.event(version, {"export": selected})
         initial = (self.root/"docs/FEATURES.md").read_bytes()
         self.assertIn("model review", self.promote("bundle", code=1))
         review = dict(model="fixture-judge", verdict="pass", digest=selected["digest"],
-                      criterion=rule["criterion"], artifact="terminal.svg",
+                      criterion=rule["criterion"], artifact="on-http-exchange.json",
                       observation="The refusal says the report is still generating and suggests retrying later")
         for override in ({"verdict":"uncertain"}, {"verdict":"fail"}, {"digest":"f"*64},
                          {"artifact":"missing.png"}, {"observation":"ok"}, {"criterion":"Is a button visible?"}):
@@ -246,7 +246,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
         self.event(v1, selected, previous=receipt2)
         self.promote("first")
         self.assertEqual(original, page.read_bytes())
-        visual = self.root / "docs/evidence/features/export" / digest / "terminal.svg"
+        visual = self.root / "docs/evidence/features/export" / digest / "on-http-exchange.json"
         visual.write_bytes(b"<svg/>")
         self.assertIn("changed artifact", self.cli("tools/verify_behavior.py", "refresh", code=1))
         self.assertIn("changed artifact", self.cli("tools/scan_docs.py", "--repo-root", ".", "--ci", code=1))
@@ -297,11 +297,11 @@ class ReleaseEvidenceTest(unittest.TestCase):
         self.assertIsNone(self.read("tools/current-release.json"))
         catalog["export"]["surface"] = "ui"
         self.save("tools/feature-catalog.json", catalog)
-        self.assertIn("requires a screenshot", self.capture("ui", "second", code=1))
+        self.assertIn("requires a recording", self.capture("ui", "second", code=1))
         probe = self.root / "probe.py"
         with probe.open("a", encoding="utf-8") as f:
             f.write("(out/'screenshot.png').write_bytes(b'not an image')\n")
-        self.assertIn("invalid or changed artifact", self.capture("ui", "second", code=1))
+        self.assertIn("undeclared evidence", self.capture("ui", "second", code=1))
         self.assertFalse((self.root/"second/bundle.json").exists())
 
     def test_screenshot_cannot_replace_a_multistep_recording(self):
@@ -318,12 +318,13 @@ class ReleaseEvidenceTest(unittest.TestCase):
         (self.root/"trial.png").write_bytes(screenshot)
         with (self.root/"probe.py").open("a", encoding="utf-8") as f:
             print("(out/'screenshot.png').write_bytes(Path('trial.png').read_bytes())", file=f)
-        self.capture("single", "screenshot")
-        selected = self.read("screenshot/bundle.json")["features"]["export"]["digest"]
-        self.assertEqual((self.root/"screenshot/export"/selected/"screenshot.png").read_bytes(), screenshot)
-        catalog["export"]["surface"] = "ui-flow"
+        self.assertIn("undeclared evidence", self.capture("single", "screenshot", code=1))
+        with (self.root/"probe.py").open("a", encoding="utf-8") as f:
+            print("(out/'proof.json').write_text(json.dumps([dict(kind='screenshot',file='screenshot.png',source='fixture',entry='GET /download',action='Open report',observed='Report visible',recorder='fixture')]))",file=f)
+        catalog["export"]["interaction"] = "static"
         self.save("tools/feature-catalog.json", catalog)
-        self.assertIn("requires a recording", self.capture("flow", "missing-recording", code=1))
+        self.assertIn("usable dimensions", self.capture("still", "tiny", code=1))
+        self.assertFalse((self.root / "tiny/bundle.json").exists())
 
     def test_media_signatures_alone_do_not_prove_decodable_frames(self):
         self.install_download()
@@ -337,7 +338,11 @@ class ReleaseEvidenceTest(unittest.TestCase):
             with self.subTest(suffix=suffix):
                 fixture = self.root/("fake"+suffix)
                 fixture.write_bytes(fake)
-                self.assertIn("invalid or changed artifact", self.capture("broken-media", "bad", code=1))
+                sys.path.insert(0, str(SKILL/"assets/project/tools"))
+                from feature_evidence import decode_media
+                with self.assertRaises((ValueError, OSError, SyntaxError)):
+                    decode_media(fixture)
+                self.assertIn("undeclared evidence", self.capture("broken-media", "bad", code=1))
                 self.assertFalse((self.root/"bad/bundle.json").exists())
                 fixture.unlink()
 
@@ -356,17 +361,112 @@ class ReleaseEvidenceTest(unittest.TestCase):
                 from imageio_ffmpeg import get_ffmpeg_exe
             except ImportError:
                 (self.root/"trial.mp4").write_bytes(b"video")
-                self.assertIn("install FFmpeg", self.capture("flow", "candidate", code=1))
+                self.assertIn("undeclared evidence", self.capture("flow", "candidate", code=1))
                 return
             encoder = get_ffmpeg_exe()
         for ext, codec in [("mp4", "libx264"), ("webm", "libvpx-vp9")]:
             video = self.root/("trial."+ext)
             subprocess.run([encoder, "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=96x64:rate=4:duration=1",
                             "-c:v", codec, "-threads", "1", str(video)], check=True)
-            self.capture(ext, "candidate-"+ext)
-            selected = self.read("candidate-"+ext+"/bundle.json")["features"]["export"]["digest"]
-            self.assertEqual((self.root/("candidate-"+ext)/"export"/selected/("recording."+ext)).read_bytes(), video.read_bytes())
+            self.assertIn("undeclared evidence", self.capture(ext, "candidate-"+ext, code=1))
+            self.assertFalse((self.root/("candidate-"+ext)/"bundle.json").exists())
+            sys.path.insert(0, str(SKILL/"assets/project/tools"))
+            from feature_evidence import decode_media
+            decode_media(video)
             video.unlink()
+
+    def test_only_twelve_approved_forms_reach_capture_and_docs_review(self):
+        import re
+        sys.path.insert(0,str(SKILL/"assets/project/tools"))
+        self.addCleanup(sys.path.pop,0)
+        from evidence_contract import FORMS
+        approved = {"recording","screenshot","terminal-session","http-exchange","automation-trace",
+                    "product-output","state-readback","event-chain","comparison","performance",
+                    "device-sample","live-environment"}
+        self.assertEqual(set(FORMS), approved)
+        for policy in (ROOT/"docs/ACCEPTANCE_EVIDENCE.md", SKILL/"assets/project/docs/ACCEPTANCE_EVIDENCE.md",
+                       ROOT/"skills/docs-review/references/acceptance-evidence.md"):
+            ids = re.findall(r"^\| ([a-z-]+) \| \d+\.",policy.read_text(encoding="utf-8"),re.M)
+            self.assertEqual(len(ids),12)
+            self.assertEqual(set(ids),approved)
+        embedded = (ROOT/"skills/docs-review/scripts/evidence_contract.py").read_text(encoding="utf-8")
+        self.assertEqual(embedded,(SKILL/"assets/project/tools/evidence_contract.py").read_text(encoding="utf-8"))
+        self.install_download()
+        with (self.root/"probe.py").open("a",encoding="utf-8") as stream:
+            stream.write("(out/'summary.txt').write_text(result)\n"
+                         "(out/'proof.json').write_text(json.dumps([dict(kind='summary-image',file='summary.txt',"
+                         "entry='GET /download',source='test reporter',action='Draw summary',observed=result)]))\n")
+        self.assertIn("unknown acceptance evidence form", self.capture("closed-list","forbidden",code=1))
+        self.assertFalse((self.root/"forbidden/bundle.json").exists())
+
+    def test_interactive_candidate_requires_both_real_recordings_and_content_review(self):
+        # Exercise artifact transport with captures from the bundled WinForms fixture.
+        row = dict(name="Retry save",state="released",entry="Order 42 / Retry save",surface="ui",
+                   method="Click Retry save and reopen the stored order",probe="ui.py",
+                   on="Saved one row",off="Saved two rows")
+        self.save("tools/feature-catalog.json",{"retry":row})
+        self.save("config/feature-gates.json",{"retry":True})
+        for version in ("before","after"):
+            shutil.copyfile(ROOT/"docs/evidence/workflow-activation"/f"desktop-{version}.gif",
+                            self.root/f"{version}.gif")
+        probe = self.root/"ui.py"
+        probe.write_text("import json,os,shutil\nfrom pathlib import Path\n"
+            "out=Path(os.environ['HARNESS_EVIDENCE_DIR'])\n"
+            "on=json.loads(Path(os.environ['HARNESS_GATE_SNAPSHOT']).read_text())['retry']\n"
+            "result='Saved one row' if on else 'Saved two rows'\nprint(result)\n"
+            "(out/'trace.json').write_text(json.dumps([dict(action='Click Retry save and reopen',result=result)]))\n"
+            "shutil.copyfile('after.gif' if on else 'before.gif',out/'save.gif')\n"
+            "(out/'proof.json').write_text(json.dumps([dict(kind='recording',file='save.gif',source='WinForms acceptance fixture',"
+            "entry='Order 42 / Retry save',action='Click and reopen',observed=result,recorder='Window.DrawToBitmap')]))\n")
+        self.capture("a"*40,"ui-proof")
+        request = self.read("ui-proof/bundle.json")["model_requests"]["retry"]
+        self.assertEqual(request["inspect"],["off-capture-save.gif","on-capture-save.gif"])
+        self.save("tools/active-evidence.json",{})
+        (self.root/"docs/DEPLOYED_FEATURES.md").write_bytes((self.root/"docs/FEATURES.md").read_bytes())
+        audit = self.cli("tools/verify_behavior.py","activate",code=1)
+        self.assertIn("awaiting evidence or model review",audit)
+        self.assertNotIn("验收通过",(self.root/"docs/FEATURES.md").read_text(encoding="utf-8"))
+
+    def test_probe_summary_and_process_ids_cannot_prove_a_cli_effect(self):
+        self.install_download()
+        row = dict(name="Export CLI",state="released",entry="python client.py export",
+                   method="Run the command and open the exported report",surface="cli",
+                   probe="probe.py",entry_programs=["client.py"],on="Report delivered",off="Export unavailable")
+        self.save("tools/feature-catalog.json", {"export":row})
+        self.save("config/feature-gates.json", {"export":True})
+        (self.root/"client.py").write_text("import os\nprint('pid',os.getpid(),'Export unavailable')\n")
+        (self.root/"probe.py").write_text("import os,json,subprocess,sys\nfrom pathlib import Path\n"
+            "subprocess.run([sys.executable,'client.py','export'],capture_output=True,text=True)\n"
+            "on=json.loads(Path(os.environ['HARNESS_GATE_SNAPSHOT']).read_text())['export']\n"
+            "result='Report delivered' if on else 'Export unavailable'\nprint(result)\n"
+            "(Path(os.environ['HARNESS_EVIDENCE_DIR'])/'trace.json').write_text(json.dumps([dict(action='Run export',result=result)]))\n")
+        self.assertIn("actual CLI output", self.capture("demo","pid-trial",code=1))
+        self.assertFalse((self.root/"pid-trial/bundle.json").exists())
+
+    def test_declared_external_output_waits_for_review_of_both_originals(self):
+        self.install_download()
+        with (self.root/"probe.py").open("a", encoding="utf-8") as stream:
+            stream.write("(out/'download.txt').write_text(result)\n"
+                         "(out/'proof.json').write_text(json.dumps([dict(kind='product-output',file='download.txt',"
+                         "source='isolated download trial',entry=('GET /download' if sys.argv[1]=='export' else 'GET /preview'),action='Open exported text',"
+                         "observed=result,open_with='UTF-8 reader')]))\n")
+        self.capture("a"*40, "bundle")
+        info = self.read("bundle/bundle.json")
+        req = info["model_requests"]["export"]
+        self.assertEqual(req["inspect"], ["off-capture-download.txt","on-capture-download.txt"])
+        selected = dict(info["features"]["export"], by="fixture owner", observed="Opened the text artifact")
+        self.event("a"*40, {"export":selected})
+        self.assertIn("model review",self.promote("bundle", code=1))
+        sha = selected["digest"]
+        folder = self.root/"bundle/export"/sha
+        review = dict(verdict="pass",model="fixture reviewer",criterion=req["criterion"],digest=sha,
+                      artifact="on-capture-download.txt",observation="The opened download contains the report")
+        selected["model_review"] = review
+        self.event("a"*40, {"export":selected})
+        self.assertIn("each captured original",self.promote("bundle",code=1))
+        review["inspected"] = {name:(folder/name).read_text() for name in req["inspect"]}
+        self.event("a"*40, {"export":selected})
+        self.promote("bundle")
 
     def test_populated_legacy_table_keeps_original_and_enters_review(self):
         (self.root / "tools/feature-catalog.json").unlink()

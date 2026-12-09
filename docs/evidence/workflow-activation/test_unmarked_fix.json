@@ -1,0 +1,185 @@
+[
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "D:\\harnessess\\tmp\\strict-evidence\\skills\\harnessess\\scripts\\init.py",
+      "<HOME>\\AppData\\Local\\Temp\\tmperz4r3hc"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmperz4r3hc",
+    "exit": 0,
+    "stdout": "create: AGENTS.md\ncreate: ARCHITECTURE.md\ncreate: config/feature-gates.json\ncreate: docs/ACCEPTANCE.md\ncreate: docs/ACCEPTANCE_EVIDENCE.md\ncreate: docs/DEPLOYED_FEATURES.md\ncreate: docs/design-docs/core-beliefs.md\ncreate: docs/design-docs/index.md\ncreate: docs/DESIGN.md\ncreate: docs/evidence/features/.gitattributes\ncreate: docs/exec-plans/active/.gitkeep\ncreate: docs/exec-plans/active/README.md\ncreate: docs/exec-plans/completed/.gitkeep\ncreate: docs/exec-plans/tech-debt-tracker.md\ncreate: docs/FEATURES.md\ncreate: docs/FRONTEND.md\ncreate: docs/generated/db-schema.md\ncreate: docs/PLANS.md\ncreate: docs/product-specs/index.md\ncreate: docs/product-specs/new-user-onboarding.md\ncreate: docs/PRODUCT_SENSE.md\ncreate: docs/QUALITY_SCORE.md\ncreate: docs/references/design-system-reference-llms.txt\ncreate: docs/references/matt-pocock/.gitattributes\ncreate: docs/references/matt-pocock/grill-me.md\ncreate: docs/references/matt-pocock/grilling.md\ncreate: docs/references/matt-pocock/LICENSE.txt\ncreate: docs/references/nixpacks-llms.txt\ncreate: docs/references/uv-llms.txt\ncreate: docs/RELEASES.md\ncreate: docs/RELIABILITY.md\ncreate: docs/SECURITY.md\ncreate: tools/.gitattributes\ncreate: tools/active-evidence.json\ncreate: tools/active_features.py\ncreate: tools/check_delivery.py\ncreate: tools/check_harness.py\ncreate: tools/closing-issues.graphql\ncreate: tools/current-release.json\ncreate: tools/docs-review-LICENSE.txt\ncreate: tools/entry_observation.py\ncreate: tools/evidence_contract.py\ncreate: tools/feature-audit.json\ncreate: tools/feature-catalog.json\ncreate: tools/feature_evidence.py\ncreate: tools/feature_registry.py\ncreate: tools/grill_me.py\ncreate: tools/harness-suite.json\ncreate: tools/public-claims.json\ncreate: tools/public_claims.py\ncreate: tools/release_features.py\ncreate: tools/scan_docs.py\ncreate: tools/verify_behavior.py\ncreate: tools/workflow-gates.json\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "git",
+      "-c",
+      "user.name=QA",
+      "-c",
+      "user.email=qa@example.invalid",
+      "init",
+      "-q"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmperz4r3hc",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "git",
+      "-c",
+      "user.name=QA",
+      "-c",
+      "user.email=qa@example.invalid",
+      "add",
+      "."
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmperz4r3hc",
+    "exit": 0,
+    "stdout": "",
+    "stderr": "warning: in the working copy of 'tools/feature_evidence.py', CRLF will be replaced by LF the next time Git touches it\n"
+  },
+  {
+    "argv": [
+      "git",
+      "-c",
+      "user.name=QA",
+      "-c",
+      "user.email=qa@example.invalid",
+      "commit",
+      "-qm",
+      "baseline"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmperz4r3hc",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "git",
+      "-c",
+      "user.name=QA",
+      "-c",
+      "user.email=qa@example.invalid",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmperz4r3hc",
+    "exit": 0,
+    "stdout": "3fe90f65a22bc7e4e0c1924192ea85b756c1f690\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "git",
+      "-c",
+      "user.name=QA",
+      "-c",
+      "user.email=qa@example.invalid",
+      "add",
+      "."
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmperz4r3hc",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "git",
+      "-c",
+      "user.name=QA",
+      "-c",
+      "user.email=qa@example.invalid",
+      "commit",
+      "-qm",
+      "notes"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmperz4r3hc",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/check_delivery.py",
+      "ci",
+      "--base",
+      "3fe90f65a22bc7e4e0c1924192ea85b756c1f690"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmperz4r3hc",
+    "exit": 0,
+    "stdout": "Verified 0 changed delivery record(s)\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "git",
+      "-c",
+      "user.name=QA",
+      "-c",
+      "user.email=qa@example.invalid",
+      "add",
+      "."
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmperz4r3hc",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "git",
+      "-c",
+      "user.name=QA",
+      "-c",
+      "user.email=qa@example.invalid",
+      "commit",
+      "-qm",
+      "Adjust total"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmperz4r3hc",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/check_delivery.py",
+      "ci",
+      "--base",
+      "3fe90f65a22bc7e4e0c1924192ea85b756c1f690"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmperz4r3hc",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "delivery: business changes require a verified delivery record: sum.py\n"
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/check_delivery.py",
+      "ci",
+      "--base",
+      "3fe90f65a22bc7e4e0c1924192ea85b756c1f690"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmperz4r3hc",
+    "exit": 1,
+    "stdout": "RUN ('python', 'test_other.py')\nOBSERVED other via Run other: Other OK\nRUN ('python', 'test_other.py')\nOBSERVED other via Run other: Other OK\nother baseline(3fe90f65a2)=0 current=0\nDelivery session: <HOME>\\AppData\\Local\\Temp\\tmperz4r3hc\\.harnessess\\deliveries\\other.json\n",
+    "stderr": "delivery: business changes need a changed behavior regression or a scope-confirmed preserve-only delivery record\n"
+  }
+]

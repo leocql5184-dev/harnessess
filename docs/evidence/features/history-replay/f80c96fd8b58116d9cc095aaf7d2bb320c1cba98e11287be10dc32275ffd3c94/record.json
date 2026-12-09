@@ -1,0 +1,69 @@
+{
+  "contract": "378d7d6511bba917d1c8d58ca3d0568a72d875a876b047601c52ecede24176d0",
+  "definition": {
+    "cli_contains": {
+      "off": "feature disabled: history-replay",
+      "on": "Verified 1 retrospective receipt"
+    },
+    "entry": "check_history.py 重放历史修复",
+    "entry_programs": [
+      "tools/check_history.py"
+    ],
+    "inputs": [
+      "tools/check_history.py"
+    ],
+    "method": "在旧版和实际交付修复版本重演同一条断言，核对非空回放记录。",
+    "name": "重放历史交付收据",
+    "off": "feature disabled: history-replay",
+    "on": "Delivered fix replayed",
+    "probe": "tests/probe_workflow.py",
+    "state": "released",
+    "surface": "cli"
+  },
+  "evidence": [
+    {
+      "entry": "check_history.py 重放历史修复",
+      "file": "on-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "on"
+    },
+    {
+      "entry": "check_history.py 重放历史修复",
+      "file": "off-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "off"
+    }
+  ],
+  "evidence_version": 2,
+  "feature": "history-replay",
+  "files": {
+    "off-terminal-session.json": "3b095c982eba7500f1bcb6cec7c208ad2b56eddeaa119802f8e90a58c976e5a8",
+    "on-terminal-session.json": "b27b6c77fc540e251af545c576e812d245923e541f239101f82df25ce25a2e25"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "check_history.py --root <trial>\\p",
+        "result": "feature disabled: history-replay"
+      },
+      {
+        "action": "Run tools/check_history.py",
+        "result": "exit 1"
+      }
+    ],
+    "on": [
+      {
+        "action": "check_history.py --root <trial>\\p",
+        "result": "RUN ('python', 'test_value.py')\nRUN ('python', 'test_value.py')\nOBSERVED value via from app import value: Export returned 1\nvalue baseline(df15db41aa)=1 current=0\nDelivery session: C:\\Users\\爱玩眼泪\\AppData\\Local\\Temp\\harnessess-delivery-34cx8sea\\delivered\\.harnessess\\deliveries\\export.json\nReplayed docs/exec-plans/completed/receipts/export.json at delivered commit 7d8de18da4ee40a6713f042e01d5879331a1b039\nVerified 1 retrospective receipt(s)"
+      },
+      {
+        "action": "Run tools/check_history.py",
+        "result": "exit 0"
+      }
+    ]
+  },
+  "target": "active",
+  "version": "workflow"
+}

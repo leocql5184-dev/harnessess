@@ -1,0 +1,39 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-zjs3sray\\distribution\\skills\\harnessess\\scripts\\restructure.py",
+        "<HOME>\\AppData\\Local\\Temp\\hw-zjs3sray\\p"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-zjs3sray\\p",
+      "exit": 0,
+      "program": "skills/harnessess/scripts/restructure.py",
+      "stderr": "",
+      "stdout": "{\n  \"moves\": {\n    \"notes/Login PRD.md\": \"docs/product-specs/Login PRD.md\"\n  },\n  \"directory_links\": {},\n  \"review\": {},\n  \"path_literals\": {},\n  \"references_to_check\": {},\n  \"unclassified_literals\": 0,\n  \"compare_existing\": [],\n  \"ci\": \"local\",\n  \"suite\": {\n    \"stage\": \"pending\",\n    \"require_entry\": true,\n    \"commands\": [],\n    \"reason\": \"\"\n  },\n  \"feature_inventory\": \"pending\",\n  \"files\": [\n    \"AGENTS.md\",\n    \"ARCHITECTURE.md\",\n    \"config/feature-gates.json\",\n    \"docs/ACCEPTANCE.md\",\n    \"docs/ACCEPTANCE_EVIDENCE.md\",\n    \"docs/DEPLOYED_FEATURES.md\",\n    \"docs/DESIGN.md\",\n    \"docs/FEATURES.md\",\n    \"docs/FRONTEND.md\",\n    \"docs/PLANS.md\",\n    \"docs/PRODUCT_SENSE.md\",\n    \"docs/QUALITY_SCORE.md\",\n    \"docs/RELEASES.md\",\n    \"docs/RELIABILITY.md\",\n    \"docs/SECURITY.md\",\n    \"docs/design-docs/core-beliefs.md\",\n    \"docs/design-docs/index.md\",\n    \"docs/evidence/features/.gitattributes\",\n    \"docs/exec-plans/active/.gitkeep\",\n    \"docs/exec-plans/active/README.md\",\n    \"docs/exec-plans/completed/.gitkeep\",\n    \"docs/exec-plans/tech-debt-tracker.md\",\n    \"docs/generated/db-schema.md\",\n    \"docs/product-specs/Login PRD.md\",\n    \"docs/product-specs/index.md\",\n    \"docs/product-specs/new-user-onboarding.md\",\n    \"docs/references/design-system-reference-llms.txt\",\n    \"docs/references/matt-pocock/.gitattributes\",\n    \"docs/references/matt-pocock/LICENSE.txt\",\n    \"docs/references/matt-pocock/grill-me.md\",\n    \"docs/references/matt-pocock/grilling.md\",\n    \"docs/references/nixpacks-llms.txt\",\n    \"docs/references/uv-llms.txt\",\n    \"notes/Login PRD.md\",\n    \"tools/.gitattributes\",\n    \"tools/active-evidence.json\",\n    \"tools/active_features.py\",\n    \"tools/check_delivery.py\",\n    \"tools/check_harness.py\",\n    \"tools/closing-issues.graphql\",\n    \"tools/current-release.json\",\n    \"tools/docs-review-LICENSE.txt\",\n    \"tools/entry_observation.py\",\n    \"tools/evidence_contract.py\",\n    \"tools/feature-audit.json\",\n    \"tools/feature-catalog.json\",\n    \"tools/feature_evidence.py\",\n    \"tools/feature_registry.py\",\n    \"tools/grill_me.py\",\n    \"tools/harness-suite.json\",\n    \"tools/public-claims.json\",\n    \"tools/public_claims.py\",\n    \"tools/release_features.py\",\n    \"tools/scan_docs.py\",\n    \"tools/verify_behavior.py\",\n    \"tools/workflow-gates.json\"\n  ],\n  \"preview\": \"e35a0fd3ef61a4f87897ae6552712ed90a40cee9c72c5926832e03118ae3144b\",\n  \"applied\": false\n}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-zjs3sray\\distribution\\skills\\harnessess\\scripts\\restructure.py",
+        "<HOME>\\AppData\\Local\\Temp\\hw-zjs3sray\\p",
+        "--apply",
+        "--expect",
+        "e35a0fd3ef61a4f87897ae6552712ed90a40cee9c72c5926832e03118ae3144b"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-zjs3sray\\p",
+      "exit": 0,
+      "program": "skills/harnessess/scripts/restructure.py",
+      "stderr": "",
+      "stdout": "{\n  \"moves\": {\n    \"notes/Login PRD.md\": \"docs/product-specs/Login PRD.md\"\n  },\n  \"directory_links\": {},\n  \"review\": {},\n  \"path_literals\": {},\n  \"references_to_check\": {},\n  \"unclassified_literals\": 0,\n  \"compare_existing\": [],\n  \"ci\": \"local\",\n  \"suite\": {\n    \"stage\": \"pending\",\n    \"require_entry\": true,\n    \"commands\": [],\n    \"reason\": \"\"\n  },\n  \"feature_inventory\": \"pending\",\n  \"files\": [\n    \"AGENTS.md\",\n    \"ARCHITECTURE.md\",\n    \"config/feature-gates.json\",\n    \"docs/ACCEPTANCE.md\",\n    \"docs/ACCEPTANCE_EVIDENCE.md\",\n    \"docs/DEPLOYED_FEATURES.md\",\n    \"docs/DESIGN.md\",\n    \"docs/FEATURES.md\",\n    \"docs/FRONTEND.md\",\n    \"docs/PLANS.md\",\n    \"docs/PRODUCT_SENSE.md\",\n    \"docs/QUALITY_SCORE.md\",\n    \"docs/RELEASES.md\",\n    \"docs/RELIABILITY.md\",\n    \"docs/SECURITY.md\",\n    \"docs/design-docs/core-beliefs.md\",\n    \"docs/design-docs/index.md\",\n    \"docs/evidence/features/.gitattributes\",\n    \"docs/exec-plans/active/.gitkeep\",\n    \"docs/exec-plans/active/README.md\",\n    \"docs/exec-plans/completed/.gitkeep\",\n    \"docs/exec-plans/tech-debt-tracker.md\",\n    \"docs/generated/db-schema.md\",\n    \"docs/product-specs/Login PRD.md\",\n    \"docs/product-specs/index.md\",\n    \"docs/product-specs/new-user-onboarding.md\",\n    \"docs/references/design-system-reference-llms.txt\",\n    \"docs/references/matt-pocock/.gitattributes\",\n    \"docs/references/matt-pocock/LICENSE.txt\",\n    \"docs/references/matt-pocock/grill-me.md\",\n    \"docs/references/matt-pocock/grilling.md\",\n    \"docs/references/nixpacks-llms.txt\",\n    \"docs/references/uv-llms.txt\",\n    \"notes/Login PRD.md\",\n    \"tools/.gitattributes\",\n    \"tools/active-evidence.json\",\n    \"tools/active_features.py\",\n    \"tools/check_delivery.py\",\n    \"tools/check_harness.py\",\n    \"tools/closing-issues.graphql\",\n    \"tools/current-release.json\",\n    \"tools/docs-review-LICENSE.txt\",\n    \"tools/entry_observation.py\",\n    \"tools/evidence_contract.py\",\n    \"tools/feature-audit.json\",\n    \"tools/feature-catalog.json\",\n    \"tools/feature_evidence.py\",\n    \"tools/feature_registry.py\",\n    \"tools/grill_me.py\",\n    \"tools/harness-suite.json\",\n    \"tools/public-claims.json\",\n    \"tools/public_claims.py\",\n    \"tools/release_features.py\",\n    \"tools/scan_docs.py\",\n    \"tools/verify_behavior.py\",\n    \"tools/workflow-gates.json\"\n  ],\n  \"preview\": \"e35a0fd3ef61a4f87897ae6552712ed90a40cee9c72c5926832e03118ae3144b\",\n  \"removed_empty_directories\": [\n    \"notes\"\n  ],\n  \"applied\": true\n}\n"
+    }
+  ],
+  "entry": "restructure.py 预览、按摘要应用、打开迁入的规格",
+  "state": "on"
+}

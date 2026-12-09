@@ -1,0 +1,20 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-1r3_ui0s\\distribution\\skills\\harnessess\\assets\\project\\tools\\grill_me.py"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-1r3_ui0s\\p",
+      "exit": 1,
+      "program": "skills/harnessess/assets/project/tools/grill_me.py",
+      "stderr": "feature disabled: grill-me\n",
+      "stdout": ""
+    }
+  ],
+  "entry": "harnessess → tools/grill_me.py → Matt 的原版访谈",
+  "state": "off"
+}

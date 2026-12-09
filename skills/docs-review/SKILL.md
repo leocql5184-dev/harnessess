@@ -10,6 +10,9 @@ description: >-
 
 # Docs Review
 
+验收材料只采用[12 种真实证据](references/acceptance-evidence.md)。从本次操作追到最终结果。交互功能打开连续录屏，外部附件逐份核对来源与观察；缺失或无关的材料保留待审。
+
+
 Run the manually triggered fact-reconciliation macro loop that complements incremental
 `docs impact`. Keep business facts, audit protocol, and implementation evidence separate.
 

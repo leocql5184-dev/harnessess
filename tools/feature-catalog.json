@@ -16,7 +16,11 @@
     ],
     "entry_programs": [
       "skills/harnessess/scripts/init.py"
-    ]
+    ],
+    "cli_contains": {
+      "on": "create: docs/FEATURES.md",
+      "off": "feature disabled: project-init"
+    }
   },
   "project-restructure": {
     "name": "预览和重构已有项目",
@@ -32,7 +36,11 @@
     "surface": "cli",
     "entry_programs": [
       "skills/harnessess/scripts/restructure.py"
-    ]
+    ],
+    "cli_contains": {
+      "on": "docs/product-specs/Login PRD.md",
+      "off": "feature disabled: project-restructure"
+    }
   },
   "knowledge-check": {
     "name": "知识库结构与内容就绪检查",
@@ -48,7 +56,11 @@
     "surface": "cli",
     "entry_programs": [
       "skills/harnessess/assets/project/tools/check_harness.py"
-    ]
+    ],
+    "cli_contains": {
+      "on": "AGENTS.md: add a direct navigation link",
+      "off": "feature disabled: knowledge-check"
+    }
   },
   "behavior-check": {
     "name": "行为验收、基线对照及保护审查",
@@ -63,12 +75,17 @@
       "skills/harnessess/assets/project/tools/release_features.py",
       "skills/harnessess/assets/project/tools/feature_evidence.py",
       "skills/harnessess/assets/project/tools/entry_observation.py",
-      "skills/harnessess/assets/project/tools/active_features.py"
+      "skills/harnessess/assets/project/tools/active_features.py",
+      "skills/harnessess/assets/project/tools/evidence_contract.py"
     ],
     "surface": "cli",
     "entry_programs": [
       "skills/harnessess/assets/project/tools/verify_behavior.py"
-    ]
+    ],
+    "cli_contains": {
+      "on": "Published 1 current features",
+      "off": "feature disabled: behavior-check"
+    }
   },
   "delivery-check": {
     "name": "变更交付及修复证据验证",
@@ -79,12 +96,17 @@
     "entry": "check_delivery.py verify 核验当次修复收据",
     "method": "为实际修复创建关联收据，重放历史失败并核对修复后的输出。",
     "inputs": [
-      "skills/harnessess/assets/project/tools/check_delivery.py"
+      "skills/harnessess/assets/project/tools/check_delivery.py",
+      "skills/harnessess/assets/project/tools/evidence_contract.py"
     ],
     "surface": "cli",
     "entry_programs": [
       "skills/harnessess/assets/project/tools/check_delivery.py"
-    ]
+    ],
+    "cli_contains": {
+      "on": "current=0",
+      "off": "feature disabled: delivery-check"
+    }
   },
   "document-scan": {
     "name": "文档审查、上线对账与文档 CI",
@@ -99,7 +121,8 @@
       "skills/docs-review/scripts/feature_evidence.py",
       "skills/docs-review/scripts/feature_registry.py",
       "skills/docs-review/scripts/active_features.py",
-      "skills/docs-review/scripts/public_claims.py"
+      "skills/docs-review/scripts/public_claims.py",
+      "skills/docs-review/scripts/evidence_contract.py"
     ],
     "surface": "cli",
     "skills": [
@@ -108,7 +131,11 @@
     "entry_programs": [
       "skills/docs-review/scripts/scan_docs.py",
       "skills/harnessess/assets/project/tools/scan_docs.py"
-    ]
+    ],
+    "cli_contains": {
+      "on": "ci_blocking",
+      "off": "feature disabled: document-scan"
+    }
   },
   "docs-closure": {
     "name": "分片及合并文档审查报告",
@@ -124,7 +151,11 @@
     "surface": "cli",
     "entry_programs": [
       "skills/docs-review/scripts/merge_closure_audits.py"
-    ]
+    ],
+    "cli_contains": {
+      "on": "validated_shard_reports",
+      "off": "feature disabled: docs-closure"
+    }
   },
   "review-handoff": {
     "name": "保存、列出及恢复审查检查点",
@@ -140,7 +171,11 @@
     "surface": "cli",
     "entry_programs": [
       "skills/docs-review/scripts/review_checkpoint.py"
-    ]
+    ],
+    "cli_contains": {
+      "on": "export",
+      "off": "feature disabled: review-handoff"
+    }
   },
   "history-replay": {
     "name": "重放历史交付收据",
@@ -156,7 +191,11 @@
     "surface": "cli",
     "entry_programs": [
       "tools/check_history.py"
-    ]
+    ],
+    "cli_contains": {
+      "on": "Verified 1 retrospective receipt",
+      "off": "feature disabled: history-replay"
+    }
   },
   "grill-me": {
     "name": "Grill Me 原版访谈分派",
@@ -173,6 +212,10 @@
     ],
     "entry_programs": [
       "skills/harnessess/assets/project/tools/grill_me.py"
-    ]
+    ],
+    "cli_contains": {
+      "on": "name: grilling",
+      "off": "feature disabled: grill-me"
+    }
   }
 }

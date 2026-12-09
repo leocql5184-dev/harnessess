@@ -1,0 +1,91 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-7ew_29dy\\distribution\\skills\\docs-review\\scripts\\scan_docs.py",
+        "--repo-root",
+        "<HOME>\\AppData\\Local\\Temp\\hw-7ew_29dy\\p",
+        "--ci"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-7ew_29dy\\p",
+      "exit": 1,
+      "program": "skills/docs-review/scripts/scan_docs.py",
+      "stderr": "",
+      "stdout": "{\n  \"advisory\": [],\n  \"blocking\": [\n    {\n      \"ci_blocking\": true,\n      \"evidence\": {\n        \"exists\": true,\n        \"label\": \"Old\",\n        \"line\": 3,\n        \"resolved_path\": \"docs/exec-plans/completed/old.md\",\n        \"target\": \"../completed/old.md\"\n      },\n      \"file\": \"docs/exec-plans/active/README.md\",\n      \"finding_id\": \"DRS-0001\",\n      \"finding_key\": \"DRSK-9e7da6f332a01c2b0038-01\",\n      \"line\": 3,\n      \"message\": \"entry in the current-plan list targets an archived plan\",\n      \"section\": {\n        \"heading\": \"当前计划\",\n        \"heading_line\": 2\n      },\n      \"source_fingerprint\": \"3f5b8fd0ae158eaca31484a1b02393016daade410048821944f1d029dc71f104\",\n      \"type\": \"archived_plan_listed_as_active\"\n    }\n  ],\n  \"errors\": [],\n  \"feature_audit\": {\n    \"active\": 0,\n    \"deployment_reviews\": [],\n    \"errors\": [],\n    \"evidence_reviews\": [],\n    \"pending_evidence\": [],\n    \"released\": 0,\n    \"status\": \"checked\"\n  },\n  \"scanner_manifest\": {\n    \"scanner_sha256\": \"58492e63e87bc6f7899ae3159073406953ee9681424906a53b03106363d2d830\",\n    \"schema_version\": 5\n  },\n  \"scope\": \"docs\",\n  \"summary\": {\n    \"advisory\": 0,\n    \"blocking\": 1\n  },\n  \"tool\": \"docs-review.ci\"\n}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-7ew_29dy\\distribution\\skills\\harnessess\\assets\\project\\tools\\scan_docs.py",
+        "--repo-root",
+        "<HOME>\\AppData\\Local\\Temp\\hw-7ew_29dy\\p",
+        "--ci"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-7ew_29dy\\p",
+      "exit": 1,
+      "program": "skills/harnessess/assets/project/tools/scan_docs.py",
+      "stderr": "",
+      "stdout": "{\n  \"advisory\": [],\n  \"blocking\": [\n    {\n      \"ci_blocking\": true,\n      \"evidence\": {\n        \"exists\": true,\n        \"label\": \"Old\",\n        \"line\": 3,\n        \"resolved_path\": \"docs/exec-plans/completed/old.md\",\n        \"target\": \"../completed/old.md\"\n      },\n      \"file\": \"docs/exec-plans/active/README.md\",\n      \"finding_id\": \"DRS-0001\",\n      \"finding_key\": \"DRSK-9e7da6f332a01c2b0038-01\",\n      \"line\": 3,\n      \"message\": \"entry in the current-plan list targets an archived plan\",\n      \"section\": {\n        \"heading\": \"当前计划\",\n        \"heading_line\": 2\n      },\n      \"source_fingerprint\": \"3f5b8fd0ae158eaca31484a1b02393016daade410048821944f1d029dc71f104\",\n      \"type\": \"archived_plan_listed_as_active\"\n    }\n  ],\n  \"errors\": [],\n  \"feature_audit\": {\n    \"active\": 0,\n    \"deployment_reviews\": [],\n    \"errors\": [],\n    \"evidence_reviews\": [],\n    \"pending_evidence\": [],\n    \"released\": 0,\n    \"status\": \"checked\"\n  },\n  \"scanner_manifest\": {\n    \"scanner_sha256\": \"58492e63e87bc6f7899ae3159073406953ee9681424906a53b03106363d2d830\",\n    \"schema_version\": 5\n  },\n  \"scope\": \"docs\",\n  \"summary\": {\n    \"advisory\": 0,\n    \"blocking\": 1\n  },\n  \"tool\": \"docs-review.ci\"\n}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-7ew_29dy\\distribution\\skills\\docs-review\\scripts\\scan_docs.py",
+        "--repo-root",
+        "<HOME>\\AppData\\Local\\Temp\\hw-7ew_29dy\\p",
+        "--ci"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-7ew_29dy\\p",
+      "exit": 0,
+      "program": "skills/docs-review/scripts/scan_docs.py",
+      "stderr": "",
+      "stdout": "{\n  \"advisory\": [],\n  \"blocking\": [],\n  \"errors\": [],\n  \"feature_audit\": {\n    \"active\": 0,\n    \"deployment_reviews\": [],\n    \"errors\": [],\n    \"evidence_reviews\": [],\n    \"pending_evidence\": [],\n    \"released\": 0,\n    \"status\": \"checked\"\n  },\n  \"scanner_manifest\": {\n    \"scanner_sha256\": \"58492e63e87bc6f7899ae3159073406953ee9681424906a53b03106363d2d830\",\n    \"schema_version\": 5\n  },\n  \"scope\": \"docs\",\n  \"summary\": {\n    \"advisory\": 0,\n    \"blocking\": 0\n  },\n  \"tool\": \"docs-review.ci\"\n}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-7ew_29dy\\distribution\\skills\\docs-review\\scripts\\scan_docs.py",
+        "--repo-root",
+        "<HOME>\\AppData\\Local\\Temp\\hw-7ew_29dy\\p",
+        "--ci"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-7ew_29dy\\p",
+      "exit": 1,
+      "program": "skills/docs-review/scripts/scan_docs.py",
+      "stderr": "",
+      "stdout": "{\n  \"advisory\": [],\n  \"blocking\": [\n    {\n      \"ci_blocking\": true,\n      \"evidence\": {\n        \"reason\": \"export: missing ledger entry\"\n      },\n      \"file\": \"docs/FEATURES.md\",\n      \"finding_id\": \"DRS-0001\",\n      \"finding_key\": \"DRSK-d4ed6ae7eff08d4732c1-01\",\n      \"line\": 1,\n      \"message\": \"export: missing ledger entry\",\n      \"section\": {\n        \"heading\": \"当前工作流已激活功能清单\",\n        \"heading_line\": 1\n      },\n      \"source_fingerprint\": \"4c57030681c434b31a0bf9aba7e2b9fef4d333fe2c03ee60ef714ab644dd1603\",\n      \"type\": \"feature_gate_mismatch\"\n    }\n  ],\n  \"errors\": [],\n  \"feature_audit\": {\n    \"errors\": [\n      \"export: missing ledger entry\"\n    ],\n    \"released\": 0,\n    \"status\": \"failed\"\n  },\n  \"scanner_manifest\": {\n    \"scanner_sha256\": \"58492e63e87bc6f7899ae3159073406953ee9681424906a53b03106363d2d830\",\n    \"schema_version\": 5\n  },\n  \"scope\": \"docs\",\n  \"summary\": {\n    \"advisory\": 0,\n    \"blocking\": 1\n  },\n  \"tool\": \"docs-review.ci\"\n}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-7ew_29dy\\distribution\\skills\\harnessess\\assets\\project\\tools\\scan_docs.py",
+        "--repo-root",
+        "<HOME>\\AppData\\Local\\Temp\\hw-7ew_29dy\\p",
+        "--ci"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-7ew_29dy\\p",
+      "exit": 1,
+      "program": "skills/harnessess/assets/project/tools/scan_docs.py",
+      "stderr": "",
+      "stdout": "{\n  \"advisory\": [],\n  \"blocking\": [\n    {\n      \"ci_blocking\": true,\n      \"evidence\": {\n        \"reason\": \"export: missing ledger entry\"\n      },\n      \"file\": \"docs/FEATURES.md\",\n      \"finding_id\": \"DRS-0001\",\n      \"finding_key\": \"DRSK-d4ed6ae7eff08d4732c1-01\",\n      \"line\": 1,\n      \"message\": \"export: missing ledger entry\",\n      \"section\": {\n        \"heading\": \"当前工作流已激活功能清单\",\n        \"heading_line\": 1\n      },\n      \"source_fingerprint\": \"4c57030681c434b31a0bf9aba7e2b9fef4d333fe2c03ee60ef714ab644dd1603\",\n      \"type\": \"feature_gate_mismatch\"\n    }\n  ],\n  \"errors\": [],\n  \"feature_audit\": {\n    \"errors\": [\n      \"export: missing ledger entry\"\n    ],\n    \"released\": 0,\n    \"status\": \"failed\"\n  },\n  \"scanner_manifest\": {\n    \"scanner_sha256\": \"58492e63e87bc6f7899ae3159073406953ee9681424906a53b03106363d2d830\",\n    \"schema_version\": 5\n  },\n  \"scope\": \"docs\",\n  \"summary\": {\n    \"advisory\": 0,\n    \"blocking\": 1\n  },\n  \"tool\": \"docs-review.ci\"\n}\n"
+    }
+  ],
+  "entry": "独立和内置 scan_docs.py --ci",
+  "state": "on"
+}

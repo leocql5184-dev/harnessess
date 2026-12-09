@@ -11,7 +11,8 @@ import subprocess
 import tempfile
 
 from feature_evidence import (CATALOG, CURRENT, MEDIA, STORE, contract_hash, current_view, digest,
-                              encode, model_request, preview, receipt_fields, validate_record, validate_trace)
+                              encode, model_request, receipt_fields, validate_record, validate_trace)
+from evidence_contract import import_proof
 from feature_registry import LEDGER, inspect_features, local_file, published_claims, read_json
 
 
@@ -95,6 +96,7 @@ def capture(root, out, version, target, selection=(), verify_current=False):
             artifact = base / "record"
             artifact.mkdir()
             states = {}
+            evidence = []
             http_results = []
             entry = row["entry"]
             needs_http = (row.get("http") is not None or
@@ -112,11 +114,13 @@ def capture(root, out, version, target, selection=(), verify_current=False):
                 argv = [*runner, row["probe"], key]
                 programs = row.get("entry_programs", [])
                 boundary_file = base / (state + "-processes.json")
-                if programs:
+                function = entry if (row["surface"] == "api" and not needs_http and runner == ["python"]
+                                     and re.fullmatch(r"[\w.]+\.\w+", entry)) else ""
+                if programs or function:
                     if not isinstance(programs, list) or runner != ["python"]:
                         raise ValueError("entry_programs requires a Python probe and a list of product commands")
                     argv = [sys.executable, "-B", str(Path(__file__).with_name("entry_observation.py")),
-                            row["probe"], key, json.dumps(programs), str(boundary_file)]
+                            row["probe"], key, json.dumps(programs), str(boundary_file), function]
                 result = run_test(argv, root, environment=environment)
                 lines = result.stdout.splitlines()
                 if result.returncode or row[state] not in lines or row[other] in lines:
@@ -124,24 +128,30 @@ def capture(root, out, version, target, selection=(), verify_current=False):
                 states[state] = read_json(local_file(work, "trace.json"))
                 validate_trace(states[state])
                 observed = []
-                if programs:
-                    observed.extend(read_json(local_file(base, boundary_file.name)))
+                def retain(kind, data):
+                    file = f"{state}-{kind}.json"
+                    (artifact / file).write_bytes(encode(dict(data, entry=entry, state=state)))
+                    evidence.append(dict(file=file, kind=kind, state=state, entry=entry, origin="harness"))
+                if programs or function:
+                    boundary = read_json(local_file(base, boundary_file.name))
+                    observed.extend(boundary["steps"])
+                    if programs:
+                        retain("terminal-session", {"commands":boundary["commands"]})
+                    if function:
+                        retain("state-readback", {"calls":boundary["calls"]})
                 if needs_http:
                     from entry_observation import http_observation
-                    response = http_observation(root, row, state, environment)
+                    response, exchange = http_observation(root, row, state, environment)
                     http_results.append(response["result"])
                     observed.append(response)
+                    retain("http-exchange", exchange)
                 states[state].extend(observed)
-
-                if state == "on":
-                    for name in MEDIA:
-                        if (work / name).exists():
-                            shutil.copyfile(local_file(work, name), artifact / name)
+                evidence.extend(import_proof(work, state, artifact, entry))
             if http_results and http_results[0] == http_results[1]:
                 raise ValueError(f"{key}: identical HTTP responses in both gate states")
-            (artifact / "terminal.svg").write_bytes(preview(key, states))
-            record = dict(feature=key, version=version, target=target, definition=row, contract=contract_hash(root,row,runner),
-                          states=states, files={p.name:digest(p.read_bytes()) for p in artifact.iterdir()})
+            record = dict(evidence_version=2, evidence=evidence, feature=key, version=version, target=target,
+                          definition=row, contract=contract_hash(root,row,runner), states=states,
+                          files={p.name:digest(p.read_bytes()) for p in artifact.iterdir()})
             raw = encode(record)
             (artifact / "record.json").write_bytes(raw)
             sha = digest(raw)
@@ -260,7 +270,7 @@ def refresh(root):
 
 def activate(root, judgments=None):
     from active_features import INDEX, active_view
-    from feature_evidence import accepted_model_review, model_requirement
+    from feature_evidence import accepted_model_review, record_requirement
     report, flags, rows, runner = inspect_features(root, publication=False)
     if report["status"] != "checked":
         raise ValueError(f"cannot update active inventory: {report}")
@@ -278,13 +288,13 @@ def activate(root, judgments=None):
             prefix = f"{STORE}/{key}/{sha}"
             record = validate_record(root, prefix, key, sha, rows[key], "workflow", "active", runner, root)
             item = dict(digest=sha, model_review=review)
-            accepted_model_review(key, model_requirement(key, rows[key]), item, record["files"])
+            accepted_model_review(key, record_requirement(key, record), item, record["files"])
             info[key] = item
         for key in pending:
             item = info[key]
             sha = item["digest"]
             record = read_json(local_file(bundle, f"{key}/{sha}/record.json"))
-            rule = model_requirement(key, rows[key])
+            rule = record_requirement(key, record)
             if prior.get(key, {}).get("digest") == sha and "model_review" in prior[key]:
                 item["model_review"] = prior[key]["model_review"]
             if "model_review" in item:

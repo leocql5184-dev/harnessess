@@ -1,7 +1,7 @@
 """Render the working configuration independently of deployment events."""
 from pathlib import Path
 
-from feature_evidence import STORE, cell, contract_hash, model_requirement, accepted_model_review, validate_record
+from feature_evidence import STORE, cell, contract_hash, model_requirement, record_requirement, accepted_model_review, validate_record
 from feature_registry import local_file, read_json
 
 INDEX = "tools/active-evidence.json"
@@ -56,7 +56,8 @@ def active_view(root, rows, flags, runner):
             sha = info["digest"]
             prefix = f"{STORE}/{key}/{sha}"
             record = validate_record(root, prefix, key, sha, row, "workflow", "active", runner, root, require_current=False)
-            if record["contract"] == contract_hash(root, row, runner) and record["definition"] == row:
+            if record.get("evidence_version") == 2 and record["contract"] == contract_hash(root, row, runner) and record["definition"] == row:
+                rule = record_requirement(key, record)
                 attachments = [f"{prefix}/{name}" for name in sorted(record["files"])]
                 observed = record["states"]["on"][-1]["result"]
                 if rule and info.get("model_review"):

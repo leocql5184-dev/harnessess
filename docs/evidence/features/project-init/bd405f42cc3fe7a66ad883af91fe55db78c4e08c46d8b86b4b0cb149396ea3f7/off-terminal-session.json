@@ -1,0 +1,21 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-slc5e8s6\\distribution\\skills\\harnessess\\scripts\\init.py",
+        "<HOME>\\AppData\\Local\\Temp\\hw-slc5e8s6\\p"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-slc5e8s6\\p",
+      "exit": 1,
+      "program": "skills/harnessess/scripts/init.py",
+      "stderr": "init: feature disabled: project-init\n",
+      "stdout": ""
+    }
+  ],
+  "entry": "init.py → AGENTS.md → 当前激活清单",
+  "state": "off"
+}

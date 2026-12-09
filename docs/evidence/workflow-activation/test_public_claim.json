@@ -1,0 +1,124 @@
+[
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "D:\\harnessess\\tmp\\strict-evidence\\skills\\harnessess\\scripts\\init.py",
+      "<HOME>\\AppData\\Local\\Temp\\tmpy40lxnsb"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpy40lxnsb",
+    "exit": 0,
+    "stdout": "create: AGENTS.md\ncreate: ARCHITECTURE.md\ncreate: config/feature-gates.json\ncreate: docs/ACCEPTANCE.md\ncreate: docs/ACCEPTANCE_EVIDENCE.md\ncreate: docs/DEPLOYED_FEATURES.md\ncreate: docs/design-docs/core-beliefs.md\ncreate: docs/design-docs/index.md\ncreate: docs/DESIGN.md\ncreate: docs/evidence/features/.gitattributes\ncreate: docs/exec-plans/active/.gitkeep\ncreate: docs/exec-plans/active/README.md\ncreate: docs/exec-plans/completed/.gitkeep\ncreate: docs/exec-plans/tech-debt-tracker.md\ncreate: docs/FEATURES.md\ncreate: docs/FRONTEND.md\ncreate: docs/generated/db-schema.md\ncreate: docs/PLANS.md\ncreate: docs/product-specs/index.md\ncreate: docs/product-specs/new-user-onboarding.md\ncreate: docs/PRODUCT_SENSE.md\ncreate: docs/QUALITY_SCORE.md\ncreate: docs/references/design-system-reference-llms.txt\ncreate: docs/references/matt-pocock/.gitattributes\ncreate: docs/references/matt-pocock/grill-me.md\ncreate: docs/references/matt-pocock/grilling.md\ncreate: docs/references/matt-pocock/LICENSE.txt\ncreate: docs/references/nixpacks-llms.txt\ncreate: docs/references/uv-llms.txt\ncreate: docs/RELEASES.md\ncreate: docs/RELIABILITY.md\ncreate: docs/SECURITY.md\ncreate: tools/.gitattributes\ncreate: tools/active-evidence.json\ncreate: tools/active_features.py\ncreate: tools/check_delivery.py\ncreate: tools/check_harness.py\ncreate: tools/closing-issues.graphql\ncreate: tools/current-release.json\ncreate: tools/docs-review-LICENSE.txt\ncreate: tools/entry_observation.py\ncreate: tools/evidence_contract.py\ncreate: tools/feature-audit.json\ncreate: tools/feature-catalog.json\ncreate: tools/feature_evidence.py\ncreate: tools/feature_registry.py\ncreate: tools/grill_me.py\ncreate: tools/harness-suite.json\ncreate: tools/public-claims.json\ncreate: tools/public_claims.py\ncreate: tools/release_features.py\ncreate: tools/scan_docs.py\ncreate: tools/verify_behavior.py\ncreate: tools/workflow-gates.json\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/scan_docs.py",
+      "--repo-root",
+      ".",
+      "--ci"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpy40lxnsb",
+    "exit": 1,
+    "stdout": "{\n  \"advisory\": [],\n  \"blocking\": [\n    {\n      \"ci_blocking\": true,\n      \"evidence\": {\n        \"reason\": \"README.md:1: unreviewed public claim 0b0620cf75f586ef04ac282e96a2fedec974acc864cef3786cb24f9686cb2699 每日摘要已上线，所有用户均可在首页订阅。\"\n      },\n      \"file\": \"docs/FEATURES.md\",\n      \"finding_id\": \"DRS-0001\",\n      \"finding_key\": \"DRSK-39e722602985d66905c9-01\",\n      \"line\": 1,\n      \"message\": \"README.md:1: unreviewed public claim 0b0620cf75f586ef04ac282e96a2fedec974acc864cef3786cb24f9686cb2699 每日摘要已上线，所有用户均可在首页订阅。\",\n      \"section\": {\n        \"heading\": \"当前工作流已激活功能清单\",\n        \"heading_line\": 1\n      },\n      \"source_fingerprint\": \"141e3f8d9d0a9b50fe7ec8c603166c816cf3bacbb20fcb50ef66704df03e509e\",\n      \"type\": \"feature_gate_mismatch\"\n    }\n  ],\n  \"errors\": [],\n  \"feature_audit\": {\n    \"errors\": [\n      \"README.md:1: unreviewed public claim 0b0620cf75f586ef04ac282e96a2fedec974acc864cef3786cb24f9686cb2699 每日摘要已上线，所有用户均可在首页订阅。\"\n    ],\n    \"released\": 0,\n    \"status\": \"failed\"\n  },\n  \"scanner_manifest\": {\n    \"scanner_sha256\": \"58492e63e87bc6f7899ae3159073406953ee9681424906a53b03106363d2d830\",\n    \"schema_version\": 5\n  },\n  \"scope\": \"docs\",\n  \"summary\": {\n    \"advisory\": 0,\n    \"blocking\": 1\n  },\n  \"tool\": \"docs-review.ci\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/scan_docs.py",
+      "--repo-root",
+      ".",
+      "--ci"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpy40lxnsb",
+    "exit": 1,
+    "stdout": "{\n  \"advisory\": [],\n  \"blocking\": [\n    {\n      \"ci_blocking\": true,\n      \"evidence\": {\n        \"reason\": \"README.md:1: unreviewed public claim d8b3d471e480c6b5cd440503e2494bc1ed440835fb8f2d9a17adc0acb57f4546 ## 已上线：每日摘要\"\n      },\n      \"file\": \"docs/FEATURES.md\",\n      \"finding_id\": \"DRS-0001\",\n      \"finding_key\": \"DRSK-54a0f8d3b20a17fa6c23-01\",\n      \"line\": 1,\n      \"message\": \"README.md:1: unreviewed public claim d8b3d471e480c6b5cd440503e2494bc1ed440835fb8f2d9a17adc0acb57f4546 ## 已上线：每日摘要\",\n      \"section\": {\n        \"heading\": \"当前工作流已激活功能清单\",\n        \"heading_line\": 1\n      },\n      \"source_fingerprint\": \"fb1c9023f90ce73e0f135b35f2c0791c29c06c63cfc89e9013d806d55ed5be94\",\n      \"type\": \"feature_gate_mismatch\"\n    }\n  ],\n  \"errors\": [],\n  \"feature_audit\": {\n    \"errors\": [\n      \"README.md:1: unreviewed public claim d8b3d471e480c6b5cd440503e2494bc1ed440835fb8f2d9a17adc0acb57f4546 ## 已上线：每日摘要\"\n    ],\n    \"released\": 0,\n    \"status\": \"failed\"\n  },\n  \"scanner_manifest\": {\n    \"scanner_sha256\": \"58492e63e87bc6f7899ae3159073406953ee9681424906a53b03106363d2d830\",\n    \"schema_version\": 5\n  },\n  \"scope\": \"docs\",\n  \"summary\": {\n    \"advisory\": 0,\n    \"blocking\": 1\n  },\n  \"tool\": \"docs-review.ci\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/scan_docs.py",
+      "--repo-root",
+      ".",
+      "--ci"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpy40lxnsb",
+    "exit": 0,
+    "stdout": "{\n  \"advisory\": [],\n  \"blocking\": [],\n  \"errors\": [],\n  \"feature_audit\": {\n    \"active\": 0,\n    \"deployment_reviews\": [],\n    \"errors\": [],\n    \"evidence_reviews\": [],\n    \"pending_evidence\": [],\n    \"released\": 0,\n    \"status\": \"checked\"\n  },\n  \"scanner_manifest\": {\n    \"scanner_sha256\": \"58492e63e87bc6f7899ae3159073406953ee9681424906a53b03106363d2d830\",\n    \"schema_version\": 5\n  },\n  \"scope\": \"docs\",\n  \"summary\": {\n    \"advisory\": 0,\n    \"blocking\": 0\n  },\n  \"tool\": \"docs-review.ci\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/verify_behavior.py",
+      "activate"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpy40lxnsb",
+    "exit": 0,
+    "stdout": "RUN ['python', 'probe.py', 'export']\nRUN ['python', 'probe.py', 'export']\nPASS: 2 feature gate observations; candidate evidence: <HOME>\\AppData\\Local\\Temp\\tmp0j7vgm5t\\bundle.json\nVerified 1 active workflow features\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/scan_docs.py",
+      "--repo-root",
+      ".",
+      "--ci"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpy40lxnsb",
+    "exit": 0,
+    "stdout": "{\n  \"advisory\": [],\n  \"blocking\": [],\n  \"errors\": [],\n  \"feature_audit\": {\n    \"active\": 1,\n    \"deployment_reviews\": [],\n    \"errors\": [],\n    \"evidence_reviews\": [\n      {\n        \"acceptance_mode\": \"script\",\n        \"artifacts\": [\n          \"docs/evidence/features/export/df15678df0b5fc3fa84ed6a66c814e71f0be3512a369471576685747b5810e64/off-http-exchange.json\",\n          \"docs/evidence/features/export/df15678df0b5fc3fa84ed6a66c814e71f0be3512a369471576685747b5810e64/on-http-exchange.json\"\n        ],\n        \"by\": \"自动入口验收\",\n        \"candidate_method_changed\": false,\n        \"entry\": \"GET /download\",\n        \"feature\": \"export\",\n        \"method\": \"请求报表并核对响应内容\",\n        \"model_check\": null,\n        \"model_review\": null,\n        \"observed\": \"HTTP 200 download delivered\",\n        \"surface\": \"api\"\n      }\n    ],\n    \"pending_evidence\": [],\n    \"released\": 1,\n    \"status\": \"checked\"\n  },\n  \"scanner_manifest\": {\n    \"scanner_sha256\": \"58492e63e87bc6f7899ae3159073406953ee9681424906a53b03106363d2d830\",\n    \"schema_version\": 5\n  },\n  \"scope\": \"docs\",\n  \"summary\": {\n    \"advisory\": 0,\n    \"blocking\": 0\n  },\n  \"tool\": \"docs-review.ci\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/scan_docs.py",
+      "--repo-root",
+      ".",
+      "--ci"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpy40lxnsb",
+    "exit": 1,
+    "stdout": "{\n  \"advisory\": [],\n  \"blocking\": [\n    {\n      \"ci_blocking\": true,\n      \"evidence\": {\n        \"reason\": \"README.md:3: unreviewed public claim a52e332cc39249f56ff1d1ef5cacb600a767e08a41f5e292f4fcf7ee1f48b63a 订阅每日摘要。\"\n      },\n      \"file\": \"docs/FEATURES.md\",\n      \"finding_id\": \"DRS-0001\",\n      \"finding_key\": \"DRSK-e76da84fe2e230ba1b5c-01\",\n      \"line\": 1,\n      \"message\": \"README.md:3: unreviewed public claim a52e332cc39249f56ff1d1ef5cacb600a767e08a41f5e292f4fcf7ee1f48b63a 订阅每日摘要。\",\n      \"section\": {\n        \"heading\": \"当前工作流已激活功能清单\",\n        \"heading_line\": 1\n      },\n      \"source_fingerprint\": \"ebb8ca1caf49649e76c1be22b3a00660a333dd81e6cbfb05e018cfa8a20bdd2c\",\n      \"type\": \"feature_gate_mismatch\"\n    }\n  ],\n  \"errors\": [],\n  \"feature_audit\": {\n    \"errors\": [\n      \"README.md:3: unreviewed public claim a52e332cc39249f56ff1d1ef5cacb600a767e08a41f5e292f4fcf7ee1f48b63a 订阅每日摘要。\"\n    ],\n    \"released\": 1,\n    \"status\": \"failed\"\n  },\n  \"scanner_manifest\": {\n    \"scanner_sha256\": \"58492e63e87bc6f7899ae3159073406953ee9681424906a53b03106363d2d830\",\n    \"schema_version\": 5\n  },\n  \"scope\": \"docs\",\n  \"summary\": {\n    \"advisory\": 0,\n    \"blocking\": 1\n  },\n  \"tool\": \"docs-review.ci\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/scan_docs.py",
+      "--repo-root",
+      ".",
+      "--ci"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpy40lxnsb",
+    "exit": 1,
+    "stdout": "{\n  \"advisory\": [],\n  \"blocking\": [\n    {\n      \"ci_blocking\": true,\n      \"evidence\": {\n        \"reason\": \"README.md:3: unreviewed public claim a52e332cc39249f56ff1d1ef5cacb600a767e08a41f5e292f4fcf7ee1f48b63a 订阅每日摘要。\"\n      },\n      \"file\": \"docs/FEATURES.md\",\n      \"finding_id\": \"DRS-0001\",\n      \"finding_key\": \"DRSK-e76da84fe2e230ba1b5c-01\",\n      \"line\": 1,\n      \"message\": \"README.md:3: unreviewed public claim a52e332cc39249f56ff1d1ef5cacb600a767e08a41f5e292f4fcf7ee1f48b63a 订阅每日摘要。\",\n      \"section\": {\n        \"heading\": \"当前工作流已激活功能清单\",\n        \"heading_line\": 1\n      },\n      \"source_fingerprint\": \"ebb8ca1caf49649e76c1be22b3a00660a333dd81e6cbfb05e018cfa8a20bdd2c\",\n      \"type\": \"feature_gate_mismatch\"\n    }\n  ],\n  \"errors\": [],\n  \"feature_audit\": {\n    \"errors\": [\n      \"README.md:3: unreviewed public claim a52e332cc39249f56ff1d1ef5cacb600a767e08a41f5e292f4fcf7ee1f48b63a 订阅每日摘要。\"\n    ],\n    \"released\": 1,\n    \"status\": \"failed\"\n  },\n  \"scanner_manifest\": {\n    \"scanner_sha256\": \"58492e63e87bc6f7899ae3159073406953ee9681424906a53b03106363d2d830\",\n    \"schema_version\": 5\n  },\n  \"scope\": \"docs\",\n  \"summary\": {\n    \"advisory\": 0,\n    \"blocking\": 1\n  },\n  \"tool\": \"docs-review.ci\"\n}\n",
+    "stderr": ""
+  }
+]

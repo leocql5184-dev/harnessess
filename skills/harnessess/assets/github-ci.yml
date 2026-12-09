@@ -23,13 +23,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Prepare visual evidence decoders for interface features
-        if: hashFiles('tools/feature-catalog.json') != ''
-        shell: bash
-        run: |
-          if python -c "import json,sys; sys.exit(0 if any(r.get('surface','').startswith('ui') for r in json.load(open('tools/feature-catalog.json', encoding='utf-8-sig')).values()) else 1)"; then
-            python -m pip install Pillow imageio-ffmpeg
-          fi
+      - name: Install acceptance capture decoders
+        run: python -m pip install Pillow imageio-ffmpeg
       - name: Read labels on issues this pull request closes
         if: github.event_name == 'pull_request'
         shell: bash
@@ -56,6 +51,14 @@ jobs:
       - name: Run regression suite and acceptance scenarios
         if: ${{ !cancelled() }}
         run: python tools/verify_behavior.py run
+      - name: Upload delivery command sessions
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: harnessess-delivery-sessions-${{ runner.os }}
+          path: .harnessess/deliveries/*.json
+          include-hidden-files: true
+          if-no-files-found: ignore
       - name: Upload observed feature evidence
         if: success()
         uses: actions/upload-artifact@v4
@@ -113,11 +116,8 @@ jobs:
           run-id: ${{ github.event.deployment.payload.harnessess.run_id }}
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/feature-candidate
-      - name: Prepare decoders for captured media
-        run: |
-          if find "$RUNNER_TEMP/feature-candidate" -type f \( -name 'screenshot.*' -o -name 'recording.*' \) -print -quit | grep -q .; then
-            python -m pip install Pillow imageio-ffmpeg
-          fi
+      - name: Install decoders for captured media
+        run: python -m pip install Pillow imageio-ffmpeg
       - name: Reconcile deployment and inspected visuals
         run: |
           python -B -X utf8 tools/verify_behavior.py publish --github-event "$GITHUB_EVENT_PATH" --bundle "$RUNNER_TEMP/feature-candidate" --release-root "$RUNNER_TEMP/harness-release"

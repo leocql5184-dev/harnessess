@@ -1,0 +1,73 @@
+{
+  "contract": "78a6cbd3e6486fe49ba82348d6c4fc72c05f0308761f08dd6acd53d0e4869aa9",
+  "definition": {
+    "cli_contains": {
+      "off": "feature disabled: knowledge-check",
+      "on": "AGENTS.md: add a direct navigation link"
+    },
+    "entry": "check_harness.py 检查项目根导航",
+    "entry_programs": [
+      "skills/harnessess/assets/project/tools/check_harness.py"
+    ],
+    "inputs": [
+      "skills/harnessess/assets/project/tools/check_harness.py"
+    ],
+    "method": "先检查完整项目，再移除激活清单直链并核对失败诊断。",
+    "name": "知识库结构与内容就绪检查",
+    "off": "feature disabled: knowledge-check",
+    "on": "Broken feature navigation rejected",
+    "probe": "tests/probe_workflow.py",
+    "state": "released",
+    "surface": "cli"
+  },
+  "evidence": [
+    {
+      "entry": "check_harness.py 检查项目根导航",
+      "file": "on-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "on"
+    },
+    {
+      "entry": "check_harness.py 检查项目根导航",
+      "file": "off-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "off"
+    }
+  ],
+  "evidence_version": 2,
+  "feature": "knowledge-check",
+  "files": {
+    "off-terminal-session.json": "581cc7f5cc610b26a129985b688229b29dd1de480cb41650c72cd18b4af833f4",
+    "on-terminal-session.json": "f264561b99d3c3991cb9cad3c11ffcac1b8afb0b5c234dddb8359a94eadbaf82"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "check_harness.py --root <trial>\\p",
+        "result": "feature disabled: knowledge-check"
+      },
+      {
+        "action": "Run skills/harnessess/assets/project/tools/check_harness.py",
+        "result": "exit 1"
+      }
+    ],
+    "on": [
+      {
+        "action": "check_harness.py --root <trial>\\p",
+        "result": "Harness structure: 0 issue(s)"
+      },
+      {
+        "action": "check_harness.py --root <trial>\\p",
+        "result": "Harness structure: 2 issue(s)\nAGENTS.md: broken link to missing.md\nAGENTS.md: add a direct navigation link to docs/FEATURES.md"
+      },
+      {
+        "action": "Run skills/harnessess/assets/project/tools/check_harness.py",
+        "result": "exit 0, 1"
+      }
+    ]
+  },
+  "target": "active",
+  "version": "workflow"
+}

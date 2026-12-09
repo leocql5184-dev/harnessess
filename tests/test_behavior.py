@@ -106,12 +106,25 @@ class BehaviorTest(unittest.TestCase):
         print("Delivery rejected missing or unrelated bug evidence")
 
     def test_manual_evidence_and_missing_baseline_remain_visible(self):
+        self.cases[2].update(expect="The terminal reports its current column count", manual="Read width from the current console")
+        self.save()
         self.receipt(change=["layout"], preserve=[])
         self.assertIn("exact quote", self.delivery("verify", self.record, code=1))
         evidence = self.root / "device.md"
-        evidence.write_text("2026-12-07: All labels visible at 200% on device A.\n", encoding="utf-8")
+        evidence.write_text("The fixture observer read the current console width.\n", encoding="utf-8")
         self.receipt(change=["layout"], preserve=[], manual_evidence={"layout": {
             "file": "device.md", "quote": evidence.read_text(encoding="utf-8").strip()}})
+        self.assertIn("attach a reviewed original", self.delivery("verify", self.record, code=1))
+        from hashlib import sha256
+        raw = self.root / "device.log"
+        measured = self.call(sys.executable, "-c", "import shutil; print(shutil.get_terminal_size().columns)")
+        raw.write_text(measured, encoding="utf-8")
+        digest = sha256(raw.read_bytes()).hexdigest()
+        self.receipt(change=["layout"], preserve=[], implementer="fixture",
+                     manual_evidence={"layout":{"file":"device.md","quote":evidence.read_text().strip()}},
+                     acceptance_artifacts={"layout":[dict(file="device.log",kind="state-readback",source="terminal fixture",
+                     entry="Read width from the current console",action="Read terminal width",observed=measured.strip(),object_id="console",
+                     sha256=digest,review=dict(by="fixture observer",digest=digest,observed="Width returned by console"))]})
         out = self.delivery("verify", self.record)
         self.assertIn("MANUAL ONLY", out)
         self.assertIn("device needed", out)

@@ -1,0 +1,69 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-jp7a18dy\\distribution\\skills\\docs-review\\scripts\\review_checkpoint.py",
+        "--repo-root",
+        "<HOME>\\AppData\\Local\\Temp\\hw-jp7a18dy\\p",
+        "--store",
+        "<HOME>\\AppData\\Local\\Temp\\hw-jp7a18dy\\store",
+        "save",
+        "export",
+        "--plan",
+        "<HOME>\\AppData\\Local\\Temp\\hw-jp7a18dy\\p\\plan.json",
+        "--progress",
+        "<HOME>\\AppData\\Local\\Temp\\hw-jp7a18dy\\p\\progress.json"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-jp7a18dy\\p",
+      "exit": 0,
+      "program": "skills/docs-review/scripts/review_checkpoint.py",
+      "stderr": "",
+      "stdout": "{\n  \"checkpoint\": \"<HOME>\\\\AppData\\\\Local\\\\Temp\\\\hw-jp7a18dy\\\\store\\\\02b41ed9d2f1b1d95142936e506cc97f\\\\review-export\\\\00000001\",\n  \"revision\": 1,\n  \"stage\": \"planning\"\n}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-jp7a18dy\\distribution\\skills\\docs-review\\scripts\\review_checkpoint.py",
+        "--repo-root",
+        "<HOME>\\AppData\\Local\\Temp\\hw-jp7a18dy\\p",
+        "--store",
+        "<HOME>\\AppData\\Local\\Temp\\hw-jp7a18dy\\store",
+        "list"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-jp7a18dy\\p",
+      "exit": 0,
+      "program": "skills/docs-review/scripts/review_checkpoint.py",
+      "stderr": "",
+      "stdout": "{\n  \"reviews\": [\n    \"export\"\n  ]\n}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-jp7a18dy\\distribution\\skills\\docs-review\\scripts\\review_checkpoint.py",
+        "--repo-root",
+        "<HOME>\\AppData\\Local\\Temp\\hw-jp7a18dy\\p",
+        "--store",
+        "<HOME>\\AppData\\Local\\Temp\\hw-jp7a18dy\\store",
+        "resume",
+        "export"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-jp7a18dy\\p",
+      "exit": 0,
+      "program": "skills/docs-review/scripts/review_checkpoint.py",
+      "stderr": "",
+      "stdout": "{\n  \"action\": \"planning\",\n  \"feature_audit\": {\n    \"status\": \"checked\",\n    \"released\": 0,\n    \"errors\": [],\n    \"deployment_reviews\": [],\n    \"active\": 0,\n    \"evidence_reviews\": [],\n    \"pending_evidence\": []\n  },\n  \"recorded_stage\": \"planning\",\n  \"revision\": 1,\n  \"progress\": {\n    \"stage\": \"planning\",\n    \"next\": \"Verify the export contract\",\n    \"pending\": [\n      \"Owner to confirm scope\"\n    ]\n  },\n  \"approved_files\": [],\n  \"plan_file\": \"<HOME>\\\\AppData\\\\Local\\\\Temp\\\\hw-jp7a18dy\\\\store\\\\02b41ed9d2f1b1d95142936e506cc97f\\\\review-export\\\\00000001\\\\plan.json\",\n  \"artifacts\": [],\n  \"changed_paths\": [],\n  \"affected_claims\": {},\n  \"unmapped_changes\": [],\n  \"scanner_changed\": false,\n  \"pre_apply_findings\": [],\n  \"input_errors\": []\n}\n"
+    }
+  ],
+  "entry": "review_checkpoint.py save → list → resume",
+  "state": "on"
+}

@@ -151,29 +151,57 @@ def review_scope(root, receipt, data, risks, selected, mode):
 
 
 def verify_cases(root, receipt, data, selected, base):
+    from evidence_contract import portable, verify_delivery_artifacts
+    from release_features import replace, writable
+    records = data.get("acceptance_artifacts", {})
+    if not isinstance(records, dict) or records.keys() - selected.keys():
+        raise ValueError("acceptance_artifacts must refer to scenarios in this delivery")
+    attachments = {}
+    sessions = {}
     automated = {}
+    target = writable(root, ".harnessess/deliveries/" + receipt.stem + ".json")
+    target.unlink(missing_ok=True)
     for key, row in selected.items():
+        if key in records:
+            attachments[key] = verify_delivery_artifacts(root, records[key], data.get("implementer"))
+            via = row.get("entry", {}).get("via") or row.get("manual")
+            if via and not any(item["entry"] == via for item in attachments[key]):
+                raise ValueError(f"{key}: attachment does not match the acceptance entry: {via}")
+
         if "manual" in row:
             evidence = data.get("manual_evidence", {})
             if not isinstance(evidence, dict):
                 raise ValueError("manual_evidence must map scenario IDs to observations")
             proof = citation(root, evidence.get(key), receipt)
+            if key not in attachments:
+                raise ValueError(f"{key}: attach a reviewed original in acceptance_artifacts")
             print(f"MANUAL {key}: {row['manual']} | observed: {proof['file']}: {proof['quote']} | gap: {row['gap']}")
         else:
             automated[key] = row
+    if data.get("features") and (root/"tools/feature-catalog.json").is_file():
+        rows = json.loads((root/"tools/feature-catalog.json").read_text(encoding="utf-8"))
+        for feature in data["features"]:
+            row = rows.get(feature, {})
+            if row.get("surface") in {"ui", "ui-flow"}:
+                kinds = {item["kind"] for items in attachments.values() for item in items if item["entry"] == row["entry"]}
+                if "recording" not in kinds and not (row.get("interaction") == "static" and row["surface"] == "ui" and "screenshot" in kinds):
+                    raise ValueError(f"{feature}: attach a real recording at the registered UI entry")
     if not automated:
         print("MANUAL ONLY: no automated evidence for this delivery")
-        return
-    if base:
-        compare(root, automated, base, list(automated))
-        return
-    if not content(data.get("baseline_gap")):
-        raise ValueError("provide --base for comparison, or baseline_gap when no historical baseline exists")
-    print(f"CURRENT ONLY | baseline gap: {data['baseline_gap']}")
-    for key, row in automated.items():
-        result = run_scenario(row, root)
-        if result.returncode:
-            raise ValueError(f"{key}: current command failed\n{result.stdout}")
+    elif base:
+        compare(root, automated, base, list(automated), sessions=sessions)
+    else:
+        if not content(data.get("baseline_gap")):
+            raise ValueError("provide --base for comparison, or baseline_gap when no historical baseline exists")
+        print(f"CURRENT ONLY | baseline gap: {data['baseline_gap']}")
+        for key, row in automated.items():
+            sessions[key] = {"after":[]}
+            result = run_scenario(row, root, sessions[key]["after"])
+            if result.returncode:
+                raise ValueError(f"{key}: current command failed\n{result.stdout}")
+    replace(target, (json.dumps(dict(receipt=receipt.name,base=base,commands=portable(sessions),artifacts=attachments),
+                                 ensure_ascii=False,indent=2)+"\n").encode())
+    print("Delivery session: " + str(target))
 
 
 def changed_receipts(root, ref):

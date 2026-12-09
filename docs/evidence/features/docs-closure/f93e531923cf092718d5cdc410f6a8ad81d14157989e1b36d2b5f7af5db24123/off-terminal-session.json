@@ -1,0 +1,22 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-yxo_gkau\\distribution\\skills\\docs-review\\scripts\\merge_closure_audits.py",
+        "--audit-manifest",
+        "trial.json"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-yxo_gkau\\p",
+      "exit": 2,
+      "program": "skills/docs-review/scripts/merge_closure_audits.py",
+      "stderr": "",
+      "stdout": "{\n  \"audit_id\": null,\n  \"audit_schema_version\": 2,\n  \"errors\": [\n    {\n      \"message\": \"feature disabled: docs-closure\",\n      \"type\": \"input_error\"\n    }\n  ],\n  \"human_gate\": null,\n  \"synthesis_dispatch\": null,\n  \"tool\": \"docs-review.merge_closure_audits\",\n  \"validated_shard_reports\": [],\n  \"verdict\": \"invalid\"\n}\n"
+    }
+  ],
+  "entry": "merge_closure_audits.py 合并分片报告",
+  "state": "off"
+}

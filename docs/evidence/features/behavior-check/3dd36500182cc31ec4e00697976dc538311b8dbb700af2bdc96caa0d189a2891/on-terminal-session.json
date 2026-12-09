@@ -1,0 +1,70 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-citxvave\\distribution\\skills\\harnessess\\assets\\project\\tools\\verify_behavior.py",
+        "--root",
+        "<HOME>\\AppData\\Local\\Temp\\hw-citxvave\\p",
+        "compare",
+        "--base",
+        "ea13a792fc29b3922a343e679f8cfd8c51637d3f",
+        "value"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-citxvave\\p",
+      "exit": 0,
+      "program": "skills/harnessess/assets/project/tools/verify_behavior.py",
+      "stderr": "",
+      "stdout": "RUN ('python', 'test_value.py')\nRUN ('python', 'test_value.py')\nOBSERVED value via from app import value: Export returned 1\nvalue baseline(ea13a792fc)=1 current=0\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-citxvave\\distribution\\skills\\harnessess\\assets\\project\\tools\\verify_behavior.py",
+        "--root",
+        "<HOME>\\AppData\\Local\\Temp\\hw-citxvave\\p",
+        "capture",
+        "--version",
+        "ba4b334505e0f1a2b0f115eff8af5320d0cd89bb",
+        "--target",
+        "trial",
+        "--out",
+        "<HOME>\\AppData\\Local\\Temp\\hw-citxvave\\observed"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-citxvave\\p",
+      "exit": 0,
+      "program": "skills/harnessess/assets/project/tools/verify_behavior.py",
+      "stderr": "",
+      "stdout": "RUN ['<HOME>\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python312\\\\python.exe', '-B', '<HOME>\\\\AppData\\\\Local\\\\Temp\\\\hw-citxvave\\\\distribution\\\\skills\\\\harnessess\\\\assets\\\\project\\\\tools\\\\entry_observation.py', 'probe.py', 'export', '[\"export.py\"]', '<HOME>\\\\AppData\\\\Local\\\\Temp\\\\feature-observations-v5rjb7mn\\\\on-processes.json', '']\nRUN ['<HOME>\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python312\\\\python.exe', '-B', '<HOME>\\\\AppData\\\\Local\\\\Temp\\\\hw-citxvave\\\\distribution\\\\skills\\\\harnessess\\\\assets\\\\project\\\\tools\\\\entry_observation.py', 'probe.py', 'export', '[\"export.py\"]', '<HOME>\\\\AppData\\\\Local\\\\Temp\\\\feature-observations-v5rjb7mn\\\\off-processes.json', '']\nPASS: 2 feature gate observations; candidate evidence: <HOME>\\AppData\\Local\\Temp\\hw-citxvave\\observed\\bundle.json\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-citxvave\\distribution\\skills\\harnessess\\assets\\project\\tools\\verify_behavior.py",
+        "--root",
+        "<HOME>\\AppData\\Local\\Temp\\hw-citxvave\\p",
+        "publish",
+        "--deployment",
+        "trial-deploy.json",
+        "--bundle",
+        "<HOME>\\AppData\\Local\\Temp\\hw-citxvave\\observed"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-citxvave\\p",
+      "exit": 0,
+      "program": "skills/harnessess/assets/project/tools/verify_behavior.py",
+      "stderr": "",
+      "stdout": "Current receipt digest: ce8cd05b765019c9870eb7107a93aa988c0e214f661828bfbceed9863b121a8f\nPublished 1 current features for trial / ba4b334505e0f1a2b0f115eff8af5320d0cd89bb\n"
+    }
+  ],
+  "entry": "verify_behavior.py compare、capture、publish → 当前发布页",
+  "state": "on"
+}

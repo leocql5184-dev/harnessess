@@ -1,0 +1,22 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-u893k353\\distribution\\tools\\check_history.py",
+        "--root",
+        "<HOME>\\AppData\\Local\\Temp\\hw-u893k353\\p"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-u893k353\\p",
+      "exit": 1,
+      "program": "tools/check_history.py",
+      "stderr": "history: feature disabled: history-replay\n",
+      "stdout": ""
+    }
+  ],
+  "entry": "check_history.py 重放历史修复",
+  "state": "off"
+}

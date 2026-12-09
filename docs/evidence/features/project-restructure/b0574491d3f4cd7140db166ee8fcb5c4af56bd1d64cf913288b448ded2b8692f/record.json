@@ -1,0 +1,77 @@
+{
+  "contract": "e37b351e283e1db9a02c99350d693aa8e0ddb53602618cefc56bc50f719b5312",
+  "definition": {
+    "cli_contains": {
+      "off": "feature disabled: project-restructure",
+      "on": "docs/product-specs/Login PRD.md"
+    },
+    "entry": "restructure.py 预览、按摘要应用、打开迁入的规格",
+    "entry_programs": [
+      "skills/harnessess/scripts/restructure.py"
+    ],
+    "inputs": [
+      "skills/harnessess/scripts/restructure.py"
+    ],
+    "method": "给旧项目放入登录需求，核对预览目的地并读取迁移后的原文。",
+    "name": "预览和重构已有项目",
+    "off": "feature disabled: project-restructure",
+    "on": "Existing specification migrated and readable",
+    "probe": "tests/probe_workflow.py",
+    "state": "released",
+    "surface": "cli"
+  },
+  "evidence": [
+    {
+      "entry": "restructure.py 预览、按摘要应用、打开迁入的规格",
+      "file": "on-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "on"
+    },
+    {
+      "entry": "restructure.py 预览、按摘要应用、打开迁入的规格",
+      "file": "off-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "off"
+    }
+  ],
+  "evidence_version": 2,
+  "feature": "project-restructure",
+  "files": {
+    "off-terminal-session.json": "d2f1b8afccd9255c573ff7f955ea0884b1aa1dcf3207ccdb86468cc1d7f7515a",
+    "on-terminal-session.json": "61b8090d798d973398c882aa6e23ce926fe40561640b441bedc61d8211ffad00"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "restructure.py <trial>\\p",
+        "result": "feature disabled: project-restructure"
+      },
+      {
+        "action": "Run skills/harnessess/scripts/restructure.py",
+        "result": "exit 1"
+      }
+    ],
+    "on": [
+      {
+        "action": "restructure.py <trial>\\p",
+        "result": "{\"notes/Login PRD.md\": \"docs/product-specs/Login PRD.md\"}"
+      },
+      {
+        "action": "restructure.py <trial>\\p --apply --expect e35a0fd3ef61a4f87897ae6552712ed90a40cee9c72c5926832e03118ae3144b",
+        "result": "applied=True"
+      },
+      {
+        "action": "Open docs/product-specs/Login PRD.md",
+        "result": "Keep existing accounts."
+      },
+      {
+        "action": "Run skills/harnessess/scripts/restructure.py",
+        "result": "exit 0, 0"
+      }
+    ]
+  },
+  "target": "active",
+  "version": "workflow"
+}

@@ -1,0 +1,21 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-0g0ksy66\\distribution\\skills\\harnessess\\scripts\\restructure.py",
+        "<HOME>\\AppData\\Local\\Temp\\hw-0g0ksy66\\p"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-0g0ksy66\\p",
+      "exit": 1,
+      "program": "skills/harnessess/scripts/restructure.py",
+      "stderr": "restructure: feature disabled: project-restructure\n",
+      "stdout": ""
+    }
+  ],
+  "entry": "restructure.py 预览、按摘要应用、打开迁入的规格",
+  "state": "off"
+}

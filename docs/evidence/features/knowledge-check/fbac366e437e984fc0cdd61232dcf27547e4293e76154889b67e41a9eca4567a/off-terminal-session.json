@@ -1,0 +1,22 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-t0zh31fx\\distribution\\skills\\harnessess\\assets\\project\\tools\\check_harness.py",
+        "--root",
+        "<HOME>\\AppData\\Local\\Temp\\hw-t0zh31fx\\p"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-t0zh31fx\\p",
+      "exit": 1,
+      "program": "skills/harnessess/assets/project/tools/check_harness.py",
+      "stderr": "feature disabled: knowledge-check\n",
+      "stdout": "Harness structure: 1 issue(s)\n"
+    }
+  ],
+  "entry": "check_harness.py 检查项目根导航",
+  "state": "off"
+}

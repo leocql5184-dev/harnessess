@@ -1,32 +1,32 @@
 {
   "behavior-check": {
-    "digest": "3cbefc7cc90c9463471509f6a42597ced2c1679adbcc9ea918cd2134aa262148"
+    "digest": "3dd36500182cc31ec4e00697976dc538311b8dbb700af2bdc96caa0d189a2891"
   },
   "delivery-check": {
-    "digest": "9ed28398bb1d7c3d1aecd23cab3986edf39df35901aee239f6d9eb072dbf76ed"
+    "digest": "53de6b7cea23d35fbb80e8ec1e613af58de1c56f278057546156fd5644010a28"
   },
   "docs-closure": {
-    "digest": "e309681a222405d97ff663096fd2bdafa1dfbb2ee754ee3041f0fe449bff64ed"
+    "digest": "f93e531923cf092718d5cdc410f6a8ad81d14157989e1b36d2b5f7af5db24123"
   },
   "document-scan": {
-    "digest": "f9100d825e7afa43bec0d312cb6dbc2fecb95ae7ac5dc52c646c371f452fca70"
+    "digest": "ce6f8cd03b607ab4ce3c8ec6bf41f021eb1225418961dcc3bd072cccd0de097c"
   },
   "grill-me": {
-    "digest": "dc6d19a5e1a02848e19d03fdd6e3a84f1dbeda45a5ae31cf1aea381e9f76eb83"
+    "digest": "2c93ad5bce3d1901b554597fd79b3d9d6e35cba8d1975992fffda93db08a317b"
   },
   "history-replay": {
-    "digest": "dc9edc302b9ab14f13078a0741ae267aa4662dc89df6528e5ce15e158170b74f"
+    "digest": "f80c96fd8b58116d9cc095aaf7d2bb320c1cba98e11287be10dc32275ffd3c94"
   },
   "knowledge-check": {
-    "digest": "fdf021cbdaf7216a2840faaed42c7ad415a3a8e26ecf6efc937fa8320eaa0924"
+    "digest": "fbac366e437e984fc0cdd61232dcf27547e4293e76154889b67e41a9eca4567a"
   },
   "project-init": {
-    "digest": "0b6a134c048abb8f1c84395bb6739e5c52c401fe9657341ed0bd8792cdbd5805"
+    "digest": "bd405f42cc3fe7a66ad883af91fe55db78c4e08c46d8b86b4b0cb149396ea3f7"
   },
   "project-restructure": {
-    "digest": "f033d7f2d1fa546f6a4c9c7d51e6b63af0e7fa0a2eb1e8dffcec9a5c0b1b5531"
+    "digest": "b0574491d3f4cd7140db166ee8fcb5c4af56bd1d64cf913288b448ded2b8692f"
   },
   "review-handoff": {
-    "digest": "d6f4e1367cd93ff97123867b16b8ce343714d0c823853bddc4f7734454d18001"
+    "digest": "ef0d303f875b917df5cd88dd727d04746be7533e743e20570ebd58142e0c128b"
   }
 }

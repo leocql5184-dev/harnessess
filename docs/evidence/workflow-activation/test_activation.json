@@ -1,0 +1,122 @@
+[
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "D:\\harnessess\\tmp\\strict-evidence\\skills\\harnessess\\scripts\\init.py",
+      "<HOME>\\AppData\\Local\\Temp\\tmpvxa6owh9"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpvxa6owh9",
+    "exit": 0,
+    "stdout": "create: AGENTS.md\ncreate: ARCHITECTURE.md\ncreate: config/feature-gates.json\ncreate: docs/ACCEPTANCE.md\ncreate: docs/ACCEPTANCE_EVIDENCE.md\ncreate: docs/DEPLOYED_FEATURES.md\ncreate: docs/design-docs/core-beliefs.md\ncreate: docs/design-docs/index.md\ncreate: docs/DESIGN.md\ncreate: docs/evidence/features/.gitattributes\ncreate: docs/exec-plans/active/.gitkeep\ncreate: docs/exec-plans/active/README.md\ncreate: docs/exec-plans/completed/.gitkeep\ncreate: docs/exec-plans/tech-debt-tracker.md\ncreate: docs/FEATURES.md\ncreate: docs/FRONTEND.md\ncreate: docs/generated/db-schema.md\ncreate: docs/PLANS.md\ncreate: docs/product-specs/index.md\ncreate: docs/product-specs/new-user-onboarding.md\ncreate: docs/PRODUCT_SENSE.md\ncreate: docs/QUALITY_SCORE.md\ncreate: docs/references/design-system-reference-llms.txt\ncreate: docs/references/matt-pocock/.gitattributes\ncreate: docs/references/matt-pocock/grill-me.md\ncreate: docs/references/matt-pocock/grilling.md\ncreate: docs/references/matt-pocock/LICENSE.txt\ncreate: docs/references/nixpacks-llms.txt\ncreate: docs/references/uv-llms.txt\ncreate: docs/RELEASES.md\ncreate: docs/RELIABILITY.md\ncreate: docs/SECURITY.md\ncreate: tools/.gitattributes\ncreate: tools/active-evidence.json\ncreate: tools/active_features.py\ncreate: tools/check_delivery.py\ncreate: tools/check_harness.py\ncreate: tools/closing-issues.graphql\ncreate: tools/current-release.json\ncreate: tools/docs-review-LICENSE.txt\ncreate: tools/entry_observation.py\ncreate: tools/evidence_contract.py\ncreate: tools/feature-audit.json\ncreate: tools/feature-catalog.json\ncreate: tools/feature_evidence.py\ncreate: tools/feature_registry.py\ncreate: tools/grill_me.py\ncreate: tools/harness-suite.json\ncreate: tools/public-claims.json\ncreate: tools/public_claims.py\ncreate: tools/release_features.py\ncreate: tools/scan_docs.py\ncreate: tools/verify_behavior.py\ncreate: tools/workflow-gates.json\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/verify_behavior.py",
+      "activate"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpvxa6owh9",
+    "exit": 0,
+    "stdout": "Verified 0 active workflow features\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/verify_behavior.py",
+      "activate"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpvxa6owh9",
+    "exit": 0,
+    "stdout": "RUN ['python', 'probe.py', 'export']\nRUN ['python', 'probe.py', 'export']\nPASS: 2 feature gate observations; candidate evidence: <HOME>\\AppData\\Local\\Temp\\tmpd1zxc_e3\\bundle.json\nVerified 1 active workflow features\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "tools/verify_behavior.py",
+      "capture",
+      "--version",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "--target",
+      "production",
+      "--out",
+      "bundle"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpvxa6owh9",
+    "exit": 0,
+    "stdout": "RUN ['python', 'probe.py', 'export']\nRUN ['python', 'probe.py', 'export']\nRUN ['python', 'probe.py', 'future']\nRUN ['python', 'probe.py', 'future']\nPASS: 4 feature gate observations; candidate evidence: <HOME>\\AppData\\Local\\Temp\\tmpvxa6owh9\\bundle\\bundle.json\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "tools/verify_behavior.py",
+      "publish",
+      "--github-event",
+      "event.json",
+      "--bundle",
+      "bundle"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpvxa6owh9",
+    "exit": 0,
+    "stdout": "Current receipt digest: 4159c2ba3c69910f4a685e0c973171dfd51616f4e1955369699998d3d271c923\nPublished 1 current features for production / aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/scan_docs.py",
+      "--repo-root",
+      ".",
+      "--ci"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpvxa6owh9",
+    "exit": 1,
+    "stdout": "{\n  \"advisory\": [],\n  \"blocking\": [\n    {\n      \"ci_blocking\": true,\n      \"evidence\": {\n        \"reason\": \"export: released gate is off\"\n      },\n      \"file\": \"docs/FEATURES.md\",\n      \"finding_id\": \"DRS-0001\",\n      \"finding_key\": \"DRSK-7519c3bdeb86fb60b0e2-01\",\n      \"line\": 1,\n      \"message\": \"export: released gate is off\",\n      \"section\": {\n        \"heading\": \"当前工作流已激活功能清单\",\n        \"heading_line\": 1\n      },\n      \"source_fingerprint\": \"75643e88dae4669df362b2ec1a5b889d708da69ab181125a9e7a7f7e757c9e36\",\n      \"type\": \"feature_gate_mismatch\"\n    }\n  ],\n  \"errors\": [],\n  \"feature_audit\": {\n    \"errors\": [\n      \"export: released gate is off\"\n    ],\n    \"released\": 1,\n    \"status\": \"failed\"\n  },\n  \"scanner_manifest\": {\n    \"scanner_sha256\": \"58492e63e87bc6f7899ae3159073406953ee9681424906a53b03106363d2d830\",\n    \"schema_version\": 5\n  },\n  \"scope\": \"docs\",\n  \"summary\": {\n    \"advisory\": 0,\n    \"blocking\": 1\n  },\n  \"tool\": \"docs-review.ci\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/verify_behavior.py",
+      "activate"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpvxa6owh9",
+    "exit": 0,
+    "stdout": "Verified 0 active workflow features\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/scan_docs.py",
+      "--repo-root",
+      ".",
+      "--ci"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpvxa6owh9",
+    "exit": 0,
+    "stdout": "{\n  \"advisory\": [],\n  \"blocking\": [],\n  \"errors\": [],\n  \"feature_audit\": {\n    \"active\": 0,\n    \"deployment_reviews\": [\n      {\n        \"acceptance_mode\": \"script\",\n        \"artifacts\": [\n          \"docs/evidence/features/export/67cf64a992d6493e2b73582d2c390ec76e05c8d6f13e05c489af323906b646d7/off-http-exchange.json\",\n          \"docs/evidence/features/export/67cf64a992d6493e2b73582d2c390ec76e05c8d6f13e05c489af323906b646d7/on-http-exchange.json\"\n        ],\n        \"by\": \"fixture reviewer\",\n        \"candidate_method_changed\": true,\n        \"entry\": \"GET /download\",\n        \"feature\": \"export\",\n        \"method\": \"请求报表并核对响应内容\",\n        \"model_check\": null,\n        \"model_review\": null,\n        \"observed\": \"GET /download served the requested report\",\n        \"surface\": \"api\"\n      }\n    ],\n    \"errors\": [],\n    \"evidence_reviews\": [],\n    \"pending_evidence\": [],\n    \"released\": 0,\n    \"status\": \"checked\"\n  },\n  \"scanner_manifest\": {\n    \"scanner_sha256\": \"58492e63e87bc6f7899ae3159073406953ee9681424906a53b03106363d2d830\",\n    \"schema_version\": 5\n  },\n  \"scope\": \"docs\",\n  \"summary\": {\n    \"advisory\": 0,\n    \"blocking\": 0\n  },\n  \"tool\": \"docs-review.ci\"\n}\n",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-fl8of43f\\distribution\\skills\\harnessess\\assets\\project\\tools\\check_delivery.py",
+        "--root",
+        "<HOME>\\AppData\\Local\\Temp\\hw-fl8of43f\\p",
+        "verify",
+        "docs/exec-plans/changes/export.json"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-fl8of43f\\p",
+      "exit": 1,
+      "program": "skills/harnessess/assets/project/tools/check_delivery.py",
+      "stderr": "delivery: feature disabled: delivery-check\n",
+      "stdout": ""
+    }
+  ],
+  "entry": "check_delivery.py verify 核验当次修复收据",
+  "state": "off"
+}

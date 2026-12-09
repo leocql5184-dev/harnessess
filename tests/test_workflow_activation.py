@@ -96,6 +96,32 @@ class WorkflowActivationTest(unittest.TestCase):
         print("错误路径、错误方法均被验收拒绝")
         print("Verified observed-entry")
 
+    def test_summary_evidence(self):
+        from test_release_evidence import ReleaseEvidenceTest
+        product = ReleaseEvidenceTest()
+        product.root = self.root
+        product.install_download()
+        script = self.root / "probe.py"
+        with script.open("a", encoding="utf-8") as stream:
+            stream.write("(out/'summary.svg').write_text('<svg><text>Verified</text></svg>')\n")
+        result = self.tool("verify_behavior","capture","--version","demo","--target","trial","--out","summary",ok=False)
+        if not result.returncode:
+            self.fail("legacy gap: a text summary passed as delivery evidence")
+        self.assertIn("undeclared evidence", result.stderr)
+        self.assertFalse((self.root / "summary/bundle.json").exists())
+        script.write_text(script.read_text(encoding="utf-8").split("(out/'summary.svg')")[0], encoding="utf-8")
+        self.tool("verify_behavior","capture","--version","demo","--target","trial","--out","real")
+        item = product.read("real/bundle.json")["features"]["export"]["digest"]
+        for state, status, body in (("on",200,"download delivered"),("off",409,"download refused")):
+            filename = state + "-http-exchange.json"
+            path = self.root / "real/export" / item / filename
+            exchange = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual((exchange["method"],exchange["path"],exchange["status"],exchange["body_text"]),
+                             ("GET","/download",status,body))
+            if hasattr(self, "evidence_folder"):
+                (self.evidence_folder/filename).write_bytes(path.read_bytes())
+        print("Verified original acceptance evidence")
+
     def test_unmarked_fix(self):
         def git(*args):
             return self.call("git","-c","user.name=QA","-c","user.email=qa@example.invalid",*args).stdout.strip()
@@ -159,6 +185,12 @@ class WorkflowActivationTest(unittest.TestCase):
             self.fail("legacy gap: workflow-activation")
         archive=self.root/"docs/DEPLOYED_FEATURES.md"
         previous=archive.read_bytes()
+        snapshots = []
+        def readback(action):
+            if hasattr(self, "evidence_folder"):
+                snapshots.append(dict(action=action, active=page.read_text(encoding="utf-8"),
+                                      deployment=archive.read_text(encoding="utf-8")))
+        readback("Before activation")
         self.tool(verify,"activate")
         self.assertEqual(archive.read_bytes(),previous)
         from test_release_evidence import ReleaseEvidenceTest
@@ -167,8 +199,9 @@ class WorkflowActivationTest(unittest.TestCase):
         product.install_download()
         self.tool(verify, "activate")
         active = page.read_text(encoding="utf-8")
+        readback("After activating export")
         self.assertIn("export = true", active)
-        self.assertIn("terminal.svg", active)
+        self.assertIn("on-http-exchange.json", active)
         self.assertNotIn("future = true", active)
         self.assertEqual(archive.read_bytes(), previous)
         product.capture("a"*40, "bundle")
@@ -177,6 +210,7 @@ class WorkflowActivationTest(unittest.TestCase):
         product.promote("bundle")
         self.assertEqual(page.read_text(encoding="utf-8"), active)
         previous = archive.read_bytes()
+        readback("After publishing the fixture deployment")
         self.assertIn(b"export = true", previous)
         self.save("config/feature-gates.json", {"export":False, "future":False})
         failed = self.tool("scan_docs", "--repo-root", ".", "--ci", ok=False)
@@ -188,45 +222,46 @@ class WorkflowActivationTest(unittest.TestCase):
         self.save("config/feature-gates.json", {"future":False})
         self.tool(verify, "activate")
         self.tool("scan_docs", "--repo-root", ".", "--ci")
+        readback("After retiring export")
+        if snapshots:
+            (self.evidence_folder/"activation-readbacks.json").write_text(
+                json.dumps(snapshots, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         self.assertNotIn("export = true", page.read_text(encoding="utf-8"))
         self.assertEqual(archive.read_bytes(), previous)
-        print("activate → export = true，附 terminal.svg；未启用的 future 没有进入表格")
+        print("activate → export = true，附 on-http-exchange.json；未启用的 future 没有进入表格")
         print("意外关掉 export → 文档 CI", failed.returncode)
         print("退役后重新生成 → export 已移除，部署记录字节比对一致")
         print("Verified workflow-activation")
 
 
-def render_evidence(destination):
-    """Render only after all four public-entry regressions have passed in child processes."""
-    from html import escape
-    import textwrap
-    cases = [("公开承诺是否登记", "test_public_claim"), ("HTTP 请求是否抵达真实路由", "test_http_entry"),
-             ("无标签业务修复是否被拦截", "test_unmarked_fix"), ("激活清单与部署记录是否独立", "test_activation")]
-    lines = []
-    for title, case in cases:
-        result = subprocess.run([sys.executable, "-B", "-X", "utf8", __file__, "WorkflowActivationTest."+case],
-                                capture_output=True, encoding="utf-8", errors="replace")
-        if result.returncode:
-            raise SystemExit(result.stderr + result.stdout)
-        lines.append((title, "#8be2b5", 21))
-        for line in result.stdout.splitlines():
-            for fragment in textwrap.wrap(line, 95):
-                lines.append((fragment, "#e0e8f1", 16))
-        lines.append(("", "", 16))
-    height = 84 + len(lines)*30
-    content = [f'<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="{height}" viewBox="0 0 1080 {height}">',
-               '<rect width="100%" height="100%" fill="#132132"/>',
-               '<g font-family="Segoe UI, Microsoft YaHei, Noto Sans CJK SC, sans-serif">',
-               '<text x="32" y="41" fill="white" font-size="25">harnessess · 四项工作流回归实录</text>']
-    for y, (line,color,size) in enumerate(lines):
-        if line:
-            content.append(f'<text x="32" y="{88+y*30}" font-size="{size}" fill="{color}">{escape(line)}</text>')
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text("\n".join(content+["</g></svg>", ""]), encoding="utf-8")
+def capture_sessions(destination):
+    """Retain actual argv, streams and exit for programs executed in each isolated trial."""
+    destination.mkdir(parents=True, exist_ok=True)
+    sys.path.insert(0, str(SKILL / "assets/project/tools"))
+    from evidence_contract import portable
+    original = subprocess.run
+    for case in ("test_public_claim", "test_http_entry", "test_unmarked_fix", "test_activation", "test_summary_evidence"):
+        records = []
+        def observed_run(*args, **kwargs):
+            result = original(*args, **kwargs)
+            if kwargs.get("capture_output"):
+                records.append(dict(argv=list(map(str, result.args)), cwd=str(kwargs.get("cwd", ".")),
+                                    exit=result.returncode, stdout=result.stdout, stderr=result.stderr))
+            return result
+        subprocess.run = observed_run
+        try:
+            test = WorkflowActivationTest(case)
+            test.evidence_folder = destination
+            result = unittest.TextTestRunner(verbosity=1).run(test)
+            if not result.wasSuccessful():
+                raise SystemExit(1)
+        finally:
+            subprocess.run = original
+        (destination / (case + ".json")).write_text(json.dumps(portable(records), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 3 and sys.argv[1] == "--visual":
-        render_evidence(Path(sys.argv[2]))
+    if len(sys.argv) == 3 and sys.argv[1] == "--evidence":
+        capture_sessions(Path(sys.argv[2]))
     else:
         unittest.main()

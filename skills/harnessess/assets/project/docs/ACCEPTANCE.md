@@ -121,3 +121,5 @@ compare 会从本地 Git 提交创建临时副本，把当前条目的 test 和�
 需要有意撤销时，先把列出的变更、原因和替代保障给有决策权的人核对。命令会输出本次 Git 基线与撤销范围对应的编号。GitHub 项目在本仓库的 issue 或 PR 里，由 owner、member 或 collaborator 的个人账号单独发布完整的 `Approve protection change <编号>` 评论。在 `docs/exec-plans/protection-approvals/<编号>.json` 写入 `{"comment": 12345}`，数字取自评论链接的 `#issuecomment-12345`。CI 会通过只读 API 读取原评论，核对身份类型、仓库关系和原文。更新文件后重跑检查。使用 `review --base <提交> --github-repo OWNER/REPO` 可以在本地重演。
 
 其他平台可由受信任的 CI 或人工验收者提供仓库外的 JSON 文件，含 `by`、`reference` 和逐字确认的 `quote`，用 `review --base <提交> --approval-file <外部文件>` 检查。此方式由提供方负责核实人的身份和原始出处。基线或撤销范围变化后重新核对编号。其余测试和交付检查仍须通过。
+
+交付前按[12 种真实验收证据](ACCEPTANCE_EVIDENCE.md)核对本次操作、反馈和最终结果。交互式界面提交连续录屏。

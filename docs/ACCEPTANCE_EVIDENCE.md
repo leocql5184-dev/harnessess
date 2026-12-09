@@ -1,0 +1,38 @@
+# 可视化验收交付
+
+从承诺的用户入口实际操作，保存能复核该次输入、反馈和最终结果的原件。每项验收从下表选适用的形式。交互式 UI 提交从点击或输入直到结果可见的连续录屏。保存要再读，导出要打开文件，发送要核对接收端。静态布局可提交实际截图。
+
+| ID | 允许的形式 | 验收人打开后能核实什么 |
+| --- | --- | --- |
+| recording | 1. 真实操作录屏 | MP4、WebM 或实录 GIF 显示操作前、操作与完成后的业务结果。 |
+| screenshot | 2. 真实截图、前后对照或连续截图 | 实际界面、相同条件下的布局或权限差异。 |
+| terminal-session | 3. 真实终端录屏或可复跑的终端会话及原始日志 | 完整命令、参数、工作目录、标准输出、标准错误、退出码。 |
+| http-exchange | 4. 真实请求与响应 | 方法、路径、关键参数、响应状态与正文，可用脱敏 HAR。 |
+| automation-trace | 5. 可回放的自动化操作轨迹 | 用回放器检查真实操作及其页面、网络与错误。 |
+| product-output | 6. 实际生成的交付物 | 打开本次产生的文件，按测试对象检查内容。 |
+| state-readback | 7. 状态回读、前后快照或实际差异 | 同一对象的操作前后数据，持久化功能从新会话读取。 |
+| event-chain | 8. 运行日志、事件链和第三方回执 | 用同一请求或任务 ID 追到最终落点。 |
+| comparison | 9. 同一输入的前后、开关两态或成功失败对照 | 对照引用两份原始证据，并记录相同输入。 |
+| performance | 10. 实测性能记录 | 原始样本、单位、负载与复跑方法。 |
+| device-sample | 11. 真机、实物或音视频采样 | 设备、输入动作与现场响应或实际采样对应。 |
+| live-environment | 12. 可亲自操作的验收环境 | 对应版本、真实可用的入口、测试数据、操作步骤及可观察的结果。 |
+
+### 采集与审读
+
+CLI 在功能登记里指定 entry_programs。采集器在产品子进程的 stdout/stderr 中检查两态各自的预期文本；当探针的总结与原始措辞不同时，在登记中提供 cli_contains.on 和 cli_contains.off。会话保留命令和两个输出流。HTTP 使用 http.server 和 on/off 的响应断言，采集器发请求并保留双方记录。Python 函数入口支持限定模块名的返回值回读。运行环境使用可公开的测试数据；请求凭据和私有业务内容应在测试准备阶段排除。
+
+其他实物在每个开关状态的 HARNESS_EVIDENCE_DIR 下保存原件和 proof.json。该文件是数组，每项提供 kind、file（同目录文件名）、source（采集工具及运行标识）、entry（与登记入口一致）、action、observed。按类型另填录屏/截图的 recorder、终端的 command、请求的 request、操作轨迹的 replay、交付物的 open_with、回读的 object_id、事件的 correlation_id、对照的 input/before/after（指向两份原件）、性能的 workload/unit/replay、实物采样的 device、环境的 version/fixture/replay。可操作环境的原件可以是包含精确地址、步骤与测试数据的启动说明，验收人应实际进入该版本复跑。
+
+~~~json
+[{"kind":"recording","file":"save.webm","source":"浏览器验收会话 run-42","entry":"编辑页的保存按钮","action":"输入订单备注，点击保存并刷新","observed":"刷新后订单 42 显示同一备注","recorder":"浏览器录制器"}]
+~~~
+
+采集器为外部原件绑定开关状态、登记入口、版本和内容摘要。候选包给出 model_requests。独立复核者打开每一份原件，对照判据，在 model_review.inspected 中为每个附件文件名填写具体观察。无法确认的留在待审状态。文件能解码、画面发生变化或测试打印通过，都不足以确认业务语义。
+
+### 交付和复跑
+
+在项目根运行 `python tools/verify_behavior.py activate` 更新当前激活清单，`python tools/scan_docs.py --repo-root . --ci` 检查登记及证据。将本次变更的实际原件或可复查的会话一并交付。旧部署记录保留当时附件，历史摘要不得用于本次验收。将结果排成 SVG、逐帧绘制文字或只截取测试结论不符合以上任何一项。
+
+命令会话可用 `python tools/verify_behavior.py replay-session <会话.json>` 查看每步命令、输出和退出码。公开会话将本机账户目录替换为 <HOME>。要重新执行验收，从功能清单使用对应的 capture 命令。
+
+单次交付的 check_delivery.py verify 将本次执行的原始回归会话写入 .harnessess/deliveries。手工场景与交互功能在交付记录的 acceptance_artifacts 中按场景 ID 提供原件数组，file 使用仓库相对路径，entry 对应规格入口，另填 sha256、implementer（记录级）及 review.by、review.digest、review.observed。独立审查者核对同一份原件。脚本验收和手工原件均可按记录复验。

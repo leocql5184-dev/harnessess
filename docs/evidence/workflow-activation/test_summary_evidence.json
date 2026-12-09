@@ -1,0 +1,54 @@
+[
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "D:\\harnessess\\tmp\\strict-evidence\\skills\\harnessess\\scripts\\init.py",
+      "<HOME>\\AppData\\Local\\Temp\\tmpvic5d_ct"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpvic5d_ct",
+    "exit": 0,
+    "stdout": "create: AGENTS.md\ncreate: ARCHITECTURE.md\ncreate: config/feature-gates.json\ncreate: docs/ACCEPTANCE.md\ncreate: docs/ACCEPTANCE_EVIDENCE.md\ncreate: docs/DEPLOYED_FEATURES.md\ncreate: docs/design-docs/core-beliefs.md\ncreate: docs/design-docs/index.md\ncreate: docs/DESIGN.md\ncreate: docs/evidence/features/.gitattributes\ncreate: docs/exec-plans/active/.gitkeep\ncreate: docs/exec-plans/active/README.md\ncreate: docs/exec-plans/completed/.gitkeep\ncreate: docs/exec-plans/tech-debt-tracker.md\ncreate: docs/FEATURES.md\ncreate: docs/FRONTEND.md\ncreate: docs/generated/db-schema.md\ncreate: docs/PLANS.md\ncreate: docs/product-specs/index.md\ncreate: docs/product-specs/new-user-onboarding.md\ncreate: docs/PRODUCT_SENSE.md\ncreate: docs/QUALITY_SCORE.md\ncreate: docs/references/design-system-reference-llms.txt\ncreate: docs/references/matt-pocock/.gitattributes\ncreate: docs/references/matt-pocock/grill-me.md\ncreate: docs/references/matt-pocock/grilling.md\ncreate: docs/references/matt-pocock/LICENSE.txt\ncreate: docs/references/nixpacks-llms.txt\ncreate: docs/references/uv-llms.txt\ncreate: docs/RELEASES.md\ncreate: docs/RELIABILITY.md\ncreate: docs/SECURITY.md\ncreate: tools/.gitattributes\ncreate: tools/active-evidence.json\ncreate: tools/active_features.py\ncreate: tools/check_delivery.py\ncreate: tools/check_harness.py\ncreate: tools/closing-issues.graphql\ncreate: tools/current-release.json\ncreate: tools/docs-review-LICENSE.txt\ncreate: tools/entry_observation.py\ncreate: tools/evidence_contract.py\ncreate: tools/feature-audit.json\ncreate: tools/feature-catalog.json\ncreate: tools/feature_evidence.py\ncreate: tools/feature_registry.py\ncreate: tools/grill_me.py\ncreate: tools/harness-suite.json\ncreate: tools/public-claims.json\ncreate: tools/public_claims.py\ncreate: tools/release_features.py\ncreate: tools/scan_docs.py\ncreate: tools/verify_behavior.py\ncreate: tools/workflow-gates.json\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/verify_behavior.py",
+      "capture",
+      "--version",
+      "demo",
+      "--target",
+      "trial",
+      "--out",
+      "summary"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpvic5d_ct",
+    "exit": 1,
+    "stdout": "RUN ['python', 'probe.py', 'export']\n",
+    "stderr": "undeclared evidence; supply proof.json with capture provenance: summary.svg\n"
+  },
+  {
+    "argv": [
+      "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/verify_behavior.py",
+      "capture",
+      "--version",
+      "demo",
+      "--target",
+      "trial",
+      "--out",
+      "real"
+    ],
+    "cwd": "<HOME>\\AppData\\Local\\Temp\\tmpvic5d_ct",
+    "exit": 0,
+    "stdout": "RUN ['python', 'probe.py', 'export']\nRUN ['python', 'probe.py', 'export']\nRUN ['python', 'probe.py', 'future']\nRUN ['python', 'probe.py', 'future']\nPASS: 4 feature gate observations; candidate evidence: <HOME>\\AppData\\Local\\Temp\\tmpvic5d_ct\\real\\bundle.json\n",
+    "stderr": ""
+  }
+]

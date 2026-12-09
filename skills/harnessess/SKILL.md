@@ -5,6 +5,9 @@ description: 启动或接入项目研发工作流。用户说“用 harnessess �
 
 # harnessess 项目知识库工作流
 
+验收材料只采用[12 种真实证据](assets/project/docs/ACCEPTANCE_EVIDENCE.md)。从本次操作追到最终结果。交互功能打开连续录屏，外部附件逐份核对来源与观察；缺失或无关的材料保留待审。
+
+
 ## 用 harnessess 重构
 
 用户说“用 harnessess 重构”“按 harnessess 整理这个仓库”或同义指令时，目标默认是当前项目。直接按[旧项目重构步骤](references/restructure.md)执行盘点、迁移、验证和持续接入。整理范围是项目知识库、导航、路径引用与研发检查。源码与构建入口沿用项目框架约定。只问是否支持或要求预览时，使用只读预览。单纯新建知识库继续走下方初始化流程。

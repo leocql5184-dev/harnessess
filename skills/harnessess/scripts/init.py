@@ -78,6 +78,23 @@ for path, signature in {
 
 
 
+# Recognize the last published templates during a non-destructive upgrade.
+for path, signature in {
+    "github-ci.yml": "bab497f0c1053a722c18e90863386a77581b9e9a9a3b95af27c5ffb0bd8fa646",
+    "project/AGENTS.md": "2340dec185602b000e5c97b6bf16948236ad7c371d944f7d7a3a48b4de76f1c1",
+    "project/docs/ACCEPTANCE.md": "f75b8368fc0ee34d87c76f0969f4e9f7c7c92813d17e9e66897ecded6ade6685",
+    "project/docs/FRONTEND.md": "078781500595a65b2a95e9daf57d480f50c83d5dcf13d399409da22f77edb6a8",
+    "project/docs/RELEASES.md": "7b68ca9962b0e27e541a14853024487b86850a29e534e3643fd398232586cfbc",
+    "project/tools/active_features.py": "b06001fbb241a0c1f2f6c86f12741a521156aef52b91fbaa749333e7ec2602c2",
+    "project/tools/check_delivery.py": "241de1504336be0d592b86694538c6df96f421739b98e31ee94c995b4d144d31",
+    "project/tools/entry_observation.py": "2f9efddda6d5b9a1b1d73ecca0aa7e79700dc27b5a3d7a364af39fd61a44bff1",
+    "project/tools/feature_evidence.py": "2418738bd675d69148c0a2d877a4437c51fd22473c3f1d59bb8b1d69f2490b8b",
+    "project/tools/release_features.py": "388536d41d4d56ad3d4adfcfb12364e393fe319847076af4e0f5e98e4a8ebbf7",
+    "project/tools/verify_behavior.py": "f4d83077dd3ff10ee1614f3304535312240ae9b0084c89686b0a44fa75a8fbbf",
+}.items():
+    PREVIOUS.setdefault(path, set()).add(signature)
+
+
 def refresh_navigation(existing, template, prior):
     # Only edit our released block. Preserve all surrounding bytes, including BOM and CRLF.
     title = re.escape("## harnessess 项目导航".encode())

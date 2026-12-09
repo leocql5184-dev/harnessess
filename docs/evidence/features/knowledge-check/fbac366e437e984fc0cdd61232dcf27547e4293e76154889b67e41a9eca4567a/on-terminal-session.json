@@ -1,0 +1,38 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-_udjobtm\\distribution\\skills\\harnessess\\assets\\project\\tools\\check_harness.py",
+        "--root",
+        "<HOME>\\AppData\\Local\\Temp\\hw-_udjobtm\\p"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-_udjobtm\\p",
+      "exit": 0,
+      "program": "skills/harnessess/assets/project/tools/check_harness.py",
+      "stderr": "",
+      "stdout": "Harness structure: 0 issue(s)\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-_udjobtm\\distribution\\skills\\harnessess\\assets\\project\\tools\\check_harness.py",
+        "--root",
+        "<HOME>\\AppData\\Local\\Temp\\hw-_udjobtm\\p"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-_udjobtm\\p",
+      "exit": 1,
+      "program": "skills/harnessess/assets/project/tools/check_harness.py",
+      "stderr": "AGENTS.md: broken link to missing.md\nAGENTS.md: add a direct navigation link to docs/FEATURES.md\n",
+      "stdout": "Harness structure: 2 issue(s)\n"
+    }
+  ],
+  "entry": "check_harness.py 检查项目根导航",
+  "state": "on"
+}

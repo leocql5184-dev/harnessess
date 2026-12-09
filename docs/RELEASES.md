@@ -8,7 +8,7 @@
 
 在 tools/feature-catalog.json 用功能 ID 登记 name、state、probe、on、off、entry、method、surface。surface 可为 ui、ui-flow、cli、api 或 job。inputs 可列出直接影响功能的仓库文件，发布校验会把其内容、测试脚本、方法和执行器一并绑定到候选记录。运行时始终读取 tools/feature-audit.json 的 sources 所指向的业务配置。development 为 false，released 为 true，retired 允许关闭或移除。用户从 UI、API、任务队列等多个入口进入时，让测试实际操作承诺覆盖的入口。
 
-验收脚本收到功能 ID，并使用 HARNESS_GATE_SNAPSHOT 指定的隔离配置。输出当前状态独有的整行预期。在 HARNESS_EVIDENCE_DIR 内写 trace.json，内容是按顺序排列的真实 action、result 对象数组。记录应用实际输出和用户可以复查的状态变化。界面功能还须在开启态写 screenshot.png、screenshot.jpg 或 recording.gif、recording.webm、recording.mp4；多步 ui-flow 须提供录屏。采集与发布均解码图片和录屏，录屏须有至少两帧不同画面。对图片安装 Pillow，对视频安装 FFmpeg 或 Python 包 imageio-ffmpeg；纯终端图使用标准库。CLI、API 和后台任务自动将两态真实观测渲染为可浏览的终端图；可同时附录屏。证据可能公开，使用合成账号和业务数据，避免捕获密钥或私有客户记录。
+验收探针在 HARNESS_GATE_SNAPSHOT 指定的隔离配置下运行，在 HARNESS_EVIDENCE_DIR 提供 trace.json 和实际原件。原件选择、proof.json 字段、开关两态和外部审读见[12 种验收证据](ACCEPTANCE_EVIDENCE.md)。CLI 保留命令及原始输出；HTTP 保存实际请求和响应。交互式界面须录到最终结果。
 
 从项目根运行：
 
@@ -44,7 +44,7 @@ run 检查整份当前清单并实际运行所有非退役功能两态，候选�
     "model": "实际使用的模型标识",
     "digest": "本次候选中该功能的完整摘要",
     "criterion": "提示能否明确说明报表尚未就绪，并给出当前可执行的下一步？",
-    "artifact": "terminal.svg",
+    "artifact": "on-terminal-session.json",
     "verdict": "pass",
     "observation": "关闭态实录显示报表仍在生成，并提示稍后在下载页重试。"
   }
