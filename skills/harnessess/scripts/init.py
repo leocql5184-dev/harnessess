@@ -14,10 +14,14 @@ from urllib.parse import quote
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 sys.path.insert(0, str(ASSETS / "project/tools"))
 from check_harness import prose
-from feature_registry import ledger_rows, require_capability
+from feature_registry import inspect_features, ledger_rows, local_file, read_json, require_capability
+from feature_evidence import CURRENT, current_view
 
 
 PREVIOUS = {
+    "project/docs/RELEASES.md": {"bf9aa24b61229dab1608e4fc6d1b168decfaa7e57cd1abb7850b295cc5b93708"},
+    "project/tools/release_features.py": {"d4a882e20d8a6e47dc3ac3ca329689756b5b8f7a0a06ecea363fa6237668eeae"},
+    "project/tools/feature_evidence.py": {"afadb6b11e92ad1e582d3d8bc317021c0b40ac6ca19ab74817061e3eb91ea8cd"},
     "project/docs/FEATURES.md": {"babc5b0e8c94dded41474c89ae9e5941f0ed1dd140cd4abefa9d0aee03786d53"},
     "project/tools/feature_registry.py": {"026304b294494ff33ae4de59359a2616b07671f729f0453c89a72be3db2ade62"},
     "project/tools/.gitattributes": {"db21cf20d07b95dce1a86d28c3c7c701d7081b2155f630885c3fbcb762ea44b2",
@@ -41,7 +45,8 @@ PREVIOUS = {
     "project/docs/ACCEPTANCE.md": {"c3f94c2cf12aece6df724363304f5255f5575c60af38ec70bbc6c8d016de5519",
                                    "f22282b8f424383085dab600022db2524055ec42aa0d725146430a9bcb8383af",
                                    "3a98ea0ef8cf24cc6beb94a5f977506d9cf3aa1e98e44031a11a916b0696ff4b"},
-    "project/tools/verify_behavior.py": {"8e9fab938e24141e255d9432d496ac2a65a9bbca5d8ed1e29880fc97fdc3496b",
+    "project/tools/verify_behavior.py": {"5776458647e2a4e12bfd83cb6bd8cdb4fccd4cea44f4834a92e53888b1551ee4",
+                                         "8e9fab938e24141e255d9432d496ac2a65a9bbca5d8ed1e29880fc97fdc3496b",
                                          "bf4a21c2cba6477df3991c74ad501c04029d7fb68690625beafcbff602da095f",
                                          "620379bdfdfbe01dd7974ccf5b75d7cac0f65e2a3aa5e2331cac58e331e7eca8",
                                          "da9394e8a92210f3274d825bdfe621a244429a13fb157ebec2726010a0626599",
@@ -69,6 +74,19 @@ def refresh_navigation(existing, template, prior):
         return existing
     newline = b"\r\n" if b"\r\n" in block[0] else b"\n"
     return existing[:block.start(1)] + body.strip().replace(b"\n", newline) + existing[block.end(1):]
+
+
+def upgrade_feature_page(root, original):
+    # Only replace an exact projection of the prior receipt. Keep project-authored edits.
+    report, flags, rows, runner = inspect_features(root, publication=False)
+    if report["status"] != "checked":
+        return None
+    receipt = read_json(local_file(root, CURRENT))
+    prior, _ = current_view(root, rows, flags, runner, receipt, show_acceptance=False)
+    if original.replace(b"\r\n", b"\n") == prior.encode():
+        updated, _ = current_view(root, rows, flags, runner, receipt)
+        return updated.encode()
+    return None
 
 
 def template_files(root, github_ci, upgrade=False, existing_project=None):
@@ -146,6 +164,14 @@ def template_files(root, github_ci, upgrade=False, existing_project=None):
                 status = "upgrade"
             elif upgrade and hashlib.sha256(normalized).hexdigest() in prior:
                 status = "upgrade"
+            elif (upgrade and relative == Path("docs/FEATURES.md") and (root / CURRENT).is_file()
+                  and b"<!-- harness-current-release -->" in existing
+                  and "脚本验收通过".encode() not in existing):
+                upgraded = upgrade_feature_page(root, existing)
+                if upgraded is None:
+                    status = "keep (compare existing)"
+                else:
+                    data, status = upgraded, "upgrade"
             elif upgrade and relative == Path("AGENTS.md"):
                 data = refresh_navigation(existing, data, prior)
                 status = "upgrade" if data != existing else "keep (compare existing)"

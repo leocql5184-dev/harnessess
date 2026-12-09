@@ -401,7 +401,7 @@ def review(root, records, args):
                 now = current.get(key)
                 if prior["state"] == "released" and (not now or now["state"] != "released"):
                     findings.add(f"Review withdrawn released feature: {key}")
-                if now and any(prior.get(k) != now.get(k) for k in ("probe","on","off","method","entry","surface","inputs")):
+                if now and any(prior.get(k) != now.get(k) for k in ("probe","on","off","method","entry","surface","inputs","model_check")):
                     findings.add(f"Review changed gate observations: {key}")
         if name in {"tools/harness-suite.json", "tools/feature-audit.json", "tools/current-release.json"} or name.startswith(".github/workflows/"):
             findings.add(f"Review verification configuration: {name}")

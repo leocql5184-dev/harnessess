@@ -94,6 +94,109 @@ class ReleaseEvidenceTest(unittest.TestCase):
     def promote(self, out, code=0):
         return self.cli("tools/verify_behavior.py", "publish", "--github-event", "event.json", "--bundle", out, code=code)
 
+    def test_script_first_and_evidence_bound_model_review(self):
+        self.install_download()
+        version = "d" * 40
+        catalog = self.read("tools/feature-catalog.json")
+        with (self.root/"api.py").open("a", encoding="utf-8") as product:
+            print("def user_message(enabled): return 'Here is the report.' if enabled else 'Report is still generating. Retry later.'", file=product)
+        with (self.root/"probe.py").open("a", encoding="utf-8") as probe:
+            print("from api import user_message", file=probe)
+            print("steps=json.loads((out/'trace.json').read_text()); steps.append({'action':'Read user message',"
+                  "'result': user_message(flags[sys.argv[1]])}); (out/'trace.json').write_text(json.dumps(steps))", file=probe)
+        rule = {"reason": "Different wording can explain the same refusal",
+                "criterion": "Does the refusal explain why the report is unavailable and give a next step?"}
+        catalog["export"]["model_check"] = rule
+        self.save("tools/feature-catalog.json", catalog)
+        output = self.capture(version, "bundle")
+        index = self.read("bundle/bundle.json")
+        if "model_requests" not in index:
+            self.fail("capture omitted model review requests")
+        self.assertIn("PENDING", output)
+        self.assertEqual(set(index["model_requests"]), {"export"})
+        request = index["model_requests"]["export"]
+        self.assertEqual(request["criterion"], rule["criterion"])
+        selected = dict(index["features"]["export"], by="fixture independent reviewer",
+                        observed="The trace shows the download response and refusal")
+        self.assertEqual(request["digest"], selected["digest"])
+        self.assertIn("terminal.svg", request["artifacts"])
+        self.event(version, {"export": selected})
+        initial = (self.root/"docs/FEATURES.md").read_bytes()
+        self.assertIn("model review", self.promote("bundle", code=1))
+        review = dict(model="fixture-judge", verdict="pass", digest=selected["digest"],
+                      criterion=rule["criterion"], artifact="terminal.svg",
+                      observation="The refusal says the report is still generating and suggests retrying later")
+        for override in ({"verdict":"uncertain"}, {"verdict":"fail"}, {"digest":"f"*64},
+                         {"artifact":"missing.png"}, {"observation":"ok"}, {"criterion":"Is a button visible?"}):
+            self.event(version, {"export":dict(selected, model_review=dict(review, **override))})
+            self.assertIn("model review", self.promote("bundle", code=1))
+            self.assertEqual(initial, (self.root/"docs/FEATURES.md").read_bytes())
+        self.event(version, {"export":dict(selected, model_review=review)})
+        for altered in ({}, {"export":dict(request, criterion="Is a download button visible?")},
+                        {"export":dict(request, artifacts=["other.png"])}):
+            self.save("bundle/bundle.json", dict(index, model_requests=altered))
+            self.assertIn("model review request", self.promote("bundle", code=1))
+            self.assertEqual(initial, (self.root/"docs/FEATURES.md").read_bytes())
+        self.save("bundle/bundle.json", index)
+        self.promote("bundle")
+        view = (self.root/"docs/FEATURES.md").read_text(encoding="utf-8")
+        self.assertIn(rule["criterion"], view)
+        self.assertIn(review["observation"], view)
+        self.assertIn("capture --feature export", view)
+        scan = self.read_audit()
+        self.assertEqual(scan["evidence_reviews"][0]["model_review"], review)
+        with (self.root/"api.py").open("a", encoding="utf-8") as product:
+            print("def download(enabled): return 'download refused'", file=product)
+        self.assertIn("export on: expected", self.capture(version, "broken", code=1))
+        self.assertFalse((self.root/"broken/bundle.json").exists())
+        print("Scripts verified both gates and publication required a matching model assessment")
+
+    def test_script_only_command_legacy_upgrade_and_archived_receipt(self):
+        self.install_download()
+        version = "b" * 40
+        self.assertNotIn("PENDING", self.capture(version, "bundle"))
+        index = self.read("bundle/bundle.json")
+        self.assertNotIn("model_requests", index)
+        selection = dict(index["features"]["export"], by="fixture independent reviewer",
+                         observed="The downloaded report matched the request")
+        self.event(version, {"export":selection})
+        self.promote("bundle")
+        page = self.root/"docs/FEATURES.md"
+        new = page.read_text(encoding="utf-8")
+        command = next(token for token in new.split("`") if token.startswith("python ") and "capture --feature export" in token)
+        self.cli(*command.split()[1:])
+        self.assertEqual(set(self.read(".harnessess/check-export/bundle.json")["features"]), {"export"})
+        self.assertEqual(self.read_audit()["evidence_reviews"][0]["acceptance_mode"], "script")
+        old = "\n".join(line.split("<br>脚本验收通过")[0] + " |" if "<br>脚本验收通过" in line else line
+                        for line in new.split("\n"))
+        self.assertNotEqual(old, new)
+        page.write_text(old, encoding="utf-8")
+        receipt = (self.root/"tools/current-release.json").read_bytes()
+        self.cli(SKILL/"scripts/init.py", self.root, "--upgrade")
+        self.assertEqual(page.read_text(encoding="utf-8"), new)
+        self.assertEqual((self.root/"tools/current-release.json").read_bytes(), receipt)
+        catalog = self.read("tools/feature-catalog.json")
+        catalog["export"]["model_check"] = {"criterion":"Is the reason clear?", "reason":"Wording varies"}
+        self.save("tools/feature-catalog.json", catalog)
+        prior = self.read_audit()["evidence_reviews"][0]
+        self.assertEqual(prior["acceptance_mode"], "script")
+        self.assertTrue(prior["candidate_method_changed"])
+        self.assertEqual(page.read_text(encoding="utf-8"), new)
+        self.assertIn("stale evidence", self.promote("bundle", code=1))
+
+    def test_invalid_model_requirement_is_rejected_by_both_scanners(self):
+        self.install_download()
+        catalog = self.read("tools/feature-catalog.json")
+        for rule in (None, {"criterion":"pass"}, {"reason":"todo", "criterion":"Is the explanation accurate?"}):
+            catalog["export"]["model_check"] = rule
+            self.save("tools/feature-catalog.json", catalog)
+            for scanner in ("tools/scan_docs.py", ROOT/"skills/docs-review/scripts/scan_docs.py"):
+                self.assertIn("model_check", self.cli(scanner, "--repo-root", ".", "--ci", code=1))
+            self.assertIn("model_check", self.capture("invalid", "incomplete", code=1))
+
+    def read_audit(self):
+        return json.loads(self.cli("tools/scan_docs.py", "--repo-root", ".", "--ci"))["feature_audit"]
+
     def test_deployment_failure_withdrawal_rollback_and_tampering(self):
         self.install_download()
         v1, v2 = "a"*40, "b"*40

@@ -30,6 +30,38 @@ def meaningful(value):
         "todo", "tbd", "pass", "passed", "ok", "success", "true", "false", "通过", "待补充"}
 
 
+def model_requirement(key, row):
+    if "model_check" not in row:
+        return None
+    rule = row["model_check"]
+    if (not isinstance(rule, dict) or set(rule) != {"reason", "criterion"}
+            or not all(meaningful(text) for text in rule.values())):
+        raise ValueError(f"{key}: model_check needs the script limitation (reason) and a specific criterion")
+    return rule
+
+
+def model_request(key, record, sha):
+    rule = model_requirement(key, record["definition"])
+    if rule:
+        return dict(rule, digest=sha, artifacts=sorted(record["files"]))
+    return None
+
+
+def accepted_model_review(key, rule, info, files):
+    if not rule:
+        if "model_review" in info:
+            raise ValueError(f"{key}: unsolicited model review for a scripted acceptance")
+        return None
+    review = info.get("model_review")
+    if (not isinstance(review, dict) or review.get("verdict") != "pass"
+            or review.get("digest") != info["digest"] or review.get("criterion") != rule["criterion"]
+            or not meaningful(review.get("model")) or not meaningful(review.get("observation"))
+            or not isinstance(review.get("artifact"), str) or review["artifact"] not in files):
+        raise ValueError(f"{key}: model review must pass the registered criterion, name the model, "
+                         "cite a captured artifact, describe its observed result and match the evidence digest")
+    return review
+
+
 def catalog_rows(root):
     rows = read_json(local_file(root, CATALOG))
     if not isinstance(rows, dict):
@@ -48,6 +80,7 @@ def catalog_rows(root):
                 or any(len(row[k].splitlines()) != 1 for k in ("on", "off"))
                 or row.get("surface") not in {"ui", "ui-flow", "cli", "api", "job"}):
             raise ValueError(f"{key}: describe the real entry, method, surface and distinct outcomes")
+        model_requirement(key, row)
         paths = row.get("inputs", [])
         if not isinstance(paths, list):
             raise ValueError(f"{key}: inputs must be repository files")
@@ -191,7 +224,7 @@ def cell(value):
     return html.escape(value).replace("|", "&#124;").replace("\n", " ").replace("[", "&#91;").replace("]", "&#93;")
 
 
-def current_view(root, rows, flags, runner, receipt, evidence_root=None):
+def current_view(root, rows, flags, runner, receipt, evidence_root=None, *, show_acceptance=True):
     """Derive membership only from a successful deployment. Invalid rows stop publication."""
     lines = ["# 当前上线功能清单", "", "<!-- harness-current-release -->", ""]
     features = {}
@@ -227,11 +260,22 @@ def current_view(root, rows, flags, runner, receipt, evidence_root=None):
                        for n in sorted(record["files"])]
         links = " · ".join(f"[配置{idx}](../{quote(src)})" for idx, src in enumerate(
             (src for src, values in sources.items() if key in values), 1))
+        rule = model_requirement(key, row)
+        judgment = accepted_model_review(key, rule, info, record["files"])
+        acceptance = ""
+        if show_acceptance:
+            command = f"python tools/verify_behavior.py capture --feature {key} --version local --target local --out .harnessess/check-{key}"
+            acceptance = f"<br>脚本验收通过 · 本地复跑 `{command}`"
+            if judgment:
+                acceptance += (f"<br>模型补验通过 · {cell(judgment['model'])}。脚本局限：{cell(rule['reason'])}。"
+                               f"判据：{cell(rule['criterion'])}。观察：{cell(judgment['observation'])} "
+                               f"[所据实录]({destination}/{judgment['artifact']})")
         lines.append(f"| **{cell(row['name'])}** · {cell(row['entry'])} | `{key} = true` · {links} | "
-                     f"{cell(row['method'])} 开启预期「{cell(row['on'])}」，关闭预期「{cell(row['off'])}」。[验收脚本](../{quote(row['probe'])}) · {' · '.join(attachments)} |")
+                     f"{cell(row['method'])} 开启预期「{cell(row['on'])}」，关闭预期「{cell(row['off'])}」。[验收脚本](../{quote(row['probe'])}) · {' · '.join(attachments)}{acceptance} |")
         reviews.append(dict(feature=key, entry=row["entry"], method=row["method"], surface=row["surface"],
                             artifacts=[relative + "/" + n for n in record["files"]], observed=info["observed"], by=info["by"],
-                            candidate_method_changed=changed))
+                            acceptance_mode="script-plus-model" if rule else "script",
+                            model_check=rule, model_review=judgment, candidate_method_changed=changed))
     if not features:
         lines += ["", "当前发布记录中有 0 项已上线功能。"]
     lines += ["", "登记开发和退役功能、复跑开关两态的方法见[功能登记](../tools/feature-catalog.json)。", ""]

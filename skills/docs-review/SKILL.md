@@ -20,6 +20,8 @@ Run the manually triggered fact-reconciliation macro loop that complements incre
 
 在已接入项目读取扫描结果的 `feature_audit.evidence_reviews`。逐项打开当前页、验收脚本和列出的图像、录屏或终端实录，按发布目标、版本、功能 ID 和内容摘要核对同一次交付。在每个功能上回答三件事：用户从哪里进入，哪个操作真正调用了该入口，画面或结果里的哪一个细节证明承诺已兑现。多步恢复要看到保存及恢复出的原待办；页面功能从用户界面触发。只出现按钮、绿色测试图标、布尔打印或空列表时，把未被证明的承诺列为待修。截图通过格式检查仍需打开看内容。
 
+先看 evidence_reviews 中的 acceptance_mode。script 的功能验收来自可复跑断言；独立审读继续核对实录能否证明入口已接通。script-plus-model 还需对照 model_check 的原因和判据、model_review 的模型标识与具体观察，打开其引用的附件。候选包列出的 model_requests 只分派脚本无法稳定断言的部分。脚本报错要先修脚本或实现。模型独立判断 pass、fail 或 uncertain 并准确引用实际候选摘要，证据不足时保留待审。
+
 候选审查可以直接读取 `capture` 生成的 bundle.json 和对应 record.json。独立审读通过后按实际摘要填写发布回执的 digest、by、observed；结果需指出画面或终端里具体出现的事实。失败意见随功能 ID 返回，保留旧的已发布记录。遇到 candidate_method_changed，分别报告在用版本的证据和候选方法的变更。确定性扫描运行在每次研发 CI，完整技能审查沿下方既有调用、批准与交接流程执行。
 
 ## Invocation and mode gate

@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 
 from feature_evidence import (CATALOG, CURRENT, MEDIA, STORE, contract_hash, current_view, digest,
-                              encode, preview, receipt_fields, validate_record, validate_trace)
+                              encode, model_request, preview, receipt_fields, validate_record, validate_trace)
 from feature_registry import LEDGER, inspect_features, local_file, published_claims, read_json
 
 
@@ -83,6 +83,7 @@ def capture(root, out, version, target, selection=(), verify_current=False):
     if not version.strip() or not target.strip():
         raise ValueError("capture needs a build version and target")
     index = {"version":version, "target":target, "features":{}}
+    requests = {}
     out.mkdir(parents=True, exist_ok=True)
     out = out.resolve()
     for key in keys:
@@ -118,8 +119,15 @@ def capture(root, out, version, target, selection=(), verify_current=False):
             validate_record(base, "record", key, sha, row, version, target, runner, root)
             immutable(artifact, writable(out, f"{key}/{sha}"))
             index["features"][key] = {"digest":sha}
+            request = model_request(key, record, sha)
+            if request:
+                requests[key] = request
+    if requests:
+        index["model_requests"] = requests
     replace(writable(out, "bundle.json"), encode(index))
     print(f"PASS: {2*len(keys)} feature gate observations; candidate evidence: {out / 'bundle.json'}")
+    for key in requests:
+        print(f"PENDING: {key} model review; criterion and evidence are in bundle.json")
     return index
 
 
@@ -158,9 +166,17 @@ def publish(root, deployment, bundle, github_event=None, release_root=None):
     if release_report["status"] != "checked":
         raise ValueError(f"invalid deployment source: {release_report}")
     current_view(release, release_rows, release_flags, release_runner, receipt, evidence_root=bundle)
+    requests = index.get("model_requests", {})
+    if not isinstance(requests, dict) or not isinstance(index.get("features"), dict) or requests.keys() - index["features"].keys():
+        raise ValueError("invalid model review request index")
     for key, info in receipt["features"].items():
         if index.get("features", {}).get(key) != {"digest":info["digest"]}:
             raise ValueError(f"{key}: deployment review did not select this captured artifact")
+        sha = info["digest"]
+        record = read_json(local_file(bundle, f"{key}/{sha}/record.json"))
+        expected_request = model_request(key, record, sha)
+        if requests.get(key) != expected_request or (key in requests and expected_request is None):
+            raise ValueError(f"{key}: model review request differs from the captured criterion or artifacts")
     for name, line, key in published_claims(root):
         if key not in receipt["features"]:
             raise ValueError(f"{name}:{line}: {key} has no confirmed deployment")

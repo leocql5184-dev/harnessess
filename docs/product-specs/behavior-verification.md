@@ -240,6 +240,23 @@
     }
   },
   {
+    "id": "script-first-acceptance",
+    "kind": "change",
+    "basis": "上线清单优先记录可复跑脚本，仅将无法稳定断言的判断交给模型",
+    "expect": "纯脚本条目可复跑；模型补验须基于同一份实录，待审或证据不匹配时拒绝发布",
+    "test": "tests/test_release_evidence.py",
+    "old_failure": "capture omitted model review requests",
+    "command": [
+      "python",
+      "tests/test_release_evidence.py",
+      "ReleaseEvidenceTest.test_script_first_and_evidence_bound_model_review"
+    ],
+    "entry": {
+      "via": "verify_behavior.py capture、publish 及 scan_docs.py",
+      "output_line": "Scripts verified both gates and publication required a matching model assessment"
+    }
+  },
+  {
     "id": "preserve-custom-ci",
     "entry": {"via": "scripts/init.py --github-ci", "output_line": "Initialization preserved the customized CI workflow"},
     "kind": "preserve",

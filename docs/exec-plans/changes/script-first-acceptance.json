@@ -1,0 +1,15 @@
+{
+  "work_item": "harnessess: 脚本优先的上线验收",
+  "type": "change",
+  "base": "cf36b0b8c7ef2717468760455e0cecd9a5bd4750",
+  "change": [
+    "script-first-acceptance"
+  ],
+  "preserve": [
+    "preserve-custom-ci"
+  ],
+  "features": [
+    "behavior-check",
+    "document-scan"
+  ]
+}

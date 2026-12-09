@@ -2,7 +2,7 @@
 
 ## 当前计划
 
-当前无活动计划。
+- [脚本优先的上线验收](script-first-acceptance.md)
 
 ## 已归档
 
