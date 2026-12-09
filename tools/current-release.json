@@ -2,52 +2,53 @@
   "features": {
     "behavior-check": {
       "by": "Codex 独立交付证据复核",
-      "digest": "88a4f82bf1f6f4dedb4b9c7d40c5695448630fdc10d781ad35fdf121a695d1b7",
-      "observed": "导出测试在旧版本退出 1、当前退出 0。采集取得两次开关观察，演练目标随后发布一项；关闭时拒绝。"
+      "digest": "ca8b1d8c6b0ae86dd7f83915c56866eafdeb7241267c8901aafcc4104ccb0245",
+      "observed": "导出基线退出 1、当前退出 0，随后采集两次开关观察，演练清单发布一项；关闭时拒绝 compare。"
     },
     "delivery-check": {
       "by": "Codex 独立交付证据复核",
-      "digest": "05a600f1019b20f7d3710bbe66ebdb8716accf8d6ce5fb3f73f92071c69bca2d",
-      "observed": "验证 export.json 时实际执行两次 test_value.py，导出值为 1，旧版退出 1、当前退出 0；关闭时拒绝验证。"
+      "digest": "12331303372254b7dc06386d4cd5922653f5890dfccca54a43954392a3cdd071",
+      "observed": "verify export.json 执行两次 test_value.py，导出值为 1，旧版退出 1、当前退出 0；关闭时拒绝核验。"
     },
     "docs-closure": {
       "by": "Codex 独立交付证据复核",
-      "digest": "e6351017fa56e3da7d59ed25b51191312dec411a67566438346ec11272ca49d6",
-      "observed": "合并命令验证两个分片后给出 ready_for_fresh_synthesis，指派 synthesis.md；关闭时拒绝合并。"
+      "digest": "c9f192fd8c4ca5b0f83a8895c6713db5b044217fb9c707b8c7538f2e14a7997b",
+      "observed": "合并两个分片后返回 ready_for_fresh_synthesis，并指派 synthesis.md；关闭时拒绝合并。"
     },
     "document-scan": {
       "by": "Codex 独立交付证据复核",
-      "digest": "ab31aaae68d848a4bf80743305896637bb415246d5bfd9d4f201fe06d63fa57d",
-      "observed": "独立技能和项目模板两个扫描入口均识别误列进行中的归档计划。修正后阻断数为零；两个入口又都报出 export 缺少登记，关闭时拒绝扫描。"
+      "digest": "de86693219ebbcac88a68166f21471279dff4153a1d2bcc1c3525fee2890b493",
+      "observed": "两个扫描入口均报归档计划误标，修正后警告与阻断归零。开启未登记的 export 后两者均报 missing ledger entry；关闭时拒绝扫描。"
     },
     "history-replay": {
       "by": "Codex 独立交付证据复核",
-      "digest": "bbce61dc976d6338e87987681dfc5df99ed4315a0eb5c23ce6580efb9169a7bd",
-      "observed": "回放 export 收据得到基线退出 1、当前退出 0，并显示交付提交 ae02f792 和通过的一条历史记录；关闭时拒绝回放。"
+      "digest": "4e07354fd72ecbc61abdf1e0836dd8c2a50b271545ba3cf370299338807cc3b5",
+      "observed": "重放 export 收据，基线退出 1、当前退出 0，显示交付提交 dc371e65 并验证了一条历史收据；关闭时拒绝回放。"
     },
     "knowledge-check": {
       "by": "Codex 独立交付证据复核",
-      "digest": "1d4c4c377d57fe156991a5b2cb08cc610b5d4470f7b9503cf5d4d5a2eda132d3",
-      "observed": "完整项目报告零项问题。打断根导航后报三项，包括 missing.md、缺少上线清单直链和清单不可达；关闭时拒绝检查。"
+      "digest": "bbf4ff9bc617db5380b0e4581ca568376168298c113bd6a53eff9b31dec53482",
+      "observed": "完整项目有零项问题。破坏导航后列出三项，含 missing.md、缺少清单直链和清单不可达；关闭时拒绝检查。"
     },
     "project-init": {
       "by": "Codex 独立交付证据复核",
-      "digest": "1674c66156b9ce9a190743382c80afe20c1109233977ec7c6122086b0d942bb1",
-      "observed": "创建清单后从 AGENTS.md 读到当前上线功能清单标题。升级后仍能读回团队原句 Keep the operations runbook.；关闭时拒绝初始化。"
+      "digest": "335902c75258a154af75f2ed44612dc1e16dae5e2d994255dd761933954c4821",
+      "observed": "生成 docs/FEATURES.md，从根导航打开清单标题。升级后仍能读回 Keep the operations runbook.；关闭时拒绝初始化。"
     },
     "project-restructure": {
       "by": "Codex 独立交付证据复核",
-      "digest": "1a256767e0e31ec516a5a12530c366482f4b562e2756c088b5685aa377ac1233",
-      "observed": "预览给出 Login PRD 的迁移目的地，按摘要应用后从目的文件读回 Keep existing accounts.；关闭时拒绝重构。"
+      "digest": "2c9433cbf3d5b5c77981fb794a8b9fcbdae614579eb1f2fd49be9c48e0c3e6cf",
+      "observed": "看到 Login PRD 的映射，按预览摘要应用成功，迁入文件读回 Keep existing accounts.；关闭时拒绝重构。"
     },
     "review-handoff": {
       "by": "Codex 独立交付证据复核",
-      "digest": "2d6f50fa1ae65f343eaccbd66d0f3cb39f37c440c3c7ee6da3bbb8e1905b2b6a",
-      "observed": "三帧依次展示保存 revision 1、列表中的 export、恢复 planning 阶段、Verify the export contract 及 Owner to confirm scope；关闭时拒绝保存。"
+      "digest": "ee22a288369d77ab0321e483019096ba2ed8e118590ef184c90d792c76e686c5",
+      "observed": "动图依次展示保存 revision 1、列表出现 export、恢复 planning 阶段及 Verify the export contract 和 Owner to confirm scope；关闭时拒绝保存。"
     }
   },
-  "reference": "https://github.com/leocql5184-dev/harnessess/commit/d7beb4e3201be33cd07cf15fa663547f410fc118",
+  "previous": "1c10ea31cfb698d084c89f4ef147bdff25888faf5b0bd004c1d31d2d0a4b385d",
+  "reference": "https://github.com/leocql5184-dev/harnessess/commit/9ac9afb830e3c7b89ef9456da140d7fcd9ff5fc5",
   "status": "success",
   "target": "GitHub main 技能包",
-  "version": "d7beb4e3201be33cd07cf15fa663547f410fc118"
+  "version": "9ac9afb830e3c7b89ef9456da140d7fcd9ff5fc5"
 }

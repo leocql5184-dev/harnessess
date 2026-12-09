@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="264" viewBox="0 0 940 264"><rect width="100%" height="100%" fill="#172330"/><g font-family="monospace" font-size="15"><text x="20" y="28" fill="#ffffff">delivery-check</text>
+<text x="20" y="51" fill="#9edbb3">GATE ON</text>
+<text x="20" y="74" fill="#9ec9ff">check_delivery.py --root &lt;trial&gt;\p verify docs/exec-plans/changes/export.json</text>
+<text x="20" y="97" fill="#e5eaf1">RUN (&#x27;python&#x27;, &#x27;test_value.py&#x27;)</text>
+<text x="20" y="120" fill="#e5eaf1">RUN (&#x27;python&#x27;, &#x27;test_value.py&#x27;)</text>
+<text x="20" y="143" fill="#e5eaf1">OBSERVED value via from app import value: Export returned 1</text>
+<text x="20" y="166" fill="#e5eaf1">value baseline(b3aa73a261)=1 current=0</text>
+<text x="20" y="189" fill="#f4c78c">GATE OFF</text>
+<text x="20" y="212" fill="#9ec9ff">check_delivery.py --root &lt;trial&gt;\p verify docs/exec-plans/changes/export.json</text>
+<text x="20" y="235" fill="#e5eaf1">feature disabled: delivery-check</text>
+</g></svg>

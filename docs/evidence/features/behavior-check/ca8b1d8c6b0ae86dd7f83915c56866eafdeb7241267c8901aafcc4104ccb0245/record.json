@@ -1,0 +1,46 @@
+{
+  "contract": "993adc1f71a9db31b952d9315ce30d9cb74a54b52b1084ebefe9179ee07903fa",
+  "definition": {
+    "entry": "verify_behavior.py compare、capture、publish → 当前发布页",
+    "inputs": [
+      "skills/harnessess/assets/project/tools/verify_behavior.py",
+      "skills/harnessess/assets/project/tools/release_features.py",
+      "skills/harnessess/assets/project/tools/feature_evidence.py"
+    ],
+    "method": "比较两个 Git 版本的导出结果，然后采集双态证据，用演练回执发布到测试项目的清单。",
+    "name": "行为验收、基线对照及保护审查",
+    "off": "feature disabled: behavior-check",
+    "on": "Broken baseline and working export verified",
+    "probe": "tests/probe_workflow.py",
+    "state": "released",
+    "surface": "cli"
+  },
+  "feature": "behavior-check",
+  "files": {
+    "terminal.svg": "3894507b28b0b4a7543eaa6f87690649603a8bcc8465dd6568fc916c56b74f91"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "verify_behavior.py --root <trial>\\p compare --base 054fd57a0cc15e7137adbab25476399faf275840 value",
+        "result": "feature disabled: behavior-check"
+      }
+    ],
+    "on": [
+      {
+        "action": "verify_behavior.py --root <trial>\\p compare --base 3e8f5e0e3d346a8e77076bc455fd4c7f8101a8af value",
+        "result": "RUN ('python', 'test_value.py')\nRUN ('python', 'test_value.py')\nOBSERVED value via from app import value: Export returned 1\nvalue baseline(3e8f5e0e3d)=1 current=0"
+      },
+      {
+        "action": "verify_behavior.py --root <trial>\\p capture --version b84fb253ce566a2e5290691356d61e13ea76f4e6 --target trial --out <trial>\\observed",
+        "result": "PASS: 2 feature gate observations; candidate evidence: <trial>\\observed\\bundle.json"
+      },
+      {
+        "action": "verify_behavior.py --root <trial>\\p publish --deployment trial-deploy.json --bundle <trial>\\observed",
+        "result": "Published 1 current features for trial / b84fb253ce566a2e5290691356d61e13ea76f4e6"
+      }
+    ]
+  },
+  "target": "GitHub main 技能包",
+  "version": "9ac9afb830e3c7b89ef9456da140d7fcd9ff5fc5"
+}

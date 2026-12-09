@@ -1,0 +1,44 @@
+{
+  "contract": "17d2c1a75862dea541a9b1ab0f73fb1c21c23bae55639bc43c2901376838012c",
+  "definition": {
+    "entry": "restructure.py 预览、按摘要应用、打开迁入的规格",
+    "inputs": [
+      "skills/harnessess/scripts/restructure.py"
+    ],
+    "method": "给旧项目放入登录需求，核对预览目的地并读取迁移后的原文。",
+    "name": "预览和重构已有项目",
+    "off": "feature disabled: project-restructure",
+    "on": "Existing specification migrated and readable",
+    "probe": "tests/probe_workflow.py",
+    "state": "released",
+    "surface": "cli"
+  },
+  "feature": "project-restructure",
+  "files": {
+    "terminal.svg": "c348ff9a14a132bb8a76f4b0711a1f68b337a62cbeb30624604b411749711a5c"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "restructure.py <trial>\\p",
+        "result": "feature disabled: project-restructure"
+      }
+    ],
+    "on": [
+      {
+        "action": "restructure.py <trial>\\p",
+        "result": "{\"notes/Login PRD.md\": \"docs/product-specs/Login PRD.md\"}"
+      },
+      {
+        "action": "restructure.py <trial>\\p --apply --expect 94f45b36aca65426e7d875eaaa83d71241654ef1e9c44348bd499140279b5768",
+        "result": "applied=True"
+      },
+      {
+        "action": "Open docs/product-specs/Login PRD.md",
+        "result": "Keep existing accounts."
+      }
+    ]
+  },
+  "target": "GitHub main 技能包",
+  "version": "9ac9afb830e3c7b89ef9456da140d7fcd9ff5fc5"
+}

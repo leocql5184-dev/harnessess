@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="310" viewBox="0 0 940 310"><rect width="100%" height="100%" fill="#172330"/><g font-family="monospace" font-size="15"><text x="20" y="28" fill="#ffffff">project-restructure</text>
+<text x="20" y="51" fill="#9edbb3">GATE ON</text>
+<text x="20" y="74" fill="#9ec9ff">restructure.py &lt;trial&gt;\p</text>
+<text x="20" y="97" fill="#e5eaf1">{&quot;notes/Login PRD.md&quot;: &quot;docs/product-specs/Login PRD.md&quot;}</text>
+<text x="20" y="120" fill="#9ec9ff">restructure.py &lt;trial&gt;\p --apply --expect</text>
+<text x="20" y="143" fill="#9ec9ff">94f45b36aca65426e7d875eaaa83d71241654ef1e9c44348bd499140279b5768</text>
+<text x="20" y="166" fill="#e5eaf1">applied=True</text>
+<text x="20" y="189" fill="#9ec9ff">Open docs/product-specs/Login PRD.md</text>
+<text x="20" y="212" fill="#e5eaf1">Keep existing accounts.</text>
+<text x="20" y="235" fill="#f4c78c">GATE OFF</text>
+<text x="20" y="258" fill="#9ec9ff">restructure.py &lt;trial&gt;\p</text>
+<text x="20" y="281" fill="#e5eaf1">feature disabled: project-restructure</text>
+</g></svg>

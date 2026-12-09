@@ -20,4 +20,6 @@
 
 2026-12-09，当前页接入成功发布回执、真实入口两态验证与逐项视觉证据。九个专项黑盒用例覆盖断接、伪证据、下线和回滚；九项当前功能的实录已独立审读。[执行记录](exec-plans/completed/release-evidence.md) · [当前上线清单](FEATURES.md)。
 
+现有九项功能的单项命令均登记在清单第三栏。模型补验路径用隔离报表项目实测，旧候选、判据变动和缺失证据都各有发布拒绝用例。[脚本与模型验收记录](exec-plans/completed/script-first-acceptance.md)。
+
 依据：[行为规格](product-specs/behavior-verification.md)、[三条 CI 路径](design-docs/wiring.md)。

@@ -2,9 +2,11 @@
 
 ## 当前计划
 
-- [脚本优先的上线验收](script-first-acceptance.md)
+当前无活动计划。
 
 ## 已归档
+
+- [脚本优先的上线验收](../completed/script-first-acceptance.md)
 
 - [当前发布清单与可视化验收](../completed/release-evidence.md)
 

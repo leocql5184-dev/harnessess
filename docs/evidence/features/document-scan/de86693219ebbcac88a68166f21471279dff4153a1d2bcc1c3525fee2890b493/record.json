@@ -1,0 +1,54 @@
+{
+  "contract": "e99dddd91f7235adf5d500305876fecdd65551515716a8fefc4dc4c0b380a358",
+  "definition": {
+    "entry": "独立和内置 scan_docs.py --ci",
+    "inputs": [
+      "skills/docs-review/scripts/scan_docs.py",
+      "skills/docs-review/scripts/feature_evidence.py",
+      "skills/docs-review/scripts/feature_registry.py"
+    ],
+    "method": "将归档计划列为在做并纠正，再开启未登记的导出开关，核对两个扫描器的诊断。",
+    "name": "文档审查、上线对账与文档 CI",
+    "off": "feature disabled: document-scan",
+    "on": "Archived plan caught and corrected",
+    "probe": "tests/probe_workflow.py",
+    "state": "released",
+    "surface": "cli"
+  },
+  "feature": "document-scan",
+  "files": {
+    "terminal.svg": "78dec9a278c7f5718b1c26edaedeb261291a3746ff4308dc32c0ea1de460dc8d"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "skills/docs-review/scripts/scan_docs.py --repo-root <trial>\\p --ci",
+        "result": "feature disabled: document-scan"
+      }
+    ],
+    "on": [
+      {
+        "action": "skills/docs-review/scripts/scan_docs.py --repo-root <trial>\\p --ci",
+        "result": "archived_plan_listed_as_active"
+      },
+      {
+        "action": "skills/harnessess/assets/project/tools/scan_docs.py --repo-root <trial>\\p --ci",
+        "result": "archived_plan_listed_as_active"
+      },
+      {
+        "action": "skills/docs-review/scripts/scan_docs.py --repo-root <trial>\\p --ci",
+        "result": "{'advisory': 0, 'blocking': 0}"
+      },
+      {
+        "action": "skills/docs-review/scripts/scan_docs.py --repo-root <trial>\\p --ci",
+        "result": "export: missing ledger entry"
+      },
+      {
+        "action": "skills/harnessess/assets/project/tools/scan_docs.py --repo-root <trial>\\p --ci",
+        "result": "export: missing ledger entry"
+      }
+    ]
+  },
+  "target": "GitHub main 技能包",
+  "version": "9ac9afb830e3c7b89ef9456da140d7fcd9ff5fc5"
+}
