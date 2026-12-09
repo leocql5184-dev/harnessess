@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def observe(key, workspace):
     package = workspace / "distribution"
-    project = workspace / "project"
+    project = workspace / "p"
     project.mkdir()
     config = json.loads(Path(os.environ["HARNESS_GATE_SNAPSHOT"]).read_text(encoding="utf-8"))
     # The product receives its normal config files. The test driver alone handles the snapshot.
@@ -30,75 +30,202 @@ def observe(key, workspace):
     scripts = package / "skills/harnessess/scripts"
     tools = package / "skills/harnessess/assets/project/tools"
     docs = package / "skills/docs-review/scripts"
-    args = {
-        "project-init": [scripts / "init.py", project],
-        "project-restructure": [scripts / "restructure.py", project, "--apply"],
-        "knowledge-check": [tools / "check_harness.py", "--root", project],
-        "behavior-check": [tools / "verify_behavior.py", "--root", project, "run"],
-        "delivery-check": [tools / "check_delivery.py", "--root", project, "ci", "--event-file", workspace / "event.json"],
-        "document-scan": [docs / "scan_docs.py", "--repo-root", project, "--ci"],
-        "review-handoff": [docs / "review_checkpoint.py", "--repo-root", project, "--store", workspace / "store", "list"],
-        "docs-closure": [docs / "validate_closure_audit.py", "--stage", "shard", "--batch-id", "batch-a",
-                         "--audit-manifest", workspace / "manifest.json", "--report-file", workspace / "report.json"],
-        "history-replay": [package / "tools/check_history.py", "--root", project],
-    }[key]
+    for name in ("docs", "tools"):
+        if key not in {"project-init", "project-restructure"}:
+            shutil.copytree(tools.parent / name, project / name)
     if key not in {"project-init", "project-restructure"}:
-        shutil.copytree(tools.parent, project, dirs_exist_ok=True)
-    if key == "behavior-check":
-        (project / "tools/harness-suite.json").write_text(json.dumps(dict(stage="planning", commands=[],
-                                                                         reason="project brief")), encoding="utf-8")
-    if key == "delivery-check":
-        (workspace / "event.json").write_text("{}", encoding="utf-8")
-    if key == "history-replay":
-        subprocess.run(["git", "init", "-q"], cwd=project, check=True)
-        subprocess.run(["git", "-c", "user.name=Probe", "-c", "user.email=probe@example.invalid",
-                        "commit", "-q", "--allow-empty", "-m", "baseline"], cwd=project, check=True)
-    if key == "docs-closure":
-        sys.path.insert(0, str(docs / "tests"))
-        from test_validate_closure_audit import ValidateClosureAuditTests
-        fixture = ValidateClosureAuditTests()
-        fixture.setUp()
-        try:
-            (workspace / "manifest.json").write_text(json.dumps(fixture.manifest), encoding="utf-8")
-            (workspace / "report.json").write_text(json.dumps(fixture.report), encoding="utf-8")
-            return command_result(key, args, project)
-        finally:
-            fixture.tearDown()
-    result = command_result(key, args, project)
-    if key == "document-scan":
-        assert command_result(key, [tools / "scan_docs.py", *args[1:]], project) == result
-    return result
+        for name in ("AGENTS.md", "ARCHITECTURE.md"):
+            shutil.copy2(tools.parent / name, project / name)
+        shutil.copytree(tools.parent / "config", project / "config")
+    steps = []
+
+    def call(script, *args, select=None, code=0):
+        p = subprocess.run([sys.executable, "-B", "-X", "utf8", script, *args], cwd=project,
+                           capture_output=True, encoding="utf-8")
+        message = "feature disabled: " + key
+        raw = (p.stdout + p.stderr).strip()
+        pretty = " ".join([Path(script).name, *map(str, args)]).replace(str(workspace), "<trial>")
+        if p.returncode and message in raw:
+            steps.append(dict(action=pretty, result=message))
+            raise Disabled(message)
+        if p.returncode != code:
+            raise ValueError(raw)
+        result = select(p.stdout) if select else raw
+        steps.append(dict(action=pretty, result=str(result).replace(str(workspace), "<trial>")))
+        return p.stdout
+
+    def save(name, data):
+        path = project / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(data if isinstance(data, str) else json.dumps(data), encoding="utf-8")
+        return path
+
+    def git(*args):
+        return subprocess.check_output(["git", "-c", "user.name=Trial", "-c", "user.email=trial@example.invalid",
+                                        *args], cwd=project, encoding="utf-8").strip()
+
+    try:
+        if key == "project-init":
+            call(scripts / "init.py", project, select=lambda t: next(l for l in t.splitlines() if "docs/FEATURES.md" in l))
+            entry = (project / "AGENTS.md").read_text(encoding="utf-8")
+            assert "(docs/FEATURES.md)" in entry
+            steps.append(dict(action="Open AGENTS.md → docs/FEATURES.md",
+                              result=(project / "docs/FEATURES.md").read_text(encoding="utf-8").splitlines()[0]))
+            outcome = "Project navigation installed"
+        elif key == "project-restructure":
+            save("notes/Login PRD.md", "# Login requirements\nKeep existing accounts.\n")
+            args = [scripts / "restructure.py", project]
+            result = json.loads(call(*args, select=lambda t: json.dumps(json.loads(t)["moves"])))
+            new = result["moves"]["notes/Login PRD.md"]
+            call(*args, "--apply", "--expect", result["preview"], select=lambda t: f"applied={json.loads(t)['applied']}")
+            assert "Keep existing accounts." in (project / new).read_text(encoding="utf-8")
+            steps.append(dict(action="Open " + new, result="Keep existing accounts."))
+            outcome = "Existing specification migrated and readable"
+        elif key == "knowledge-check":
+            cmd = [tools / "check_harness.py", "--root", project]
+            base = call(*cmd)
+            assert "0 issue(s)" in base
+            agents = project / "AGENTS.md"
+            agents.write_text(agents.read_text(encoding="utf-8").replace("(docs/FEATURES.md)", "(missing.md)"),encoding="utf-8")
+            call(*cmd, code=1)
+            assert "docs/FEATURES.md" in steps[-1]["result"]
+            outcome = "Broken feature navigation rejected"
+        elif key == "document-scan":
+            p = save("docs/exec-plans/active/README.md", "# Index\n## 当前计划\n- [Old](../completed/old.md)\n")
+            save("docs/exec-plans/completed/old.md", "# Old\n")
+            for scanner in (docs / "scan_docs.py", tools / "scan_docs.py"):
+                out = call(scanner, "--repo-root", project, "--ci", code=1, select=lambda t:
+                           ", ".join(r["type"] for r in json.loads(t)["blocking"]))
+                assert "archived_plan_listed_as_active" in out
+            p.write_text("# Index\n## 已归档\n- [Old](../completed/old.md)\n", encoding="utf-8")
+            call(docs / "scan_docs.py", "--repo-root", project, "--ci", select=lambda t: json.loads(t)["summary"])
+            save("config/feature-gates.json", {"export":True})
+            for scanner in (docs / "scan_docs.py", tools / "scan_docs.py"):
+                out = call(scanner, "--repo-root", project, "--ci", code=1, select=lambda t:
+                           "; ".join(json.loads(t)["feature_audit"]["errors"]))
+                assert "export: missing ledger entry" in out
+            outcome = "Archived plan caught and corrected"
+        elif key == "review-handoff":
+            common = [docs / "review_checkpoint.py", "--repo-root", project, "--store", workspace / "store"]
+            plan = save("plan.json", {"plan_schema_version":3})
+            data = dict(stage="planning", next="Verify the export contract", pending=["Owner to confirm scope"])
+            progress = save("progress.json", data)
+            call(*common, "save", "export", "--plan", plan, "--progress", progress,
+                 select=lambda t: "Saved export • revision " + str(json.loads(t)["revision"]))
+            plan.unlink()
+            assert json.loads(call(*common, "list"))["reviews"] == ["export"]
+            out = json.loads(call(*common, "resume", "export", select=lambda t: json.dumps(json.loads(t)["progress"])))
+            assert out["progress"] == data
+            outcome = "Next action and owner decision recovered"
+        elif key == "docs-closure":
+            if not config[key]:
+                call(docs / "merge_closure_audits.py", "--audit-manifest", "trial.json")
+            sys.path.insert(0, str(docs / "tests"))
+            from test_merge_closure_audits import MergeClosureAuditsTests
+            fixture = MergeClosureAuditsTests()
+            fixture.setUp()
+            try:
+                args = ["--audit-manifest", fixture.manifest_path]
+                for file in fixture.report_paths:
+                    args += ["--report-file", file]
+                out = json.loads(call(docs / "merge_closure_audits.py", *args, select=lambda t:
+                                 "Validated shard reports: " + str(len(json.loads(t)["validated_shard_reports"]))))
+                assert len(out["validated_shard_reports"]) == len(fixture.report_paths) and out["synthesis_dispatch"]
+                steps[-1]["action"] = "merge_closure_audits.py --audit-manifest manifest.json --report-file <each shard>"
+                outcome = "Shard reports merged for synthesis"
+            finally:
+                fixture.tearDown()
+        else:
+            git("init", "-q")
+            acceptance = dict(id="value",kind="change",basis="export contract",expect="export returns 1",
+                              test="test_value.py",command=["python","test_value.py"],old_failure="incorrect value",
+                              entry=dict(via="from app import value", output_line="Export returned 1"))
+            save("docs/product-specs/value.md", "~~~harness-acceptance\n"+json.dumps([acceptance])+"\n~~~\n")
+            save("test_value.py","from app import value\nassert value == 1, 'incorrect value'\nprint('Export returned 1')\n")
+            save("app.py","value = 0\n")
+            git("add",".")
+            git("commit","-qm","old implementation")
+            base = git("rev-parse","HEAD")
+            save("app.py","value = 1\n")
+            git("add","app.py")
+            git("commit","-qm","deliver export")
+            fixed = git("rev-parse","HEAD")
+            record = dict(type="bugfix", change=["value"], base=base, work_item="Export value fix")
+            if key == "behavior-check":
+                out = call(tools / "verify_behavior.py", "--root", project, "compare", "--base", base, "value")
+                probe = ("import json,os\nfrom pathlib import Path\nfrom app import value\n"
+                         "enabled=json.loads(Path(os.environ['HARNESS_GATE_SNAPSHOT']).read_text())['export']\n"
+                         "result=str(value) if enabled else 'Export unavailable'\nprint(result)\n"
+                         "out=Path(os.environ['HARNESS_EVIDENCE_DIR'])\n"
+                         "(out/'trace.json').write_text(json.dumps([{'action':'Read export', 'result':'Result: '+result}]))\n")
+                save("probe.py", probe)
+                save("tools/feature-catalog.json", {"export":dict(name="Export", state="released", probe="probe.py",
+                     entry="app.value", method="Read export value with both gate configurations",
+                     surface="cli", on="1", off="Export unavailable")})
+                save("config/feature-gates.json", {"export":True})
+                bundle = workspace / "observed"
+                call(tools / "verify_behavior.py", "--root", project, "capture", "--version", fixed, "--target", "trial", "--out", bundle,
+                     select=lambda t: next(line for line in t.splitlines() if "2 feature gate observations" in line))
+                idx = json.loads((bundle/"bundle.json").read_text(encoding="utf-8"))
+                save("trial-deploy.json", dict(version=fixed, target="trial", status="success",
+                     reference="https://example.invalid/test-deployment", features={"export":dict(idx["features"]["export"],
+                     by="synthetic trial", observed="The trial export returned 1")}))
+                call(tools / "verify_behavior.py", "--root", project, "publish", "--deployment", "trial-deploy.json", "--bundle", bundle,
+                     select=lambda t: next(line for line in t.splitlines() if line.startswith("Published")))
+                assert "export = true" in (project/"docs/FEATURES.md").read_text(encoding="utf-8")
+            elif key == "delivery-check":
+                name = "docs/exec-plans/changes/export.json"
+                save(name,record)
+                out = call(tools / "check_delivery.py", "--root", project, "verify", name)
+            else:
+                name = "docs/exec-plans/completed/receipts/export.json"
+                save(name,dict(record,delivered_commit=fixed,recorded_on="2026-12-09"))
+                out = call(package / "tools/check_history.py", "--root", project)
+                assert "Verified 1 retrospective receipt(s)" in out
+            assert "current=0" in out and ")=1" in out
+            outcome = {"history-replay":"Delivered fix replayed", "delivery-check":"Fix receipt verified",
+                       "behavior-check":"Broken baseline and working export verified"}[key]
+    except Disabled as exc:
+        outcome = str(exc)
+        if key in {"project-init", "project-restructure"}:
+            assert not (project / "AGENTS.md").exists()
+    if os.environ.get("HARNESS_EVIDENCE_DIR"):
+        (Path(os.environ["HARNESS_EVIDENCE_DIR"]) / "trace.json").write_text(
+            json.dumps(steps, ensure_ascii=False), encoding="utf-8")
+        if key == "review-handoff" and config[key]:
+            handoff_replay(steps, Path(os.environ["HARNESS_EVIDENCE_DIR"]))
+    return outcome
 
 
-def command_result(key, args, project):
-    p = subprocess.run([sys.executable, "-B", "-X", "utf8", *args], cwd=project, capture_output=True, encoding="utf-8")
-    message = "feature disabled: " + key
-    if p.returncode and message in p.stdout + p.stderr:
-        if key in {"project-init", "project-restructure"} and (project / "AGENTS.md").exists():
-            raise AssertionError("disabled command modified the project")
-        return message
-    if p.returncode:
-        raise ValueError(p.stdout + p.stderr)
-    if key in {"project-init", "project-restructure"}:
-        assert (project / "docs/FEATURES.md").is_file()
-        assert "(docs/FEATURES.md)" in (project / "AGENTS.md").read_text(encoding="utf-8")
-        return "Project navigation installed"
-    if key == "document-scan":
-        assert json.loads(p.stdout)["blocking"] == []
-        return "Document scan returned zero blockers"
-    if key == "review-handoff":
-        assert json.loads(p.stdout)["reviews"] == []
-        return "Checkpoint list returned no reviews"
-    if key == "docs-closure":
-        payload = json.loads(p.stdout)
-        assert payload["errors"] == [] and payload["findings"] == []
-        return "Closure report accepted"
-    if key == "behavior-check":
-        assert "PLANNING: no automated product evidence | project brief" in p.stdout.splitlines()
-        return "Planning stage reported"
-    return p.stdout.strip()
+def handoff_replay(steps, output):
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        return  # The stdlib terminal contact sheet is always captured.
+    import textwrap
+    font = ImageFont.truetype("DejaVuSansMono.ttf", 16) if os.name != "nt" else ImageFont.truetype("consola.ttf", 16)
+    frames = []
+    for shown in range(1, len(steps) + 1):
+        frame = Image.new("RGB", (920, 540), "#172330")
+        draw = ImageDraw.Draw(frame)
+        draw.text((24, 16), "review-handoff   |   captured terminal session", font=font, fill="#ffffff")
+        y = 62
+        for step in steps[:shown]:
+            for text, color in ((step["action"], "#9ec9ff"), (step["result"], "#e5eaf1")):
+                for line in text.splitlines():
+                    for wrapped in textwrap.wrap(line, 83):
+                        draw.text((24, y), wrapped, font=font, fill=color)
+                        y += 21
+            y += 10
+        frames.append(frame)
+    frames[0].save(output / "recording.gif", save_all=True, append_images=frames[1:],
+                   duration=[1600] * (len(frames)-1) + [3600], loop=0)
+
+
+class Disabled(Exception):
+    pass
 
 
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory(prefix="workflow-entry-") as folder:
+    with tempfile.TemporaryDirectory(prefix="hw-") as folder:
         print(observe(sys.argv[1], Path(folder).resolve()))

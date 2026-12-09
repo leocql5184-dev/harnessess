@@ -6,14 +6,14 @@
 | ID | 功能 | 状态 | 验收脚本 | 开启时的结果 | 关闭时的结果 |
 | --- | --- | --- | --- | --- | --- |
 | project-init | 初始化及升级项目知识库 | released | tests/probe_workflow.py | Project navigation installed | feature disabled: project-init |
-| project-restructure | 预览和重构已有项目 | released | tests/probe_workflow.py | Project navigation installed | feature disabled: project-restructure |
-| knowledge-check | 知识库结构与内容就绪检查 | released | tests/probe_workflow.py | Harness structure: 0 issue(s) | feature disabled: knowledge-check |
-| behavior-check | 行为验收、基线对照及保护审查 | released | tests/probe_workflow.py | Planning stage reported | feature disabled: behavior-check |
-| delivery-check | 变更交付及修复证据验证 | released | tests/probe_workflow.py | No delivery range supplied. Use verify to replay a specific record. | feature disabled: delivery-check |
-| document-scan | 文档审查、上线对账与文档 CI | released | tests/probe_workflow.py | Document scan returned zero blockers | feature disabled: document-scan |
-| docs-closure | 分片及合并文档审查报告 | released | tests/probe_workflow.py | Closure report accepted | feature disabled: docs-closure |
-| review-handoff | 保存、列出及恢复审查检查点 | released | tests/probe_workflow.py | Checkpoint list returned no reviews | feature disabled: review-handoff |
-| history-replay | 重放历史交付收据 | released | tests/probe_workflow.py | Verified 0 retrospective receipt(s) | feature disabled: history-replay |
+| project-restructure | 预览和重构已有项目 | released | tests/probe_workflow.py | Existing specification migrated and readable | feature disabled: project-restructure |
+| knowledge-check | 知识库结构与内容就绪检查 | released | tests/probe_workflow.py | Broken feature navigation rejected | feature disabled: knowledge-check |
+| behavior-check | 行为验收、基线对照及保护审查 | released | tests/probe_workflow.py | Broken baseline and working export verified | feature disabled: behavior-check |
+| delivery-check | 变更交付及修复证据验证 | released | tests/probe_workflow.py | Fix receipt verified | feature disabled: delivery-check |
+| document-scan | 文档审查、上线对账与文档 CI | released | tests/probe_workflow.py | Archived plan caught and corrected | feature disabled: document-scan |
+| docs-closure | 分片及合并文档审查报告 | released | tests/probe_workflow.py | Shard reports merged for synthesis | feature disabled: docs-closure |
+| review-handoff | 保存、列出及恢复审查检查点 | released | tests/probe_workflow.py | Next action and owner decision recovered | feature disabled: review-handoff |
+| history-replay | 重放历史交付收据 | released | tests/probe_workflow.py | Delivered fix replayed | feature disabled: history-replay |
 <!-- /harness-features -->
 
 本表按用户可以独立调用的能力登记。布尔值取自[发布配置来源](../tools/feature-audit.json)。共用文档扫描器的两个发行包必须给出一致的开关值。独立运行的验收脚本在临时目录中调用实际命令；发布配置不会被测试改写。

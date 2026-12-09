@@ -1,0 +1,16 @@
+{
+  "work_item": "harnessess: 当前发布与可视化验收",
+  "type": "change",
+  "base": "a31fcda2c66bb7cb6e15d8734a811b978e32233a",
+  "change": [
+    "current-release-evidence"
+  ],
+  "preserve": [
+    "preserve-custom-ci"
+  ],
+  "features": [
+    "behavior-check",
+    "document-scan",
+    "review-handoff"
+  ]
+}

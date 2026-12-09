@@ -16,6 +16,12 @@ Run the manually triggered fact-reconciliation macro loop that complements incre
 
 接入 harnessess 的项目从根 AGENTS.md 导航到上线功能清单。每次扫描（含局部范围）都只读核对项目发布配置。feature_audit.status 为 failed 时，先处理上线清单与布尔值的冲突，再完成审查。skipped 表示本次显式停用自动核对。修改应用的行为或发布状态需按原授权处理。
 
+## 逐项审查当前发布证据
+
+在已接入项目读取扫描结果的 `feature_audit.evidence_reviews`。逐项打开当前页、验收脚本和列出的图像、录屏或终端实录，按发布目标、版本、功能 ID 和内容摘要核对同一次交付。在每个功能上回答三件事：用户从哪里进入，哪个操作真正调用了该入口，画面或结果里的哪一个细节证明承诺已兑现。多步恢复要看到保存及恢复出的原待办；页面功能从用户界面触发。只出现按钮、绿色测试图标、布尔打印或空列表时，把未被证明的承诺列为待修。截图通过格式检查仍需打开看内容。
+
+候选审查可以直接读取 `capture` 生成的 bundle.json 和对应 record.json。独立审读通过后按实际摘要填写发布回执的 digest、by、observed；结果需指出画面或终端里具体出现的事实。失败意见随功能 ID 返回，保留旧的已发布记录。遇到 candidate_method_changed，分别报告在用版本的证据和候选方法的变更。确定性扫描运行在每次研发 CI，完整技能审查沿下方既有调用、批准与交接流程执行。
+
 ## Invocation and mode gate
 
 Accept `$docs-review`, `$docs-review scope=<domain-or-docs-path>`, `$docs-review list`, `$docs-review resume <name>`, and `$docs-review apply`.

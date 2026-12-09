@@ -100,14 +100,15 @@ def published_claims(root):
                 yield name, number, match[1]
 
 
-def inspect_features(root):
+def inspect_features(root, publication=True):
     """Return a serializable summary plus inputs for the trusted behavior runner."""
     report = {"status": "not-configured", "released": 0, "errors": []}
     flags, rows, runner = {}, {}, []
     if not any((root / name).exists() or (root / name).is_symlink() for name in (POLICY, "tools/harness-suite.json")):
         candidate = root / LEDGER
         if (not candidate.is_file() or candidate.resolve() != candidate
-                or "<!-- harness-features -->" not in candidate.read_text(encoding="utf-8-sig")):
+                or not any(marker in candidate.read_text(encoding="utf-8-sig") for marker in
+                           ("<!-- harness-features -->", "<!-- harness-current-release -->"))):
             return report, flags, rows, runner
     try:
         config = read_json(local_file(root, POLICY))
@@ -140,7 +141,10 @@ def inspect_features(root):
             actual = locations.get(key, set())
             if (key in shared or len(actual) > 1) and actual != set(shared.get(key, [])):
                 report["errors"].append(f"{key}: missing or undeclared shared gate source")
-        rows = ledger_rows(local_file(root, LEDGER).read_text(encoding="utf-8-sig"))
+        from feature_evidence import CATALOG, CURRENT, catalog_rows, current_view
+        page = local_file(root, LEDGER).read_text(encoding="utf-8-sig")
+        modern = (root / CATALOG).exists() or (root / CURRENT).exists() or "<!-- harness-current-release -->" in page
+        rows = catalog_rows(root) if modern else ledger_rows(page)
         for key, row in rows.items():
             if row["state"] == "retired":
                 if flags.get(key):
@@ -151,14 +155,28 @@ def inspect_features(root):
                 report["released"] += 1
             if key not in flags:
                 report["errors"].append(f"{key}: missing runtime gate")
-            elif row["state"] == "released" and not flags[key]:
+            elif row["state"] in {"released", "withdrawing"} and not flags[key]:
                 report["errors"].append(f"{key}: released gate is off")
             elif row["state"] == "development" and flags[key]:
                 report["errors"].append(f"{key}: development gate is on in the shipping configuration")
         report["errors"].extend(f"{key}: missing ledger entry" for key in sorted(flags.keys() - rows.keys()))
         for name, number, key in published_claims(root):
-            if rows.get(key, {}).get("state") != "released":
+            if rows.get(key, {}).get("state") not in {"released", "withdrawing"}:
                 report["errors"].append(f"{name}:{number}: {key} is documented as released without a released ledger entry")
+        if modern and publication and not report["errors"]:
+            receipt = read_json(local_file(root, CURRENT))
+            view, reviews = current_view(root, rows, flags, runner, receipt)
+            confirmed = set(receipt["features"]) if receipt else set()
+            report["released"] = len(confirmed)
+            report["awaiting_deployment"] = sorted(key for key in rows if rows[key]["state"] == "released" and key not in confirmed)
+            for name, number, key in published_claims(root):
+                if key not in confirmed:
+                    report["errors"].append(f"{name}:{number}: {key} has no confirmed deployment")
+            report["evidence_reviews"] = reviews
+            if page != view:
+                report["errors"].append("current feature view differs from the confirmed deployment; refresh the view")
+        elif not modern:
+            report["delivery_evidence"] = "legacy inventory; upgrade to verify current release evidence"
     except (ValueError, OSError, RuntimeError) as exc:
         report["errors"].append(str(exc))
     report["status"] = "failed" if report["errors"] else "checked"

@@ -14,21 +14,26 @@ from urllib.parse import quote
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 sys.path.insert(0, str(ASSETS / "project/tools"))
 from check_harness import prose
-from feature_registry import require_capability
+from feature_registry import ledger_rows, require_capability
 
 
 PREVIOUS = {
-    "project/tools/.gitattributes": {"f02065e7b23b8e3b356d440d7080902c6836b9c591836c122a0e85379a0d84a5"},
+    "project/docs/FEATURES.md": {"babc5b0e8c94dded41474c89ae9e5941f0ed1dd140cd4abefa9d0aee03786d53"},
+    "project/tools/feature_registry.py": {"026304b294494ff33ae4de59359a2616b07671f729f0453c89a72be3db2ade62"},
+    "project/tools/.gitattributes": {"db21cf20d07b95dce1a86d28c3c7c701d7081b2155f630885c3fbcb762ea44b2",
+                                     "f02065e7b23b8e3b356d440d7080902c6836b9c591836c122a0e85379a0d84a5"},
     "project/tools/scan_docs.py": {"144bddd3ee68442ef4ac12102a9627edc949fc2f0337a4276dcd95686d686016"},
     "project/tools/harness-suite.json": {"dfd1066d93f28d8ae4776d16d8f35e7fd52e6e4ffce3c906c3609d510277aec7"},
     "project/tools/check_delivery.py": {"bbae24cf5f72abb9061bd56e415aa8d6422905eb7685d3d546485f024951fe76",
                                         "9dde3a18ab9bd0555ccc7958168f91cf7b6f412d792156f5970ada9c33900d64"},
     "project/tools/check_harness.py": {"c6eca7f29099f271e0b638c8c364faa597c17f1f457e271bf553c34ad8457568",
                                        "581c8676ff3bcebb63b7f8f384bd28b8a6bd200fab3f08737659917aca7376cc"},
-    "github-ci.yml": {"a4dabc45faf400f79c4dffd21579435ed1f21e4405328c0a92e5ce90620ea852",
+    "github-ci.yml": {"814c7529d94659f21213e245c27b4163949114b8af16898f7253b2bbe77a6cec",
+                      "a4dabc45faf400f79c4dffd21579435ed1f21e4405328c0a92e5ce90620ea852",
                       "21eff09ace1656d087dfe0bd2a7d454b90bca40d6e8e7f0f18274324cfbd2dc9",
                       "409d72ef81542e47550fcacf17b6bcb878012d23a4e040125e91b0d1c763e430"},
-    "project/AGENTS.md": {"5d340288ca72adf5dde3123c8412b28dcd250465405230e53f344f73fb4b1fd9",
+    "project/AGENTS.md": {"4e0d475595c3caf6d66dac442d85d4fcc65b19032bf0a9b68dc1b3b08125ebf8",
+                          "5d340288ca72adf5dde3123c8412b28dcd250465405230e53f344f73fb4b1fd9",
                           "2d9c1d1aefcb4e225a373e38da2de9975498f3b20b968c12c130aacc95a72a5f",
                           "7a5e6204200f04738b7e1ff6874b7060ac346619335ecc356367d2cf3b2adb46",
                           "6f6462254990d1c72fafe27c0027a5b666afd0669173ac72c751c4bfc4a15e17",
@@ -36,7 +41,8 @@ PREVIOUS = {
     "project/docs/ACCEPTANCE.md": {"c3f94c2cf12aece6df724363304f5255f5575c60af38ec70bbc6c8d016de5519",
                                    "f22282b8f424383085dab600022db2524055ec42aa0d725146430a9bcb8383af",
                                    "3a98ea0ef8cf24cc6beb94a5f977506d9cf3aa1e98e44031a11a916b0696ff4b"},
-    "project/tools/verify_behavior.py": {"bf4a21c2cba6477df3991c74ad501c04029d7fb68690625beafcbff602da095f",
+    "project/tools/verify_behavior.py": {"8e9fab938e24141e255d9432d496ac2a65a9bbca5d8ed1e29880fc97fdc3496b",
+                                         "bf4a21c2cba6477df3991c74ad501c04029d7fb68690625beafcbff602da095f",
                                          "620379bdfdfbe01dd7974ccf5b75d7cac0f65e2a3aa5e2331cac58e331e7eca8",
                                          "da9394e8a92210f3274d825bdfe621a244429a13fb157ebec2726010a0626599",
                                          "d304de31ff680f4c20d7a2e738c8ebe4a544784126be3489e9200ce5f699e9e0",
@@ -74,14 +80,25 @@ def template_files(root, github_ci, upgrade=False, existing_project=None):
                if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc"]
     if not sources:
         raise ValueError(f"missing workflow templates: {template}")
+    legacy_page = root / "docs/FEATURES.md"
+    legacy = None
+    if legacy_page.is_file() and legacy_page.resolve() == legacy_page and not (root / "tools/feature-catalog.json").exists():
+        legacy_bytes = legacy_page.read_bytes()
+        text = legacy_bytes.decode("utf-8-sig")
+        if "<!-- harness-features -->" in text:
+            legacy = ledger_rows(text)
+            backup = root / "docs/FEATURES.legacy.md"
+            if backup.exists() and backup.read_bytes() != legacy_bytes:
+                raise ValueError("existing legacy feature backup differs; preserve both before adopting")
+            sources.insert(0, (template / "docs/FEATURES.md", Path("docs/FEATURES.legacy.md")))
     plan_index = Path("docs/exec-plans/active/README.md")
     upstream_index = Path("docs/plans/active/README.md")
     if (root / upstream_index.parent).is_dir() and not (root / upstream_index).exists():
         sources.append((template / plan_index, upstream_index))
     if github_ci:
         workflows = Path(".github/workflows")
-        legacy = workflows / "project-harness.yml"
-        destination = legacy if (root / legacy).is_file() else workflows / "harnessess.yml"
+        legacy_ci = workflows / "project-harness.yml"
+        destination = legacy_ci if (root / legacy_ci).is_file() else workflows / "harnessess.yml"
         sources.append((ASSETS / "github-ci.yml", destination))
 
     # Check every destination before creating any files. Refuse redirected template paths.
@@ -112,6 +129,12 @@ def template_files(root, github_ci, upgrade=False, existing_project=None):
             config = json.loads(data)
             config["inventory"] = "pending"
             data = (json.dumps(config, indent=2) + "\n").encode()
+        if legacy is not None and relative == Path("tools/feature-catalog.json"):
+            for row in legacy.values():
+                row.update(entry="", method="", surface="")
+            data = (json.dumps(legacy, ensure_ascii=False, indent=2) + "\n").encode()
+        if legacy is not None and relative == Path("docs/FEATURES.legacy.md"):
+            data = legacy_bytes
         status = "create"
         existing = dest.read_bytes() if dest.exists() else None
         if existing is not None:
@@ -119,6 +142,8 @@ def template_files(root, github_ci, upgrade=False, existing_project=None):
             prior = PREVIOUS.get(source.relative_to(ASSETS).as_posix(), set())
             if normalized == data.replace(b"\r\n", b"\n"):
                 status = "keep"
+            elif legacy is not None and relative == Path("docs/FEATURES.md"):
+                status = "upgrade"
             elif upgrade and hashlib.sha256(normalized).hexdigest() in prior:
                 status = "upgrade"
             elif upgrade and relative == Path("AGENTS.md"):

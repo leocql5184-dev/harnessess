@@ -72,7 +72,7 @@ def candidate(name):
     p = PurePosixPath(name)
     return (p.suffix.lower() == ".md" and p.stem.lower() not in PINNED
             and not any(part.startswith(".") or part.casefold() in NON_CONTENT for part in p.parts)
-            and name not in TEMPLATE_DOC_NAMES
+            and name not in TEMPLATE_DOC_NAMES and name != "docs/FEATURES.legacy.md"
             and not name.startswith(tuple(d + "/" for d in (*DESTINATIONS, "docs/generated",
                                                                "docs/exec-plans/changes"))))
 

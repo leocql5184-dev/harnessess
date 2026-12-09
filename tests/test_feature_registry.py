@@ -30,12 +30,21 @@ class FeatureRegistryTest(unittest.TestCase):
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(value, encoding="utf-8")
 
+    def legacy_ledger(self):
+        # Published v1 projects must keep their existing declarations and inline probes readable.
+        for name in ("tools/current-release.json", "tools/feature-catalog.json"):
+            (self.root / name).unlink(missing_ok=True)
+        self.save("docs/FEATURES.md", "# 上线功能清单\n<!-- harness-features -->\n"
+                  "| ID | 功能 | 状态 | 验收脚本 | 开启时的结果 | 关闭时的结果 |\n"
+                  "| --- | --- | --- | --- | --- | --- |\n<!-- /harness-features -->\n")
+
     def test_release_is_checked_by_docs_and_real_entry(self):
         self.cli(SKILL / "scripts/init.py", self.root, "--github-ci")
         ledger = self.root / "docs/FEATURES.md"
         if not ledger.is_file():
             self.fail("initializer omitted the shipped feature ledger")
         self.assertIn("(docs/FEATURES.md)", (self.root / "AGENTS.md").read_text(encoding="utf-8"))
+        self.legacy_ledger()
         ledger.write_text(ledger.read_text(encoding="utf-8").replace("<!-- /harness-features -->",
                           ROW + "<!-- /harness-features -->"), encoding="utf-8")
         self.save("config/feature-gates.json", '{"export": true}')
@@ -65,6 +74,7 @@ class FeatureRegistryTest(unittest.TestCase):
 
     def test_policy_states_release_claims_and_mirrored_sources(self):
         self.cli(SKILL / "scripts/init.py", self.root)
+        self.legacy_ledger()
         file = self.root / "docs/FEATURES.md"
         table = file.read_text(encoding="utf-8")
         row = ROW.replace("released", "development")

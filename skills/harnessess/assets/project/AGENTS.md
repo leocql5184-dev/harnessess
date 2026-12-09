@@ -5,7 +5,7 @@
 | 需要了解的事 | 入口 |
 | --- | --- |
 | 用户、目标、范围、验收 | [产品原则](docs/PRODUCT_SENSE.md) · [产品规格索引](docs/product-specs/index.md) |
-| 已上线的功能、实际开关、开关两态验收 | [上线功能清单](docs/FEATURES.md) |
+| 已上线的功能、实际开关、开关两态验收 | [上线功能清单](docs/FEATURES.md) · [交付与复跑](docs/RELEASES.md) |
 | 代码组织、依赖方向、运行入口 | [架构地图](ARCHITECTURE.md) |
 | 已采用的设计及其理由 | [设计索引](docs/design-docs/index.md) · [设计指南](docs/DESIGN.md) |
 | 界面实现、交互验证 | [前端指南](docs/FRONTEND.md) |

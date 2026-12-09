@@ -4,12 +4,16 @@ on:
   pull_request:
     types: [opened, reopened, synchronize, edited, labeled, unlabeled]
   workflow_dispatch:
+  deployment_status:
 permissions:
   contents: read
   issues: read
   pull-requests: read
 jobs:
   knowledge:
+    if: github.event_name != 'deployment_status'
+    env:
+      HARNESS_EVIDENCE_TARGET: ${{ vars.HARNESS_EVIDENCE_TARGET || 'production' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -45,6 +49,14 @@ jobs:
       - name: Run regression suite and acceptance scenarios
         if: ${{ !cancelled() }}
         run: python tools/verify_behavior.py run
+      - name: Upload observed feature evidence
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: harnessess-feature-evidence
+          path: .harnessess/evidence
+          include-hidden-files: true
+          if-no-files-found: ignore
       - name: Review changes to tests and acceptance
         if: ${{ !cancelled() }}
         env:
@@ -58,3 +70,53 @@ jobs:
             set -o pipefail
             python tools/verify_behavior.py review --base "$BASE" --github-repo "$GITHUB_REPOSITORY" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
+
+  publish-current-features:
+    if: github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' && github.event.deployment.payload.harnessess.run_id
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: harnessess-current-features
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Bind artifact run to a released default-branch revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ github.event.deployment.sha }}
+          RUN_ID: ${{ github.event.deployment.payload.harnessess.run_id }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$RELEASE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          git merge-base --is-ancestor "$RELEASE_SHA" HEAD
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > "$RUNNER_TEMP/feature-run.json"
+          python -c "import json,os; r=json.load(open(os.environ['RUNNER_TEMP']+'/feature-run.json')); assert r['head_sha']==os.environ['RELEASE_SHA'] and r['conclusion']=='success' and r['event']=='push' and r['head_repository']['full_name']==os.environ['GITHUB_REPOSITORY']"
+      - uses: actions/download-artifact@v4
+        with:
+          name: harnessess-feature-evidence
+          run-id: ${{ github.event.deployment.payload.harnessess.run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/feature-candidate
+      - name: Reconcile deployment and inspected visuals
+        run: |
+          python -B -X utf8 tools/verify_behavior.py publish --github-event "$GITHUB_EVENT_PATH" --bundle "$RUNNER_TEMP/feature-candidate"
+          python -B -X utf8 tools/scan_docs.py --repo-root . --ci
+      - name: Save the confirmed inventory
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git add -- docs/FEATURES.md tools/current-release.json
+          if [[ -d docs/evidence/features ]]; then git add -- docs/evidence/features; fi
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Record confirmed feature deployment"
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$BRANCH"

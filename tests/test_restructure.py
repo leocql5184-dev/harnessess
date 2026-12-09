@@ -111,11 +111,20 @@ class RestructureTest(unittest.TestCase):
         audit_file = self.root / "tools/feature-audit.json"
         audit = json.loads(audit_file.read_text(encoding="utf-8"))
         self.write("tools/feature-audit.json", json.dumps(dict(audit, inventory="reviewed", sources=["config/login.json"])))
-        ledger = (self.root / "docs/FEATURES.md").read_text(encoding="utf-8")
-        self.write("docs/FEATURES.md", ledger.replace("<!-- /harness-features -->",
-                   "| login | Login | released | tests/login_probe.py | ok | closed |\n<!-- /harness-features -->"))
-        self.write("tests/login_probe.py", "import os, sys\nfrom pathlib import Path\nsys.path.insert(0, str(Path.cwd()))\n"
-                   "from src.app import login\nprint(login(Path(os.environ['HARNESS_GATE_SNAPSHOT'])))\n")
+        self.write("tools/feature-catalog.json", json.dumps({"login": dict(name="Login",state="released",
+                   probe="tests/login_probe.py",on="ok",off="closed",entry="src.app.login",surface="api",
+                   method="Call login with release configuration and inspect its return value")}))
+        self.write("tests/login_probe.py", "import os, sys, json\nfrom pathlib import Path\nsys.path.insert(0, str(Path.cwd()))\n"
+                   "from src.app import login\nr=login(Path(os.environ['HARNESS_GATE_SNAPSHOT']))\nprint(r)\n"
+                   "(Path(os.environ['HARNESS_EVIDENCE_DIR'])/'trace.json').write_text(json.dumps("
+                   "[{'action':'Call login', 'result':'Response: '+r}]))\n")
+        out = self.temp / "observed"
+        self.run_cmd(sys.executable,"tools/verify_behavior.py","capture","--out",out,"--version","v1","--target","test")
+        idx = json.loads((out / "bundle.json").read_text(encoding="utf-8"))
+        self.write("deploy.json",json.dumps(dict(version="v1",target="test",status="success",
+                   reference="https://example.org/test-deploy/1",features={"login":dict(
+                   idx["features"]["login"],by="fixture reviewer",observed="Login returned the existing account result")})))
+        self.run_cmd(sys.executable,"tools/verify_behavior.py","publish","--deployment","deploy.json","--bundle",out)
         for name, args in [("check_harness", []), ("scan_docs", ["--repo-root", ".", "--ci"]),
                            ("verify_behavior", ["run"]), ("check_delivery", ["ci"])]:
             if name == "check_delivery":

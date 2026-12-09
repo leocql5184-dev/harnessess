@@ -223,6 +223,23 @@
     "command": ["python", "tests/test_feature_registry.py", "FeatureRegistryTest.test_release_is_checked_by_docs_and_real_entry"]
   },
   {
+    "id": "current-release-evidence",
+    "kind": "change",
+    "basis": "用户确认当前清单只收录已发布功能，能打开真实入口证据，开关故障不得隐去条目",
+    "expect": "候选生成后主表保持原样；发布成功后登记功能及证据；开关关闭会报错且保留已发布项",
+    "test": "tests/test_release_evidence.py",
+    "old_failure": "published view has no independent release catalog",
+    "command": [
+      "python",
+      "tests/test_release_evidence.py",
+      "ReleaseEvidenceTest.test_confirmed_release_and_gate_drift"
+    ],
+    "entry": {
+      "via": "项目 capture、publish 与文档 CI",
+      "output_line": "Confirmed release stayed visible when its live gate drifted"
+    }
+  },
+  {
     "id": "preserve-custom-ci",
     "entry": {"via": "scripts/init.py --github-ci", "output_line": "Initialization preserved the customized CI workflow"},
     "kind": "preserve",
