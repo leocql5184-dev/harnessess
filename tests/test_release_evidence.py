@@ -225,6 +225,33 @@ class ReleaseEvidenceTest(unittest.TestCase):
                 self.assertFalse((self.root/"bad/bundle.json").exists())
                 fixture.unlink()
 
+    def test_delivered_recordings_decode_with_distinct_frames(self):
+        self.install_download()
+        catalog = self.read("tools/feature-catalog.json")
+        catalog["export"]["surface"] = "ui-flow"
+        self.save("tools/feature-catalog.json", catalog)
+        with (self.root/"probe.py").open("a", encoding="utf-8") as f:
+            print("p=next(Path('.').glob('trial.*')); (out/('recording'+p.suffix)).write_bytes(p.read_bytes())", file=f)
+            print("(out/'trace.json').write_text(json.dumps([{'action':'Open reports','result':'Reports available'},"
+                  "{'action':'Click download','result':result}]))", file=f)
+        encoder = shutil.which("ffmpeg")
+        if not encoder:
+            try:
+                from imageio_ffmpeg import get_ffmpeg_exe
+            except ImportError:
+                (self.root/"trial.mp4").write_bytes(b"video")
+                self.assertIn("install FFmpeg", self.capture("flow", "candidate", code=1))
+                return
+            encoder = get_ffmpeg_exe()
+        for ext, codec in [("mp4", "libx264"), ("webm", "libvpx-vp9")]:
+            video = self.root/("trial."+ext)
+            subprocess.run([encoder, "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=96x64:rate=4:duration=1",
+                            "-c:v", codec, "-threads", "1", str(video)], check=True)
+            self.capture(ext, "candidate-"+ext)
+            selected = self.read("candidate-"+ext+"/bundle.json")["features"]["export"]["digest"]
+            self.assertEqual((self.root/("candidate-"+ext)/"export"/selected/("recording."+ext)).read_bytes(), video.read_bytes())
+            video.unlink()
+
     def test_populated_legacy_table_keeps_original_and_enters_review(self):
         (self.root / "tools/feature-catalog.json").unlink()
         (self.root / "tools/current-release.json").unlink()

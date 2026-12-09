@@ -88,7 +88,7 @@ def capture(root, out, version, target, selection=(), verify_current=False):
     for key in keys:
         row = rows[key]
         with tempfile.TemporaryDirectory(prefix="feature-observations-") as tmp:
-            base = Path(tmp)
+            base = Path(tmp).resolve(strict=True)
             artifact = base / "record"
             artifact.mkdir()
             states = {}

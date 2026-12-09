@@ -44,7 +44,8 @@ def observe(key, workspace):
                            capture_output=True, encoding="utf-8")
         message = "feature disabled: " + key
         raw = (p.stdout + p.stderr).strip()
-        pretty = " ".join([Path(script).name, *map(str, args)]).replace(str(workspace), "<trial>")
+        label = Path(script).relative_to(package).as_posix() if key == "document-scan" else Path(script).name
+        pretty = " ".join([label, *map(str, args)]).replace(str(workspace), "<trial>")
         if p.returncode and message in raw:
             steps.append(dict(action=pretty, result=message))
             raise Disabled(message)
@@ -71,6 +72,12 @@ def observe(key, workspace):
             assert "(docs/FEATURES.md)" in entry
             steps.append(dict(action="Open AGENTS.md → docs/FEATURES.md",
                               result=(project / "docs/FEATURES.md").read_text(encoding="utf-8").splitlines()[0]))
+            agents = project / "AGENTS.md"
+            agents.write_text(entry + "\nKeep the operations runbook.\n", encoding="utf-8")
+            call(scripts / "init.py", project, "--upgrade", select=lambda t: next(l for l in t.splitlines() if "AGENTS.md" in l))
+            updated = agents.read_text(encoding="utf-8")
+            assert "(docs/FEATURES.md)" in updated and "Keep the operations runbook." in updated
+            steps.append(dict(action="Open upgraded AGENTS.md and read the team rule", result=updated.splitlines()[-1]))
             outcome = "Project navigation installed"
         elif key == "project-restructure":
             save("notes/Login PRD.md", "# Login requirements\nKeep existing accounts.\n")
@@ -129,7 +136,9 @@ def observe(key, workspace):
                 for file in fixture.report_paths:
                     args += ["--report-file", file]
                 out = json.loads(call(docs / "merge_closure_audits.py", *args, select=lambda t:
-                                 "Validated shard reports: " + str(len(json.loads(t)["validated_shard_reports"]))))
+                                 "Validated shard reports: " + str(len(json.loads(t)["validated_shard_reports"])) +
+                                 "; verdict: " + json.loads(t)["verdict"] +
+                                 "; assigned role: " + Path(json.loads(t)["synthesis_dispatch"]["role_file"]).name))
                 assert len(out["validated_shard_reports"]) == len(fixture.report_paths) and out["synthesis_dispatch"]
                 steps[-1]["action"] = "merge_closure_audits.py --audit-manifest manifest.json --report-file <each shard>"
                 outcome = "Shard reports merged for synthesis"
