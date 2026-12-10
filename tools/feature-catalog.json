@@ -122,7 +122,9 @@
       "skills/docs-review/scripts/feature_registry.py",
       "skills/docs-review/scripts/active_features.py",
       "skills/docs-review/scripts/public_claims.py",
-      "skills/docs-review/scripts/evidence_contract.py"
+      "skills/docs-review/scripts/evidence_contract.py",
+      "skills/docs-review/scripts/evidence_work.py",
+      "skills/harnessess/assets/project/tools/evidence_work.py"
     ],
     "surface": "cli",
     "skills": [

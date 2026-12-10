@@ -1,0 +1,37 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-vljayplk\\distribution\\skills\\harnessess\\scripts\\init.py",
+        "<HOME>\\AppData\\Local\\Temp\\hw-vljayplk\\p"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-vljayplk\\p",
+      "exit": 0,
+      "program": "skills/harnessess/scripts/init.py",
+      "stderr": "",
+      "stdout": "create: AGENTS.md\ncreate: ARCHITECTURE.md\ncreate: config/feature-gates.json\ncreate: docs/ACCEPTANCE.md\ncreate: docs/ACCEPTANCE_EVIDENCE.md\ncreate: docs/DEPLOYED_FEATURES.md\ncreate: docs/design-docs/core-beliefs.md\ncreate: docs/design-docs/index.md\ncreate: docs/DESIGN.md\ncreate: docs/evidence/features/.gitattributes\ncreate: docs/exec-plans/active/.gitkeep\ncreate: docs/exec-plans/active/README.md\ncreate: docs/exec-plans/completed/.gitkeep\ncreate: docs/exec-plans/tech-debt-tracker.md\ncreate: docs/FEATURES.md\ncreate: docs/FRONTEND.md\ncreate: docs/generated/db-schema.md\ncreate: docs/PLANS.md\ncreate: docs/product-specs/index.md\ncreate: docs/product-specs/new-user-onboarding.md\ncreate: docs/PRODUCT_SENSE.md\ncreate: docs/QUALITY_SCORE.md\ncreate: docs/references/design-system-reference-llms.txt\ncreate: docs/references/matt-pocock/.gitattributes\ncreate: docs/references/matt-pocock/grill-me.md\ncreate: docs/references/matt-pocock/grilling.md\ncreate: docs/references/matt-pocock/LICENSE.txt\ncreate: docs/references/nixpacks-llms.txt\ncreate: docs/references/uv-llms.txt\ncreate: docs/RELEASES.md\ncreate: docs/RELIABILITY.md\ncreate: docs/SECURITY.md\ncreate: tools/.gitattributes\ncreate: tools/active-evidence.json\ncreate: tools/active_features.py\ncreate: tools/check_delivery.py\ncreate: tools/check_harness.py\ncreate: tools/closing-issues.graphql\ncreate: tools/current-release.json\ncreate: tools/docs-review-LICENSE.txt\ncreate: tools/entry_observation.py\ncreate: tools/evidence_contract.py\ncreate: tools/evidence_work.py\ncreate: tools/feature-audit.json\ncreate: tools/feature-catalog.json\ncreate: tools/feature_evidence.py\ncreate: tools/feature_registry.py\ncreate: tools/grill_me.py\ncreate: tools/harness-suite.json\ncreate: tools/public-claims.json\ncreate: tools/public_claims.py\ncreate: tools/release_features.py\ncreate: tools/scan_docs.py\ncreate: tools/verify_behavior.py\ncreate: tools/workflow-gates.json\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-vljayplk\\distribution\\skills\\harnessess\\scripts\\init.py",
+        "<HOME>\\AppData\\Local\\Temp\\hw-vljayplk\\p",
+        "--upgrade"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-vljayplk\\p",
+      "exit": 0,
+      "program": "skills/harnessess/scripts/init.py",
+      "stderr": "",
+      "stdout": "keep (compare existing): AGENTS.md\nkeep: ARCHITECTURE.md\nkeep: config/feature-gates.json\nkeep: docs/ACCEPTANCE.md\nkeep: docs/ACCEPTANCE_EVIDENCE.md\nkeep: docs/DEPLOYED_FEATURES.md\nkeep: docs/design-docs/core-beliefs.md\nkeep: docs/design-docs/index.md\nkeep: docs/DESIGN.md\nkeep: docs/evidence/features/.gitattributes\nkeep: docs/exec-plans/active/.gitkeep\nkeep: docs/exec-plans/active/README.md\nkeep: docs/exec-plans/completed/.gitkeep\nkeep: docs/exec-plans/tech-debt-tracker.md\nkeep: docs/FEATURES.md\nkeep: docs/FRONTEND.md\nkeep: docs/generated/db-schema.md\nkeep: docs/PLANS.md\nkeep: docs/product-specs/index.md\nkeep: docs/product-specs/new-user-onboarding.md\nkeep: docs/PRODUCT_SENSE.md\nkeep: docs/QUALITY_SCORE.md\nkeep: docs/references/design-system-reference-llms.txt\nkeep: docs/references/matt-pocock/.gitattributes\nkeep: docs/references/matt-pocock/grill-me.md\nkeep: docs/references/matt-pocock/grilling.md\nkeep: docs/references/matt-pocock/LICENSE.txt\nkeep: docs/references/nixpacks-llms.txt\nkeep: docs/references/uv-llms.txt\nkeep: docs/RELEASES.md\nkeep: docs/RELIABILITY.md\nkeep: docs/SECURITY.md\nkeep: tools/.gitattributes\nkeep: tools/active-evidence.json\nkeep: tools/active_features.py\nkeep: tools/check_delivery.py\nkeep: tools/check_harness.py\nkeep: tools/closing-issues.graphql\nkeep: tools/current-release.json\nkeep: tools/docs-review-LICENSE.txt\nkeep: tools/entry_observation.py\nkeep: tools/evidence_contract.py\nkeep: tools/evidence_work.py\nkeep: tools/feature-audit.json\nkeep: tools/feature-catalog.json\nkeep: tools/feature_evidence.py\nkeep: tools/feature_registry.py\nkeep: tools/grill_me.py\nkeep: tools/harness-suite.json\nkeep: tools/public-claims.json\nkeep: tools/public_claims.py\nkeep: tools/release_features.py\nkeep: tools/scan_docs.py\nkeep: tools/verify_behavior.py\nkeep: tools/workflow-gates.json\n"
+    }
+  ],
+  "entry": "init.py → AGENTS.md → 当前激活清单",
+  "state": "on"
+}

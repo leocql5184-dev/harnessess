@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import tempfile
 
-from feature_evidence import (CATALOG, CURRENT, MEDIA, STORE, contract_hash, current_view, digest,
+from feature_evidence import (CATALOG, CURRENT, STORE, contract_hash, current_view, digest,
                               encode, model_request, receipt_fields, validate_record, validate_trace)
 from evidence_contract import import_proof
 from feature_registry import LEDGER, inspect_features, local_file, published_claims, read_json
@@ -73,6 +73,52 @@ def immutable(source, destination):
             raise ValueError(f"immutable evidence collision: {destination}")
 
 
+def prior_model_review(root, key, record, sha, runner):
+    """Trust only reviewed originals still verifiable through a formal repository receipt."""
+    from active_features import INDEX
+    from feature_evidence import accepted_model_review, meaningful, record_requirement
+    for index, active in ((INDEX, True), (CURRENT, False)):
+        if not (root / index).is_file():
+            continue
+        try:
+            pointer = read_json(local_file(root, index)) or {}
+            if not isinstance(pointer, dict):
+                continue
+            identity = (record["version"], record["target"])
+            if active and identity != ("workflow", "active"):
+                continue
+            if not active:
+                receipt_fields(pointer)
+                if identity != (pointer["version"], pointer["target"]):
+                    continue
+            item = (pointer if active else pointer["features"]).get(key, {})
+            if not isinstance(item,dict) or item.get("digest") != sha or not item.get("model_review"):
+                continue
+            if not active and not all(meaningful(item.get(k)) for k in ("by","observed")):
+                continue
+            validate_record(root, f"{STORE}/{key}/{sha}", key, sha, record["definition"],
+                            record["version"], record["target"], runner, root)
+            return accepted_model_review(key, record_requirement(key, record), item, record["files"])
+        except (ValueError, OSError):
+            continue
+    return None
+
+
+def check_artifacts(root, runner, key, record, directory):
+    from verify_behavior import run_test
+    row = record["definition"]
+    assertion = local_file(root, row["artifact_assertion"])
+    checks = {}
+    for state in ("on", "off"):
+        files = {i["file"]:record["files"][i["file"]] for i in record["evidence"]
+                 if i["origin"] == "external" and i["state"] == state}
+        result = run_test([*runner, str(assertion), key, state, str(directory)], root)
+        if not files or result.returncode or json.loads(result.stdout) != dict(observed=row[state], files=files):
+            raise ValueError(f"{key}: artifact assertion failed for {state}: {result.stdout} {result.stderr or ''}")
+        checks[state] = dict(observed=row[state], files=files)
+    return checks
+
+
 def capture(root, out, version, target, selection=(), verify_current=False):
     from verify_behavior import run_test
     report, flags, rows, runner = inspect_features(root, publication=verify_current)
@@ -87,6 +133,7 @@ def capture(root, out, version, target, selection=(), verify_current=False):
         raise ValueError("capture needs a build version and target")
     index = {"version":version, "target":target, "features":{}}
     requests = {}
+    reused = {}
     out.mkdir(parents=True, exist_ok=True)
     out = out.resolve()
     for key in keys:
@@ -145,6 +192,8 @@ def capture(root, out, version, target, selection=(), verify_current=False):
                     http_results.append(response["result"])
                     observed.append(response)
                     retain("http-exchange", exchange)
+                if row["surface"] == "ui":
+                    observed = [dict(step, role="readback") for step in observed]
                 states[state].extend(observed)
                 evidence.extend(import_proof(work, state, artifact, entry))
             if http_results and http_results[0] == http_results[1]:
@@ -152,6 +201,8 @@ def capture(root, out, version, target, selection=(), verify_current=False):
             record = dict(evidence_version=2, evidence=evidence, feature=key, version=version, target=target,
                           definition=row, contract=contract_hash(root,row,runner), states=states,
                           files={p.name:digest(p.read_bytes()) for p in artifact.iterdir()})
+            if "artifact_assertion" in row:
+                record["artifact_checks"] = check_artifacts(root, runner, key, record, artifact)
             raw = encode(record)
             (artifact / "record.json").write_bytes(raw)
             sha = digest(raw)
@@ -160,9 +211,15 @@ def capture(root, out, version, target, selection=(), verify_current=False):
             index["features"][key] = {"digest":sha}
             request = model_request(key, record, sha)
             if request:
-                requests[key] = request
+                review = prior_model_review(root, key, record, sha, runner)
+                if review:
+                    reused[key] = review
+                else:
+                    requests[key] = request
     if requests:
         index["model_requests"] = requests
+    if reused:
+        index["reused_model_reviews"] = reused
     replace(writable(out, "bundle.json"), encode(index))
     print(f"PASS: {2*len(keys)} feature gate observations; candidate evidence: {out / 'bundle.json'}")
     for key in requests:
@@ -204,8 +261,11 @@ def publish(root, deployment, bundle, github_event=None, release_root=None):
     release_report, release_flags, release_rows, release_runner = inspect_features(release, publication=False)
     if release_report["status"] != "checked":
         raise ValueError(f"invalid deployment source: {release_report}")
-    current_view(release, release_rows, release_flags, release_runner, receipt, evidence_root=bundle)
     requests = index.get("model_requests", {})
+    reused = index.get("reused_model_reviews", {})
+    if (not isinstance(requests, dict) or not isinstance(reused, dict)
+            or reused.keys() - receipt["features"].keys() or reused.keys() & requests.keys()):
+        raise ValueError("invalid reused model reviews")
     if not isinstance(requests, dict) or not isinstance(index.get("features"), dict) or requests.keys() - index["features"].keys():
         raise ValueError("invalid model review request index")
     for key, info in receipt["features"].items():
@@ -213,9 +273,22 @@ def publish(root, deployment, bundle, github_event=None, release_root=None):
             raise ValueError(f"{key}: deployment review did not select this captured artifact")
         sha = info["digest"]
         record = read_json(local_file(bundle, f"{key}/{sha}/record.json"))
+        if "artifact_assertion" in release_rows[key]:
+            # Validate the candidate against the deployed registration before selecting any executable.
+            validate_record(bundle, f"{key}/{sha}", key, sha, release_rows[key],
+                            receipt["version"], receipt["target"], release_runner, release)
+            if check_artifacts(release,release_runner,key,record,bundle/key/sha) != record.get("artifact_checks"):
+                raise ValueError(f"{key}: published original failed its registered assertion")
         expected_request = model_request(key, record, sha)
+        if key in reused:
+            review = prior_model_review(root, key, record, sha, release_runner)
+            if not expected_request or not review or review != reused[key]:
+                raise ValueError(f"{key}: model review is not backed by a matching formal receipt")
+            info.setdefault("model_review", review)
+            continue
         if requests.get(key) != expected_request or (key in requests and expected_request is None):
             raise ValueError(f"{key}: model review request differs from the captured criterion or artifacts")
+    current_view(release, release_rows, release_flags, release_runner, receipt, evidence_root=bundle)
     from active_features import active_mode, DEPLOYED
     for name, line, key in ([] if active_mode(root) else published_claims(root)):
         if key not in receipt["features"]:
@@ -282,7 +355,8 @@ def activate(root, judgments=None):
         bundle = Path(temp).resolve()
         prior = read_json(local_file(root, INDEX))
         pending = [key for key in keys if key not in supplied]
-        info = capture(root, bundle, "workflow", "active", pending)["features"] if pending else {}
+        captured = capture(root, bundle, "workflow", "active", pending) if pending else {"features":{}}
+        info = captured["features"]
         for key, review in supplied.items():
             sha = prior.get(key, {}).get("digest")
             prefix = f"{STORE}/{key}/{sha}"
@@ -295,8 +369,8 @@ def activate(root, judgments=None):
             sha = item["digest"]
             record = read_json(local_file(bundle, f"{key}/{sha}/record.json"))
             rule = record_requirement(key, record)
-            if prior.get(key, {}).get("digest") == sha and "model_review" in prior[key]:
-                item["model_review"] = prior[key]["model_review"]
+            if key in captured.get("reused_model_reviews", {}):
+                item["model_review"] = captured["reused_model_reviews"][key]
             if "model_review" in item:
                 accepted_model_review(key, rule, item, record["files"])
             immutable(bundle / key / sha, writable(root, f"{STORE}/{key}/{sha}"))

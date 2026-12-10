@@ -1,0 +1,71 @@
+{
+  "work_item": "按需截图或录屏，清理临时验收产物并复用有效模型结论",
+  "type": "change",
+  "risks": [
+    "prior-promise"
+  ],
+  "features": [
+    "behavior-check",
+    "delivery-check",
+    "document-scan"
+  ],
+  "implementer": "Codex 主会话",
+  "change": [
+    "evidence-retention-media",
+    "evidence-retention-cleanup",
+    "evidence-retention-model"
+  ],
+  "preserve": [
+    "evidence-retention-protection"
+  ],
+  "decisions": [
+    {
+      "decision": "截图足以证明单步结果时接受真实截图或前后对照；顺序或跨步骤反馈属于验收条件时要求连续录屏。命令与后台继续用脚本断言和原始输出。",
+      "file": "docs/product-specs/evidence-retention.md",
+      "quote": "对了哈，我还希望，就是一直开发的话，每一次都录视频什么的太麻烦了，所以，能截图截图，涉及到多步再录视频，然后我想要docreview能清理这些测试结果和过程产物，因为这些不值得沉淀，特别是这一类需要大模型的，你觉得ok吗？",
+      "covers": [
+        "evidence-retention-media"
+      ]
+    },
+    {
+      "decision": "docs-review 可用脚本预览和清理。只移除工作流明确登记、对应任务已结束、没有引用的临时文件。首次验证仅用隔离项目，不批量删除现有仓库历史文件。",
+      "file": "docs/product-specs/evidence-retention.md",
+      "quote": "对了哈，我还希望，就是一直开发的话，每一次都录视频什么的太麻烦了，所以，能截图截图，涉及到多步再录视频，然后我想要docreview能清理这些测试结果和过程产物，因为这些不值得沉淀，特别是这一类需要大模型的，你觉得ok吗？",
+      "covers": [
+        "evidence-retention-cleanup"
+      ]
+    },
+    {
+      "decision": "日常扫描由脚本完成，版本、判据和原始证据均相同时复用已复核结论；任何一项改变则重新验收。模型草稿可清，正式结论和对应原件保留。",
+      "file": "docs/product-specs/evidence-retention.md",
+      "quote": "对了哈，我还希望，就是一直开发的话，每一次都录视频什么的太麻烦了，所以，能截图截图，涉及到多步再录视频，然后我想要docreview能清理这些测试结果和过程产物，因为这些不值得沉淀，特别是这一类需要大模型的，你觉得ok吗？",
+      "covers": [
+        "evidence-retention-model"
+      ]
+    },
+    {
+      "decision": "保护正式交付、当前功能清单引用的证据、未关闭问题的证据、测试脚本与夹具、用户文件及活动任务；无法确定归属或引用时跳过，不删除。",
+      "file": "docs/product-specs/evidence-retention.md",
+      "quote": "对了哈，我还希望，就是一直开发的话，每一次都录视频什么的太麻烦了，所以，能截图截图，涉及到多步再录视频，然后我想要docreview能清理这些测试结果和过程产物，因为这些不值得沉淀，特别是这一类需要大模型的，你觉得ok吗？",
+      "covers": [
+        "evidence-retention-protection"
+      ]
+    }
+  ],
+  "confirmation": {
+    "by": "项目用户",
+    "quote": "确认 1647376ccfd80541",
+    "file": "docs/product-specs/evidence-retention.md",
+    "reference": "本聊天提问框 call_25bb2d10d15c4caeb9687b5d03e17425 的用户答复"
+  },
+  "reviews": {
+    "plan": {
+      "by": "/root/four_checks",
+      "scope": "1647376ccfd80541",
+      "verdict": "pass",
+      "reference": "本聊天独立计划复核",
+      "observed": "独立复跑 preview 命中同一范围。要求执行时重验引用，单步与多步均有正反例，只有同版同判据同原件的正式通过结论可复用。"
+    }
+  },
+  "base": "fb03897ae8b608524a15b26d3d5f0393dfcba6e7"
+}

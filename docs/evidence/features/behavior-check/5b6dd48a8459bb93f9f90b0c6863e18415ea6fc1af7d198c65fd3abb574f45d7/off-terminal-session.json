@@ -1,0 +1,26 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "<HOME>\\AppData\\Local\\Temp\\hw-w0rse80x\\distribution\\skills\\harnessess\\assets\\project\\tools\\verify_behavior.py",
+        "--root",
+        "<HOME>\\AppData\\Local\\Temp\\hw-w0rse80x\\p",
+        "compare",
+        "--base",
+        "9fb3c533064ee49f9063d1db7b6c52c49bd87439",
+        "value"
+      ],
+      "cwd": "<HOME>\\AppData\\Local\\Temp\\hw-w0rse80x\\p",
+      "exit": 1,
+      "program": "skills/harnessess/assets/project/tools/verify_behavior.py",
+      "stderr": "feature disabled: behavior-check\n",
+      "stdout": ""
+    }
+  ],
+  "entry": "verify_behavior.py compare、capture、publish → 当前发布页",
+  "state": "off"
+}

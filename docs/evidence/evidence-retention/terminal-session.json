@@ -1,0 +1,127 @@
+{
+  "receipt": "evidence-retention.json",
+  "base": "fb03897ae8b608524a15b26d3d5f0393dfcba6e7",
+  "commands": {
+    "evidence-retention-media": {
+      "before": [
+        {
+          "argv": [
+            "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+            "-B",
+            "tests/test_evidence_retention.py",
+            "media"
+          ],
+          "cwd": "<HOME>\\AppData\\Local\\Temp\\harnessess-base-lqi1yap2\\baseline",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "F\n======================================================================\nFAIL: test_media (__main__.RetentionTest.test_media)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<HOME>\\AppData\\Local\\Temp\\harnessess-base-lqi1yap2\\baseline\\tests\\test_evidence_retention.py\", line 62, in test_media\n    self.fail(\"single-step screenshot policy is missing\")\nAssertionError: single-step screenshot policy is missing\n\n----------------------------------------------------------------------\nRan 1 test in 1.251s\n\nFAILED (failures=1)\n"
+        }
+      ],
+      "after": [
+        {
+          "argv": [
+            "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+            "-B",
+            "tests/test_evidence_retention.py",
+            "media"
+          ],
+          "cwd": "<HOME>\\.codex\\worktrees\\evidence-retention\\harnessess",
+          "exit": 0,
+          "stdout": "single-step screenshots accepted; multi-step and unspecified journeys rejected without recording\n",
+          "stderr": ".\n----------------------------------------------------------------------\nRan 1 test in 6.091s\n\nOK\n"
+        }
+      ]
+    },
+    "evidence-retention-cleanup": {
+      "before": [
+        {
+          "argv": [
+            "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+            "-B",
+            "tests/test_evidence_retention.py",
+            "cleanup"
+          ],
+          "cwd": "<HOME>\\AppData\\Local\\Temp\\harnessess-base-lqi1yap2\\baseline",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "F\n======================================================================\nFAIL: test_cleanup (__main__.RetentionTest.test_cleanup)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<HOME>\\AppData\\Local\\Temp\\harnessess-base-lqi1yap2\\baseline\\tests\\test_evidence_retention.py\", line 135, in test_cleanup\n    f=self.allocate(\"fixed\",\"model-draft\",standalone=True)\n      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<HOME>\\AppData\\Local\\Temp\\harnessess-base-lqi1yap2\\baseline\\tests\\test_evidence_retention.py\", line 129, in allocate\n    self.fail(\"registered work allocation is missing\")\nAssertionError: registered work allocation is missing\n\n----------------------------------------------------------------------\nRan 1 test in 0.433s\n\nFAILED (failures=1)\n"
+        }
+      ],
+      "after": [
+        {
+          "argv": [
+            "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+            "-B",
+            "tests/test_evidence_retention.py",
+            "cleanup"
+          ],
+          "cwd": "<HOME>\\.codex\\worktrees\\evidence-retention\\harnessess",
+          "exit": 0,
+          "stdout": "preview retained the sealed model draft; apply removed exactly one owned file; repeat removed none\n",
+          "stderr": ".\n----------------------------------------------------------------------\nRan 1 test in 1.594s\n\nOK\n"
+        }
+      ]
+    },
+    "evidence-retention-model": {
+      "before": [
+        {
+          "argv": [
+            "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+            "-B",
+            "tests/test_evidence_retention.py",
+            "model"
+          ],
+          "cwd": "<HOME>\\AppData\\Local\\Temp\\harnessess-base-lqi1yap2\\baseline",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "F\n======================================================================\nFAIL: test_model (__main__.RetentionTest.test_model)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<HOME>\\AppData\\Local\\Temp\\harnessess-base-lqi1yap2\\baseline\\tests\\test_evidence_retention.py\", line 190, in test_model\n    self.fail(\"review reuse at capture is missing\")\nAssertionError: review reuse at capture is missing\n\n----------------------------------------------------------------------\nRan 1 test in 0.306s\n\nFAILED (failures=1)\n"
+        }
+      ],
+      "after": [
+        {
+          "argv": [
+            "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+            "-B",
+            "tests/test_evidence_retention.py",
+            "model"
+          ],
+          "cwd": "<HOME>\\.codex\\worktrees\\evidence-retention\\harnessess",
+          "exit": 0,
+          "stdout": "identical formal review reused; changes and failed reviews reopened; pixel assertion verified originals without a model\n",
+          "stderr": ".\n----------------------------------------------------------------------\nRan 1 test in 8.454s\n\nOK\n"
+        }
+      ]
+    },
+    "evidence-retention-protection": {
+      "before": [
+        {
+          "argv": [
+            "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+            "-B",
+            "tests/test_evidence_retention.py",
+            "protection"
+          ],
+          "cwd": "<HOME>\\AppData\\Local\\Temp\\harnessess-base-lqi1yap2\\baseline",
+          "exit": 0,
+          "stdout": "existing user file retained\n",
+          "stderr": ".\n----------------------------------------------------------------------\nRan 1 test in 0.405s\n\nOK\n"
+        }
+      ],
+      "after": [
+        {
+          "argv": [
+            "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+            "-B",
+            "tests/test_evidence_retention.py",
+            "protection"
+          ],
+          "cwd": "<HOME>\\.codex\\worktrees\\evidence-retention\\harnessess",
+          "exit": 0,
+          "stdout": "kept active, modified, referenced, unregistered and user files, including references added after preview\n",
+          "stderr": ".\n----------------------------------------------------------------------\nRan 1 test in 3.345s\n\nOK\n"
+        }
+      ]
+    }
+  },
+  "artifacts": {}
+}

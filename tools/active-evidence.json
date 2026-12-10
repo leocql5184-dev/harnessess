@@ -1,15 +1,15 @@
 {
   "behavior-check": {
-    "digest": "3dd36500182cc31ec4e00697976dc538311b8dbb700af2bdc96caa0d189a2891"
+    "digest": "5b6dd48a8459bb93f9f90b0c6863e18415ea6fc1af7d198c65fd3abb574f45d7"
   },
   "delivery-check": {
-    "digest": "53de6b7cea23d35fbb80e8ec1e613af58de1c56f278057546156fd5644010a28"
+    "digest": "d17d9491b74d08a41a61a579c63d986a4336007dd20eca4654c5ea820488672f"
   },
   "docs-closure": {
     "digest": "f93e531923cf092718d5cdc410f6a8ad81d14157989e1b36d2b5f7af5db24123"
   },
   "document-scan": {
-    "digest": "ce6f8cd03b607ab4ce3c8ec6bf41f021eb1225418961dcc3bd072cccd0de097c"
+    "digest": "5a2fbb302020732d5f527c95c501abd851a5ee6558ebd72d7c4186251b5abcab"
   },
   "grill-me": {
     "digest": "2c93ad5bce3d1901b554597fd79b3d9d6e35cba8d1975992fffda93db08a317b"
@@ -21,7 +21,7 @@
     "digest": "fbac366e437e984fc0cdd61232dcf27547e4293e76154889b67e41a9eca4567a"
   },
   "project-init": {
-    "digest": "bd405f42cc3fe7a66ad883af91fe55db78c4e08c46d8b86b4b0cb149396ea3f7"
+    "digest": "8f95dfc14c2cf0eeed82174670a36f97c05b27268cf1d0e19a66b780abd98fb7"
   },
   "project-restructure": {
     "digest": "b0574491d3f4cd7140db166ee8fcb5c4af56bd1d64cf913288b448ded2b8692f"

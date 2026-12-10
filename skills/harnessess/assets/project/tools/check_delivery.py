@@ -151,12 +151,15 @@ def review_scope(root, receipt, data, risks, selected, mode):
 
 
 def verify_cases(root, receipt, data, selected, base):
-    from evidence_contract import portable, verify_delivery_artifacts
+    from evidence_contract import portable, require_ui_media, verify_delivery_artifacts
     from release_features import replace, writable
     records = data.get("acceptance_artifacts", {})
     if not isinstance(records, dict) or records.keys() - selected.keys():
         raise ValueError("acceptance_artifacts must refer to scenarios in this delivery")
     attachments = {}
+    rules = data.get('evidence', {})
+    if not isinstance(rules, dict) or rules.keys() - selected.keys():
+        raise ValueError('evidence must refer to scenarios in this delivery')
     sessions = {}
     automated = {}
     target = writable(root, ".harnessess/deliveries/" + receipt.stem + ".json")
@@ -167,6 +170,18 @@ def verify_cases(root, receipt, data, selected, base):
             via = row.get("entry", {}).get("via") or row.get("manual")
             if via and not any(item["entry"] == via for item in attachments[key]):
                 raise ValueError(f"{key}: attachment does not match the acceptance entry: {via}")
+
+        rule = rules.get(key, {})
+        if not isinstance(rule, dict):
+            raise ValueError(f"{key}: invalid evidence rule")
+        for field in ("surface","interaction","comparison"):
+            if field in row and field in rule and row[field] != rule[field]:
+                raise ValueError(f"{key}: evidence conflicts with the registered {field}")
+        intent = dict(row, **rule)
+        if intent.get("surface") in ("ui","ui-flow") or intent.get("comparison") is True:
+            via = row.get("entry", {}).get("via") or row.get("manual")
+            items = [a for a in attachments.get(key,[]) if not via or a["entry"] == via]
+            require_ui_media(intent,items,key)
 
         if "manual" in row:
             evidence = data.get("manual_evidence", {})
@@ -183,9 +198,12 @@ def verify_cases(root, receipt, data, selected, base):
         for feature in data["features"]:
             row = rows.get(feature, {})
             if row.get("surface") in {"ui", "ui-flow"}:
-                kinds = {item["kind"] for items in attachments.values() for item in items if item["entry"] == row["entry"]}
-                if "recording" not in kinds and not (row.get("interaction") == "static" and row["surface"] == "ui" and "screenshot" in kinds):
-                    raise ValueError(f"{feature}: attach a real recording at the registered UI entry")
+                matching = [[item for item in items if item["entry"] == row["entry"]] for items in attachments.values()]
+                relevant = [items for items in matching if items]
+                if not relevant:
+                    raise ValueError(f"{feature}: attach a real screenshot or recording at the registered UI entry")
+                for items in relevant:
+                    require_ui_media(row,items,feature)
     if not automated:
         print("MANUAL ONLY: no automated evidence for this delivery")
     elif base:

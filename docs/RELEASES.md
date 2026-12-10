@@ -8,7 +8,7 @@
 
 在 tools/feature-catalog.json 用功能 ID 登记 name、state、probe、on、off、entry、method、surface。surface 可为 ui、ui-flow、cli、api 或 job。inputs 可列出直接影响功能的仓库文件，发布校验会把其内容、测试脚本、方法和执行器一并绑定到候选记录。运行时始终读取 tools/feature-audit.json 的 sources 所指向的业务配置。development 为 false，released 为 true，retired 允许关闭或移除。用户从 UI、API、任务队列等多个入口进入时，让测试实际操作承诺覆盖的入口。
 
-验收探针在 HARNESS_GATE_SNAPSHOT 指定的隔离配置下运行，在 HARNESS_EVIDENCE_DIR 提供 trace.json 和实际原件。原件选择、proof.json 字段、开关两态和外部审读见[12 种验收证据](ACCEPTANCE_EVIDENCE.md)。CLI 保留命令及原始输出；HTTP 保存实际请求和响应。交互式界面须录到最终结果。
+验收探针在 HARNESS_GATE_SNAPSHOT 指定的隔离配置下运行，在 HARNESS_EVIDENCE_DIR 提供 trace.json 和实际原件。原件选择、proof.json 字段、开关两态和外部审读见[12 种验收证据](ACCEPTANCE_EVIDENCE.md)。CLI 保留命令及原始输出；HTTP 保存实际请求和响应。可见的单步结果可截图，多步操作需录到最终结果。
 
 从项目根运行：
 
@@ -91,3 +91,5 @@ previous 的算法为对旧回执按 UTF-8、sort_keys=True、ensure_ascii=False
 ## 证据怎样审查
 
 文档扫描和 docs-review 只读核对清单、运行开关、发布来源、文件摘要、交付形式和审读记录。完整审查打开媒体，检查方法是否绕开用户入口以及动作与最终结果是否同框或能连续追踪。可解析的图像只能证明文件类型有效。旧发布的实现证据保留版本，新候选方法的变化会出现在审查结果。change 与 preserve 场景继续运行，保护功能细节与历史承诺。
+
+脚本可验证的原件优先运行自动断言。版本、目标、判据和证据相同的正式模型结论可复用。候选包在 reused_model_reviews 中列出复用项。详见[验收证据规则](ACCEPTANCE_EVIDENCE.md)。

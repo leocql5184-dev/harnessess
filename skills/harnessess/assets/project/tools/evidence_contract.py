@@ -1,5 +1,4 @@
 """Acceptance artifacts. Producers write proof.json inside each isolated gate run."""
-import json
 import re
 import shlex
 from pathlib import Path
@@ -16,6 +15,21 @@ FORMS = {
 }
 NATIVE = {"terminal-session", "http-exchange", "state-readback"}
 FORMAT = {"recording": {".gif", ".webm", ".mp4"}, "screenshot": {".png", ".jpg", ".jpeg"}}
+
+def screenshot_suffices(definition):
+    # Existing journeys without an explicit classification retain their recording requirement.
+    return definition.get("surface") == "ui" and definition.get("interaction") in ("static", "single-step")
+
+def require_ui_media(definition, items, label):
+    kinds = {item["kind"] for item in items}
+    required = "screenshot" if screenshot_suffices(definition) else "recording"
+    if "recording" not in kinds and required not in kinds:
+        raise ValueError(f"{label}: UI requires a {required} of the real operation")
+    if definition.get("comparison") is True:
+        phases = {phase:{item["sha256"] for item in items if item["kind"] in FORMAT and item.get("phase") == phase}
+                  for phase in ("before","after")}
+        if not all(phases.values()) or not phases["before"].isdisjoint(phases["after"]):
+            raise ValueError(f"{label}: comparison needs distinct before and after originals")
 
 def words(value):
     return isinstance(value, str) and bool(value.strip()) and value.strip().lower() not in {"pass", "ok", "todo"}
@@ -70,6 +84,9 @@ def validate(root, prefix, record, decode=None):
     native_results = {}
     for state in ("on","off"):
         current = [r for r in rows if r.get("state") == state]
+        if (screenshot_suffices(definition) and
+                sum(step.get("role") not in ("setup", "readback") for step in record["states"][state]) > 1):
+            raise ValueError(f"{state}: screenshot evidence contains multiple user actions; register a multi-step recording")
         if not current:
             raise ValueError(f"{state}: missing evidence at the product entry")
         kinds = set()
@@ -116,9 +133,7 @@ def validate(root, prefix, record, decode=None):
                 raise ValueError("unrecognized capture source")
             kinds.add(kind)
         if definition["surface"].startswith("ui"):
-            required = "screenshot" if definition["surface"] == "ui" and definition.get("interaction") == "static" else "recording"
-            if required not in kinds and not (required == "screenshot" and "recording" in kinds):
-                raise ValueError(f"{state}: UI requires a {required} of the real operation")
+            require_ui_media(definition,[dict(row,sha256=files[row["file"]]) for row in current],state)
         if kinds == {"comparison"}:
             raise ValueError("comparison requires underlying original observations")
         for row in current:

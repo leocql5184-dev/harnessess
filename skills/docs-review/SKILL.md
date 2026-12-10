@@ -10,7 +10,7 @@ description: >-
 
 # Docs Review
 
-验收材料只采用[12 种真实证据](references/acceptance-evidence.md)。从本次操作追到最终结果。交互功能打开连续录屏，外部附件逐份核对来源与观察；缺失或无关的材料保留待审。
+验收材料只采用[12 种真实证据](references/acceptance-evidence.md)。审查 Computer Use 采集的截图、录屏或可回放轨迹时，核对目标窗口、实际入口、动作和最终反馈。单步结果核对截图或前后对照，需要观察多步反馈时核对连续录屏。看到结果与预期冲突就记录验收失败并保留原件。缺失关键画面或只运行了底层函数时，界面保留待验收。
 
 
 Run the manually triggered fact-reconciliation macro loop that complements incremental
@@ -21,11 +21,15 @@ Run the manually triggered fact-reconciliation macro loop that complements incre
 
 ## 逐项审查当前发布证据
 
-在已接入项目读取扫描结果的 `feature_audit.evidence_reviews`。逐项打开当前页、验收脚本和列出的图像、录屏或终端实录，按发布目标、版本、功能 ID 和内容摘要核对同一次交付。在每个功能上回答三件事：用户从哪里进入，哪个操作真正调用了该入口，画面或结果里的哪一个细节证明承诺已兑现。多步恢复要看到保存及恢复出的原待办；页面功能从用户界面触发。只出现按钮、绿色测试图标、布尔打印或空列表时，把未被证明的承诺列为待修。截图通过格式检查仍需打开看内容。
+在已接入项目读取扫描结果的 `feature_audit.evidence_reviews`。先用脚本验证当前页、验收脚本及正式证据的版本和指纹。无变化且已有正式通过结论的项复用观察，只为有新判断的项打开原件，按发布目标、版本、功能 ID 和内容摘要核对同一次交付。在每个功能上回答三件事：用户从哪里进入，哪个操作真正调用了该入口，画面或结果里的哪一个细节证明承诺已兑现。多步恢复要看到保存及恢复出的原待办；页面功能从用户界面触发。只出现按钮、绿色测试图标、布尔打印或空列表时，把未被证明的承诺列为待修。截图通过格式检查仍需打开看内容。
 
-先看 evidence_reviews 中的 acceptance_mode。script 的功能验收来自可复跑断言；独立审读继续核对实录能否证明入口已接通。script-plus-model 还需对照 model_check 的原因和判据、model_review 的模型标识与具体观察，打开其引用的附件。候选包列出的 model_requests 只分派脚本无法稳定断言的部分。脚本报错要先修脚本或实现。模型独立判断 pass、fail 或 uncertain 并准确引用实际候选摘要，证据不足时保留待审。
+先看 evidence_reviews 中的 acceptance_mode。script 的功能验收来自可复跑断言；独立审读继续核对实录能否证明入口已接通。script-plus-model 需对照 model_check 的原因和判据、model_review 的模型标识与具体观察。正式回执及所引原件均匹配时复用结论，无需再次调用模型。候选包列出的 model_requests 只分派脚本无法稳定断言的部分。脚本报错要先修脚本或实现。模型独立判断 pass、fail 或 uncertain 并准确引用实际候选摘要，证据不足时保留待审。
 
 候选审查可以直接读取 `capture` 生成的 bundle.json 和对应 record.json。独立审读通过后按实际摘要填写发布回执的 digest、by、observed；结果需指出画面或终端里具体出现的事实。失败意见随功能 ID 返回，保留旧的已发布记录。遇到 candidate_method_changed，分别报告在用版本的证据和候选方法的变更。确定性扫描运行在每次研发 CI，完整技能审查沿下方既有调用、批准与交接流程执行。
+
+## 清理临时验收产物
+
+收到 `$docs-review cleanup` 时运行 `scripts/scan_docs.py --repo-root <project> --cleanup preview`，报告可清、保留及原因。收到明确的执行请求（如 `$docs-review cleanup apply`）时运行同一入口的 `--cleanup apply`，返回实际清理清单。普通扫描和 CI 只读。仅处理验收指南中已登记、已完成且没有引用的临时工作文件。
 
 ## Invocation and mode gate
 

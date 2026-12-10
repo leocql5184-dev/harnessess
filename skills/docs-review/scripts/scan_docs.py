@@ -1757,6 +1757,10 @@ def build_parser() -> argparse.ArgumentParser:
         "--scope", help="Optional repo- or docs-relative Markdown file/directory scope"
     )
     parser.add_argument("--ci", action="store_true", help="fail only for deterministic documentation regressions")
+    work = parser.add_mutually_exclusive_group()
+    work.add_argument("--allocate-work", nargs=2, metavar=("TASK","KIND"), help="create and register an empty temporary output")
+    work.add_argument("--finish-work", metavar="TASK", help="seal this completed task's temporary outputs")
+    work.add_argument("--cleanup", choices=("preview","apply"), help="inspect or clean registered finished, unreferenced work files")
     return parser
 
 
@@ -1771,6 +1775,23 @@ def ci_report(payload: dict[str, Any]) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> int:
     try:
         args = build_parser().parse_args(argv)
+        if args.allocate_work or args.finish_work or args.cleanup:
+            from evidence_work import run
+            if args.ci or args.scope:
+                raise ValueError("temporary work commands are separate from read-only docs review/CI")
+            import sqlite3
+            import subprocess
+            try:
+                if args.allocate_work:
+                    result = run(args.repo_root, "allocate", *args.allocate_work)
+                elif args.finish_work:
+                    result = run(args.repo_root, "finish", args.finish_work)
+                else:
+                    result = run(args.repo_root, args.cleanup)
+            except (sqlite3.Error, subprocess.SubprocessError) as exc:
+                raise ValueError(f"temporary artifact check failed: {exc}") from exc
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
         payload = scan_docs(args.repo_root, args.docs_root, args.scope)
         if args.ci:
             payload = ci_report(payload)

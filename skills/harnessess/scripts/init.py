@@ -95,6 +95,21 @@ for path, signature in {
     PREVIOUS.setdefault(path, set()).add(signature)
 
 
+# Previous public templates for evidence-retention upgrades.
+for path, signature in {
+    "project/docs/ACCEPTANCE.md": "14fd20d7524c6fbebf40db83d4176fa22020552efa5991e9addbc719c35b209a",
+    "project/docs/ACCEPTANCE_EVIDENCE.md": "77ee4678a677ac38b5fe771d09e478118fb3c2fa4a55bdd6f6896c9ffbba969d",
+    "project/docs/FRONTEND.md": "7e55c7dd3bb6848ca29a20dc892a1bab07e04ad17c86682d0b5d84b0efc00aa7",
+    "project/docs/RELEASES.md": "f696092539c52dfa34e5ce76c9413c77ac14c4d891c16ba185b6694b64f5c283",
+    "project/tools/check_delivery.py": "60a8650c90095e3a57a5429fe803fdd90f5e44b4012c749e715e03ccdf98c4d7",
+    "project/tools/evidence_contract.py": "5ef09bafdbfd697e3f1cccc02464d37bc2897830fb7b597fc4dd759446ee4f04",
+    "project/tools/feature_evidence.py": "93d441d22d7b726d3666b8b6c86afcd52867782ef9c29e914243e4763d038d46",
+    "project/tools/release_features.py": "615499747c3326efd7c6260dd89c35f69533b160177f48aa58fec4e45ea77aba",
+    "project/tools/scan_docs.py": "58492e63e87bc6f7899ae3159073406953ee9681424906a53b03106363d2d830"
+}.items():
+    PREVIOUS.setdefault(path, set()).add(signature)
+
+
 def refresh_navigation(existing, template, prior):
     # Only edit our released block. Preserve all surrounding bytes, including BOM and CRLF.
     title = re.escape("## harnessess 项目导航".encode())

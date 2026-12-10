@@ -4,10 +4,9 @@ import hashlib
 import html
 import json
 import re
-from pathlib import Path
 from urllib.parse import quote, urlsplit
 
-from feature_registry import KEY, LEDGER, local_file, read_json
+from feature_registry import KEY, local_file, read_json
 
 CATALOG = "tools/feature-catalog.json"
 CURRENT = "tools/current-release.json"
@@ -42,6 +41,14 @@ def model_requirement(key, row):
 def record_requirement(key, record):
     rule = model_requirement(key, record["definition"])
     external = [item for item in record.get("evidence", []) if item.get("origin") == "external"]
+    if record["definition"].get("artifact_assertion"):
+        checks = record.get("artifact_checks", {})
+        for state in ("on", "off"):
+            hashes = {item["file"]:record["files"][item["file"]] for item in external if item["state"] == state}
+            if not hashes or checks.get(state) != dict(observed=record["definition"][state], files=hashes):
+                raise ValueError(f"{key}: missing or mismatched artifact assertion for {state}")
+        if not rule:
+            return None
     if external:
         rule = dict(rule or {"reason":"文件解码无法确认实际操作和最终结果。",
                              "criterion":"逐份打开原件，核对真实入口、操作、开关两态和最终结果。"})
@@ -100,7 +107,8 @@ def catalog_rows(root):
         programs = row.get("entry_programs", [])
         if not isinstance(programs, list) or not all(isinstance(p, str) for p in programs):
             raise ValueError(f"{key}: entry_programs must list repository commands")
-        for path in [row["probe"], *paths, *programs]:
+        assertions = [row["artifact_assertion"]] if "artifact_assertion" in row else []
+        for path in [row["probe"], *paths, *programs, *assertions]:
             local_file(root, path)
     return rows
 
@@ -108,7 +116,8 @@ def catalog_rows(root):
 def contract_hash(root, row, runner):
     fields = {k: v for k, v in row.items() if k != "state"}
     files = {p: digest(local_file(root, p).read_bytes().replace(b"\r\n", b"\n"))
-             for p in [row["probe"], *row.get("inputs", []), *row.get("entry_programs", [])]}
+             for p in [row["probe"], *row.get("inputs", []), *row.get("entry_programs", []),
+                       *([row["artifact_assertion"]] if "artifact_assertion" in row else [])]}
     return digest(encode([fields, files, runner]))
 
 

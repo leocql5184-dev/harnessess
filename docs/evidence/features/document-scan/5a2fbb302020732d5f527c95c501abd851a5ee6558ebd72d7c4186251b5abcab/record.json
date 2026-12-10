@@ -1,0 +1,108 @@
+{
+  "contract": "9b3723571d51f7870ebeb41bd8279fe27485c8ecaa2344f95a541817be48cef9",
+  "definition": {
+    "cli_contains": {
+      "off": "feature disabled: document-scan",
+      "on": "ci_blocking"
+    },
+    "entry": "独立和内置 scan_docs.py --ci",
+    "entry_programs": [
+      "skills/docs-review/scripts/scan_docs.py",
+      "skills/harnessess/assets/project/tools/scan_docs.py"
+    ],
+    "inputs": [
+      "skills/docs-review/scripts/scan_docs.py",
+      "skills/docs-review/scripts/feature_evidence.py",
+      "skills/docs-review/scripts/feature_registry.py",
+      "skills/docs-review/scripts/active_features.py",
+      "skills/docs-review/scripts/public_claims.py",
+      "skills/docs-review/scripts/evidence_contract.py",
+      "skills/docs-review/scripts/evidence_work.py",
+      "skills/harnessess/assets/project/tools/evidence_work.py"
+    ],
+    "method": "将归档计划列为在做并纠正，再开启未登记的导出开关，核对两个扫描器的诊断。",
+    "name": "文档审查、上线对账与文档 CI",
+    "off": "feature disabled: document-scan",
+    "on": "Archived plan caught and corrected",
+    "probe": "tests/probe_workflow.py",
+    "skills": [
+      "docs-review"
+    ],
+    "state": "released",
+    "surface": "cli"
+  },
+  "evidence": [
+    {
+      "entry": "独立和内置 scan_docs.py --ci",
+      "file": "on-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "on"
+    },
+    {
+      "entry": "独立和内置 scan_docs.py --ci",
+      "file": "off-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "off"
+    }
+  ],
+  "evidence_version": 2,
+  "feature": "document-scan",
+  "files": {
+    "off-terminal-session.json": "42737de6e990f3724bb6849345ec58a0d778159a19b486c6d6a9f7cc9bcba629",
+    "on-terminal-session.json": "29f115dd4423928c59f0680b1ae12af5b69e913337d24a613ab2a411a809b0d6"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "skills/docs-review/scripts/scan_docs.py --repo-root <trial>\\p --ci",
+        "result": "feature disabled: document-scan"
+      },
+      {
+        "action": "skills/harnessess/assets/project/tools/scan_docs.py --repo-root <trial>\\p --ci",
+        "result": "feature disabled: document-scan"
+      },
+      {
+        "action": "Run skills/docs-review/scripts/scan_docs.py",
+        "result": "exit 2"
+      },
+      {
+        "action": "Run skills/harnessess/assets/project/tools/scan_docs.py",
+        "result": "exit 2"
+      }
+    ],
+    "on": [
+      {
+        "action": "skills/docs-review/scripts/scan_docs.py --repo-root <trial>\\p --ci",
+        "result": "archived_plan_listed_as_active"
+      },
+      {
+        "action": "skills/harnessess/assets/project/tools/scan_docs.py --repo-root <trial>\\p --ci",
+        "result": "archived_plan_listed_as_active"
+      },
+      {
+        "action": "skills/docs-review/scripts/scan_docs.py --repo-root <trial>\\p --ci",
+        "result": "{'advisory': 0, 'blocking': 0}"
+      },
+      {
+        "action": "skills/docs-review/scripts/scan_docs.py --repo-root <trial>\\p --ci",
+        "result": "export: missing ledger entry"
+      },
+      {
+        "action": "skills/harnessess/assets/project/tools/scan_docs.py --repo-root <trial>\\p --ci",
+        "result": "export: missing ledger entry"
+      },
+      {
+        "action": "Run skills/docs-review/scripts/scan_docs.py",
+        "result": "exit 1, 0, 1"
+      },
+      {
+        "action": "Run skills/harnessess/assets/project/tools/scan_docs.py",
+        "result": "exit 1, 1"
+      }
+    ]
+  },
+  "target": "active",
+  "version": "workflow"
+}

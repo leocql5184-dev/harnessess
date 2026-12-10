@@ -1,0 +1,70 @@
+{
+  "contract": "f3e5527f14f00ece9537c8d1028dd4d733a1af6050fb8062826a2f58ecf84473",
+  "definition": {
+    "cli_contains": {
+      "off": "feature disabled: delivery-check",
+      "on": "current=0"
+    },
+    "entry": "check_delivery.py verify 核验当次修复收据",
+    "entry_programs": [
+      "skills/harnessess/assets/project/tools/check_delivery.py"
+    ],
+    "inputs": [
+      "skills/harnessess/assets/project/tools/check_delivery.py",
+      "skills/harnessess/assets/project/tools/evidence_contract.py"
+    ],
+    "method": "为实际修复创建关联收据，重放历史失败并核对修复后的输出。",
+    "name": "变更交付及修复证据验证",
+    "off": "feature disabled: delivery-check",
+    "on": "Fix receipt verified",
+    "probe": "tests/probe_workflow.py",
+    "state": "released",
+    "surface": "cli"
+  },
+  "evidence": [
+    {
+      "entry": "check_delivery.py verify 核验当次修复收据",
+      "file": "on-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "on"
+    },
+    {
+      "entry": "check_delivery.py verify 核验当次修复收据",
+      "file": "off-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "off"
+    }
+  ],
+  "evidence_version": 2,
+  "feature": "delivery-check",
+  "files": {
+    "off-terminal-session.json": "c7f68de8cf42d35a600eef157c840a9df9c5d9793f9e20dab88feee959d91502",
+    "on-terminal-session.json": "0d66b8c8f89c25caadd6472e43b085a61685d6d11901a7b43b800344ae092212"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "check_delivery.py --root <trial>\\p verify docs/exec-plans/changes/export.json",
+        "result": "feature disabled: delivery-check"
+      },
+      {
+        "action": "Run skills/harnessess/assets/project/tools/check_delivery.py",
+        "result": "exit 1"
+      }
+    ],
+    "on": [
+      {
+        "action": "check_delivery.py --root <trial>\\p verify docs/exec-plans/changes/export.json",
+        "result": "RUN ('python', 'test_value.py')\nRUN ('python', 'test_value.py')\nOBSERVED value via from app import value: Export returned 1\nvalue baseline(b7d1d368e4)=1 current=0\nDelivery session: <trial>\\p\\.harnessess\\deliveries\\export.json"
+      },
+      {
+        "action": "Run skills/harnessess/assets/project/tools/check_delivery.py",
+        "result": "exit 0"
+      }
+    ]
+  },
+  "target": "active",
+  "version": "workflow"
+}
