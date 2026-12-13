@@ -168,9 +168,10 @@ class RestructureTest(unittest.TestCase):
         self.assertEqual(self.migrate("--apply")["ci"], "native")
         self.assertFalse((self.root / ".github").exists())
         custom = self.write(".github/workflows/harnessess.yml", "# Custom workflow\n")
+        original = custom.read_bytes()
         plan = self.migrate("--apply", "--ci", "github")
         self.assertIn(".github/workflows/harnessess.yml", plan["compare_existing"])
-        self.assertEqual(custom.read_bytes(), b"# Custom workflow\n")
+        self.assertEqual(custom.read_bytes(), original)
 
     def test_directory_navigation_survives_fresh_checkout(self):
         self.write("AGENTS.md", "# Team\n[All specs](requirements/)\n[Handbook](handbook/)\n")

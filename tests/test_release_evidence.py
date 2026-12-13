@@ -283,7 +283,12 @@ class ReleaseEvidenceTest(unittest.TestCase):
         (self.root/"api.py").write_text("def download(enabled): return 'download refused'\n", encoding="utf-8")
         self.assertTrue(self.read("config/feature-gates.json")["export"])
         self.assertIn("export on: expected", self.cli("tools/verify_behavior.py", "run", code=1))
-        self.assertFalse((self.root/".harnessess/evidence/bundle.json").exists())
+        # The latest failure is retained for inspection, but cannot stand in for a candidate.
+        failed = self.read(".harnessess/evidence/bundle.json")
+        self.assertEqual(failed["review_status"], "failed")
+        self.assertNotIn("export", failed["features"])
+        self.assertEqual(failed["results"]["export"]["status"], "failed")
+        self.assertIn("download refused",failed["results"]["export"]["error"])
 
     def test_candidate_must_match_the_method_and_ui_medium(self):
         self.install_download()
@@ -389,6 +394,17 @@ class ReleaseEvidenceTest(unittest.TestCase):
             ids = re.findall(r"^\| ([a-z-]+) \| \d+\.",policy.read_text(encoding="utf-8"),re.M)
             self.assertEqual(len(ids),12)
             self.assertEqual(set(ids),approved)
+            self.assertIn("Computer Use", policy.read_text(encoding="utf-8"))
+        # The same collection guidance must reach a project through its shipped initializer.
+        deployed = self.root / "docs/ACCEPTANCE_EVIDENCE.md"
+        current = deployed.read_text(encoding="utf-8")
+        prior = (ROOT/"tests/fixtures/acceptance-evidence-before-computer-use.md").read_text(encoding="utf8")
+        deployed.write_text(prior, encoding="utf-8")
+        self.cli(SKILL / "scripts/init.py", self.root, "--upgrade")
+        self.assertEqual(deployed.read_text(encoding="utf-8"), current)
+        deployed.write_text(prior + "\nTeam capture rules\n", encoding="utf-8")
+        self.cli(SKILL / "scripts/init.py", self.root, "--upgrade")
+        self.assertEqual(deployed.read_text(encoding="utf-8"), prior + "\nTeam capture rules\n")
         embedded = (ROOT/"skills/docs-review/scripts/evidence_contract.py").read_text(encoding="utf-8")
         self.assertEqual(embedded,(SKILL/"assets/project/tools/evidence_contract.py").read_text(encoding="utf-8"))
         self.install_download()

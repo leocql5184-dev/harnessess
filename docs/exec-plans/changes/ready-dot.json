@@ -1,0 +1,127 @@
+{
+  "work_item": "让已启用且等待下一步的圆点显示淡紫色",
+  "implementer": "Codex 主会话",
+  "type": "bugfix",
+  "base": "1f5eed148a23dbbed8045e6554814db4eea9ebc7",
+  "features": [
+    "desktop-indicator"
+  ],
+  "change": [
+    "indicator-ready-lavender"
+  ],
+  "scope_card": "docs/evidence/changes/ready-dot/indicator-ready-lavender/scope.json",
+  "scope_note": "Git 基线早于桌面组件。基线复跑的诊断为桌面入口缺失。另附这台机器实际安装的旧版截图与录屏，分别记录其不显色和此前绿色的就绪状态。",
+  "acceptance_artifacts": {
+    "indicator-ready-lavender": [
+      {
+        "file": "docs/evidence/changes/ready-dot/indicator-ready-lavender/before.gif",
+        "sha256": "c8c8ba9566cb504527796273d11d7a64abc22ec218b2babce0f0ea53e9c14858",
+        "observed": "旧版录屏在 5.56 秒显示就绪提示，当时的圆心为 #189763。",
+        "kind": "recording",
+        "source": "本机真实 Windows Codex 工具栏的原始屏幕像素",
+        "entry": "Windows 桌面启动 indicator.ps1，在当前 Codex 输入框旁悬停圆点",
+        "action": "在同一聊天依次标记活动阶段并悬停读取结果。",
+        "recorder": "tests/record_indicator.ps1 和 tests/record_indicator.py",
+        "review": {
+          "by": "/root/lamp_review",
+          "digest": "c8c8ba9566cb504527796273d11d7a64abc22ec218b2babce0f0ea53e9c14858",
+          "observed": "旧版录屏在 5.56 秒显示就绪提示，当时的圆心为 #189763。"
+        }
+      },
+      {
+        "file": "docs/evidence/changes/ready-dot/indicator-ready-lavender/after.gif",
+        "sha256": "0c3f3cfbb0f32d96ad47cdc39e05a5ef8de0a93c1b09984b926acc7c90cd7c79",
+        "observed": "实录中就绪为 #C4A7E7，等你确认为 #189763，再次就绪恢复淡紫色；相同工具栏始终可见。",
+        "kind": "recording",
+        "source": "本机真实 Windows Codex 工具栏的原始屏幕像素",
+        "entry": "Windows 桌面启动 indicator.ps1，在当前 Codex 输入框旁悬停圆点",
+        "action": "在同一聊天依次标记活动阶段并悬停读取结果。",
+        "recorder": "tests/record_indicator.ps1 和 tests/record_indicator.py",
+        "review": {
+          "by": "/root/lamp_review",
+          "digest": "0c3f3cfbb0f32d96ad47cdc39e05a5ef8de0a93c1b09984b926acc7c90cd7c79",
+          "observed": "实录中就绪为 #C4A7E7，等你确认为 #189763，再次就绪恢复淡紫色；相同工具栏始终可见。"
+        }
+      },
+      {
+        "file": "docs/evidence/changes/ready-dot/indicator-ready-lavender/before.png",
+        "sha256": "0d1535282341235ddb7724b6d5765fccb4c56b827ddeacabcb3a56a6bfcb989a",
+        "observed": "旧版同样的就绪提示下，目标圆心及周围为白色 #FFFFFF。",
+        "kind": "screenshot",
+        "source": "本机真实 Windows Codex 工具栏的原始屏幕像素",
+        "entry": "Windows 桌面启动 indicator.ps1，在当前 Codex 输入框旁悬停圆点",
+        "action": "在已启用的聊天悬停，拍摄就绪状态。",
+        "recorder": "tests/capture_indicator_color.py",
+        "review": {
+          "by": "/root/lamp_review",
+          "digest": "0d1535282341235ddb7724b6d5765fccb4c56b827ddeacabcb3a56a6bfcb989a",
+          "observed": "旧版同样的就绪提示下，目标圆心及周围为白色 #FFFFFF。"
+        }
+      },
+      {
+        "file": "docs/evidence/changes/ready-dot/indicator-ready-lavender/after.png",
+        "sha256": "14d2ea265f9af810ab40e146066b9618081806e01196e716f49455ae9fa05f42",
+        "observed": "同一位置圆心为 #C4A7E7；黑色提示框及文案与修改前逐像素一致。",
+        "kind": "screenshot",
+        "source": "本机真实 Windows Codex 工具栏的原始屏幕像素",
+        "entry": "Windows 桌面启动 indicator.ps1，在当前 Codex 输入框旁悬停圆点",
+        "action": "在已启用的聊天悬停，拍摄就绪状态。",
+        "recorder": "tests/capture_indicator_color.py",
+        "review": {
+          "by": "/root/lamp_review",
+          "digest": "14d2ea265f9af810ab40e146066b9618081806e01196e716f49455ae9fa05f42",
+          "observed": "同一位置圆心为 #C4A7E7；黑色提示框及文案与修改前逐像素一致。"
+        }
+      },
+      {
+        "file": "docs/evidence/changes/ready-dot/indicator-ready-lavender/off.gif",
+        "sha256": "e2f236396837707c098b0575914bef5b463489ffba2906455646606d29b9c792",
+        "observed": "关闭组件后圆点与提示框消失，模型名及灰环仍可见；恢复组件后相同的淡紫色圆点重新出现。",
+        "kind": "recording",
+        "source": "本机真实 Windows Codex 工具栏的原始屏幕像素",
+        "entry": "Windows 桌面启动 indicator.ps1，在当前 Codex 输入框旁悬停圆点",
+        "action": "固定同一工具栏录制关闭和恢复桌面组件。",
+        "recorder": "tests/record_indicator.ps1 和 tests/record_indicator.py",
+        "review": {
+          "by": "/root/lamp_review",
+          "digest": "e2f236396837707c098b0575914bef5b463489ffba2906455646606d29b9c792",
+          "observed": "关闭组件后圆点与提示框消失，模型名及灰环仍可见；恢复组件后相同的淡紫色圆点重新出现。"
+        }
+      }
+    ]
+  },
+  "evidence": {
+    "indicator-ready-lavender": {
+      "surface": "ui-flow",
+      "before": {
+        "file": "docs/evidence/changes/ready-dot/indicator-ready-lavender/before.gif",
+        "sha256": "c8c8ba9566cb504527796273d11d7a64abc22ec218b2babce0f0ea53e9c14858",
+        "observed": "旧版录屏在 5.56 秒显示就绪提示，当时的圆心为 #189763。"
+      },
+      "after": {
+        "file": "docs/evidence/changes/ready-dot/indicator-ready-lavender/after.gif",
+        "sha256": "0c3f3cfbb0f32d96ad47cdc39e05a5ef8de0a93c1b09984b926acc7c90cd7c79",
+        "observed": "实录中就绪为 #C4A7E7，等你确认为 #189763，再次就绪恢复淡紫色；相同工具栏始终可见。"
+      },
+      "visual_review": {
+        "by": "/root/lamp_review",
+        "reference": "2026-12-10 本聊天独立审读原始屏幕截图与逐帧颜色",
+        "criterion": "就绪为 #C4A7E7，其他每个阶段的颜色与提示文字保持原值。",
+        "verdict": "pass",
+        "before": "c8c8ba9566cb504527796273d11d7a64abc22ec218b2babce0f0ea53e9c14858",
+        "after": "0c3f3cfbb0f32d96ad47cdc39e05a5ef8de0a93c1b09984b926acc7c90cd7c79",
+        "observed": "实录中就绪为 #C4A7E7，等你确认为 #189763，再次就绪恢复淡紫色；相同工具栏始终可见。"
+      }
+    }
+  },
+  "reviews": {
+    "implementation": {
+      "by": "/root/pr_impl",
+      "scope": "4d76c3b310be3c66",
+      "implementation": "4d76c3b310be3c668a647a1c5449bba3bf8c8938e41d05a4c4c656e24d826abd",
+      "reference": "2026-12-13 PR 独立实现复核 /root/pr_impl，基于 main 1f5eed1 的 15 份交付记录",
+      "verdict": "pass",
+      "observed": "独立复算暂存区和工作树摘要一致。核对 indicator-ready-lavender 基线退出 1、当前退出 0。"
+    }
+  }
+}

@@ -74,7 +74,7 @@ def scan_stream(stream, tokens, found):
     return True
 
 
-def references(root, folder, db, names):
+def references(root, folder, db, names, *, protect_links=False):
     """Scan project files once per cleanup. Opaque aliases/read errors leave files in place."""
     tokens = {n.split(".")[0].encode(): n for n in names}
     found = set()
@@ -92,6 +92,8 @@ def references(root, folder, db, names):
                 dirs.remove(name)
             elif path.is_symlink() or getattr(path, "is_junction", lambda: False)():
                 dirs.remove(name)
+                if protect_links:
+                    return None
                 if path.resolve().is_relative_to(folder) or folder.is_relative_to(path.resolve()) or path.relative_to(root).parts[0] == "docs":
                     return None
         for name in files:
@@ -99,6 +101,8 @@ def references(root, folder, db, names):
             if parent == folder and (path == db or name in {db.name+s for s in ("-journal","-wal","-shm")}):
                 continue
             if path.is_symlink():
+                if protect_links:
+                    return None
                 target = path.resolve()
                 if target.parent == folder:
                     found.add(target.name)

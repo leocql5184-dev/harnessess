@@ -1,0 +1,6 @@
+interface:
+  display_name: "he · 结束 harnessess"
+  short_description: "结束当前聊天的 harnessess 研发工作流，并继续普通聊天。"
+  default_prompt: "用 $he 结束当前聊天的 harnessess 工作流。"
+policy:
+  allow_implicit_invocation: false

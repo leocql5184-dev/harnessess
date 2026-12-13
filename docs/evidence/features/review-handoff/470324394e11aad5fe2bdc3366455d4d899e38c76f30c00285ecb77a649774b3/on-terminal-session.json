@@ -1,0 +1,69 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\hw-_l09kjgw\\distribution\\skills\\docs-review\\scripts\\review_checkpoint.py",
+        "--repo-root",
+        "D:\\harnessess\\tmp\\hw-_l09kjgw\\p",
+        "--store",
+        "D:\\harnessess\\tmp\\hw-_l09kjgw\\store",
+        "save",
+        "export",
+        "--plan",
+        "D:\\harnessess\\tmp\\hw-_l09kjgw\\p\\plan.json",
+        "--progress",
+        "D:\\harnessess\\tmp\\hw-_l09kjgw\\p\\progress.json"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\hw-_l09kjgw\\p",
+      "exit": 0,
+      "program": "skills/docs-review/scripts/review_checkpoint.py",
+      "stderr": "",
+      "stdout": "{\n  \"checkpoint\": \"D:\\\\harnessess\\\\tmp\\\\hw-_l09kjgw\\\\store\\\\85cf469a699c18028e680a74f1adcfd3\\\\review-export\\\\00000001\",\n  \"revision\": 1,\n  \"stage\": \"planning\"\n}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\hw-_l09kjgw\\distribution\\skills\\docs-review\\scripts\\review_checkpoint.py",
+        "--repo-root",
+        "D:\\harnessess\\tmp\\hw-_l09kjgw\\p",
+        "--store",
+        "D:\\harnessess\\tmp\\hw-_l09kjgw\\store",
+        "list"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\hw-_l09kjgw\\p",
+      "exit": 0,
+      "program": "skills/docs-review/scripts/review_checkpoint.py",
+      "stderr": "",
+      "stdout": "{\n  \"reviews\": [\n    \"export\"\n  ]\n}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\hw-_l09kjgw\\distribution\\skills\\docs-review\\scripts\\review_checkpoint.py",
+        "--repo-root",
+        "D:\\harnessess\\tmp\\hw-_l09kjgw\\p",
+        "--store",
+        "D:\\harnessess\\tmp\\hw-_l09kjgw\\store",
+        "resume",
+        "export"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\hw-_l09kjgw\\p",
+      "exit": 0,
+      "program": "skills/docs-review/scripts/review_checkpoint.py",
+      "stderr": "",
+      "stdout": "{\n  \"action\": \"planning\",\n  \"feature_audit\": {\n    \"status\": \"checked\",\n    \"released\": 0,\n    \"errors\": [],\n    \"deployment_reviews\": [],\n    \"active\": 0,\n    \"evidence_reviews\": [],\n    \"pending_evidence\": []\n  },\n  \"recorded_stage\": \"planning\",\n  \"revision\": 1,\n  \"progress\": {\n    \"stage\": \"planning\",\n    \"next\": \"Verify the export contract\",\n    \"pending\": [\n      \"Owner to confirm scope\"\n    ]\n  },\n  \"approved_files\": [],\n  \"plan_file\": \"D:\\\\harnessess\\\\tmp\\\\hw-_l09kjgw\\\\store\\\\85cf469a699c18028e680a74f1adcfd3\\\\review-export\\\\00000001\\\\plan.json\",\n  \"artifacts\": [],\n  \"changed_paths\": [],\n  \"affected_claims\": {},\n  \"unmapped_changes\": [],\n  \"scanner_changed\": false,\n  \"pre_apply_findings\": [],\n  \"input_errors\": []\n}\n"
+    }
+  ],
+  "entry": "review_checkpoint.py save → list → resume",
+  "state": "on"
+}

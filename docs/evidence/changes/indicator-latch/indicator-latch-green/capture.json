@@ -1,0 +1,31 @@
+{
+  "source": "2026-12-10，中文 Windows Codex 实际输入框。本机已注册的聊天钩子接收脚本提交的 /h 和 /he 事件，圆点、悬停文字及鼠标来自真实桌面。",
+  "recorder": "tests/record_indicator.ps1 与 tests/record_indicator.py，屏幕像素取色、Windows UI Automation、GIF 录屏。",
+  "sources": {
+    "skills/harnessess/scripts/desktop/Indicator.cs": "c82f136cca5fdc637c857f47184f4f84c7f8d70eca5fc0f47b29b142705757f8",
+    "skills/harnessess/scripts/desktop/indicator.ps1": "0665426347feda06b1046802c710ff49a616113f30a204e57da5f035707f38c0",
+    "skills/harnessess/scripts/desktop/monitor.py": "9b9e5ae6883638f883abbe559dd1b0999274b14a97c885332b2f1a18067b6d08",
+    "skills/harnessess/scripts/desktop/activity.py": "33510af246342036053c9971a9a9f889873bb3c0eda1f34545a5291b35e5175e",
+    "skills/harnessess/scripts/desktop/workflow-gates.json": "f1538f063b2619a1bfba91c9a43a99f601ef216b76cea737df2313719c2e016c",
+    "skills/harnessess/scripts/chat_switch.py": "da24f0364caa91e992400a7101a72144a4b46132f316c2fa6e9922d7ce57797a",
+    "skills/harnessess/scripts/chat-switch-gates.json": "a7b7a02999901ec25d69bc14e7808f9cfb9a6a58b75a5032388b1f6d97351441"
+  },
+  "before": {
+    "file": "before.gif",
+    "sha256": "5b40a75832c42afca54aa87ebdb06b0d8026fdcee1ce7ffb307343b1217a261d",
+    "action": "旧版中开启本聊天工作流，报告实施和本轮完成，悬停并采样圆心。",
+    "observed": "实施为 #189763。本轮完成后两次取色均为 #A0A5A9，聊天开关仍处于启用。"
+  },
+  "on": {
+    "file": "after.gif",
+    "sha256": "f76e2cfdfa14ab3f5527e425ab1c5774b5c538fdc972766999d5a19a2044c7d7",
+    "action": "从已安装的钩子开启工作流，悬停查看实施、完成和等待。结束后重新开启，再切换聊天并切回。",
+    "observed": "实施、任务完成后空闲以及等待确认均为 #189763。/he 后为 #A0A5A9，再次 /h 后恢复绿色。另一聊天显示未启用，切回保持绿色；黑色提示框在圆点上方 9 个屏幕像素。"
+  },
+  "off": {
+    "file": "off.gif",
+    "sha256": "53069797afc9a274f13025cf94d361c73aab680775f3360fb7c685f34a1a7536",
+    "action": "先悬停已开启的圆点，调用 indicator.ps1 的 Disable 并观察工具栏。",
+    "observed": "圆点与提示框一起消失，原生上下文圆环仍可见。录制完成后恢复当前聊天和圆点。"
+  }
+}

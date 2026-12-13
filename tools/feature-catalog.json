@@ -1,4 +1,32 @@
 {
+  "chat-switch": {
+    "skills": ["h", "he"],
+    "name": "/h 启动、/he 结束 harnessess 研发工作流",
+    "state": "released",
+    "surface": "cli",
+    "entry": "Codex 提示钩子 chat_switch.py 与 h、he 技能的 menu_switch.py",
+    "method": "执行提示钩子及两个菜单技能的命令，读取同一聊天后续轮次、另一聊天和关闭功能开关后的实际输出。",
+    "probe": "tests/test_chat_switch.py",
+    "entry_programs": ["skills/harnessess/scripts/chat_switch.py", "skills/harnessess/scripts/menu_switch.py"],
+    "inputs": ["skills/harnessess/scripts/scope_gate.py", "skills/harnessess/scripts/scope_shell.py", "skills/harnessess/scripts/shell_scope_probe.py", "skills/harnessess/scripts/workflow_activity.py", "skills/h/SKILL.md", "skills/h/agents/openai.yaml", "skills/he/SKILL.md", "skills/he/agents/openai.yaml", "skills/harnessess/assets/prompts/h.md", "skills/harnessess/assets/prompts/he.md"],
+    "on": "Chat control responds to /h and /he",
+    "off": "Chat control gate suppresses both commands",
+    "cli_contains": {"on":"The user enabled","off":"{}"}
+  },
+  "desktop-indicator": {
+    "name": "Windows 圆点的工作流状态与监视器读回",
+    "state": "development",
+    "surface": "cli",
+    "probe": "tests/probe_desktop_indicator.py",
+    "entry": "workflow_activity.py events → monitor.py --inspect",
+    "method": "在隔离聊天执行开关、范围评估和真实子进程，核对 SQLite、命令退出码与桌面协议。屏幕像素和悬停不能从协议推断。",
+    "on": "圆点监视器读取正确的聊天阶段、颜色和文字",
+    "off": "监视器关闭时无显示回复，核心仍记录真实命令结果",
+    "inputs": ["skills/harnessess/scripts/chat_switch.py", "skills/harnessess/scripts/desktop/activity.py", "skills/harnessess/scripts/desktop/indicator.ps1", "skills/harnessess/scripts/desktop/Indicator.cs", "tests/test_desktop_indicator.py"],
+    "depends_on_gates": ["chat-switch"],
+    "entry_programs": ["skills/harnessess/scripts/workflow_activity.py", "skills/harnessess/scripts/desktop/monitor.py"],
+    "cli_contains": {"on":"\"stage\": \"verify\"", "off":"\"enabled\": false"}
+  },
   "project-init": {
     "name": "初始化及升级项目知识库",
     "state": "released",
@@ -8,7 +36,8 @@
     "entry": "init.py → AGENTS.md → 当前激活清单",
     "method": "初始化空项目，从根导航打开清单，再升级并读取保留的团队规则。",
     "inputs": [
-      "skills/harnessess/scripts/init.py"
+      "skills/harnessess/scripts/init.py",
+      "skills/harnessess/assets/github-ci.yml"
     ],
     "surface": "cli",
     "skills": [
@@ -68,10 +97,12 @@
     "probe": "tests/probe_workflow.py",
     "on": "Broken baseline and working export verified",
     "off": "feature disabled: behavior-check",
-    "entry": "verify_behavior.py compare、capture、publish → 当前发布页",
+    "entry": "verify_behavior.py compare、兼容转交 capture、publish → 当前发布页",
     "method": "比较两个 Git 版本的导出结果，然后采集双态证据，用演练回执发布到测试项目的清单。",
     "inputs": [
       "skills/harnessess/assets/project/tools/verify_behavior.py",
+      "skills/harnessess/assets/project/tools/gate_runtime.py",
+      "skills/harnessess/assets/project/tools/bug_regression.py",
       "skills/harnessess/assets/project/tools/release_features.py",
       "skills/harnessess/assets/project/tools/feature_evidence.py",
       "skills/harnessess/assets/project/tools/entry_observation.py",
@@ -93,10 +124,16 @@
     "probe": "tests/probe_workflow.py",
     "on": "Fix receipt verified",
     "off": "feature disabled: delivery-check",
-    "entry": "check_delivery.py verify 核验当次修复收据",
-    "method": "为实际修复创建关联收据，重放历史失败并核对修复后的输出。",
+    "entry": "check_delivery.py preview、plan、verify、status",
+    "method": "重放修复前后的导出结果，从交付报告打开实测附件，拦截缺少决定来源的计划并查询发布状态。",
     "inputs": [
       "skills/harnessess/assets/project/tools/check_delivery.py",
+      "skills/harnessess/assets/project/tools/bug_regression.py",
+      "skills/harnessess/assets/project/tools/delivery_alignment.py",
+        "skills/harnessess/assets/project/tools/delivery_memory.py",
+      "skills/harnessess/assets/project/tools/delivery_evidence.py",
+      "skills/harnessess/assets/project/tools/delivery_status.py",
+        "skills/harnessess/assets/project/tools/installation_check.py",
       "skills/harnessess/assets/project/tools/evidence_contract.py"
     ],
     "surface": "cli",
@@ -114,17 +151,28 @@
     "probe": "tests/probe_workflow.py",
     "on": "Archived plan caught and corrected",
     "off": "feature disabled: document-scan",
-    "entry": "独立和内置 scan_docs.py --ci",
-    "method": "将归档计划列为在做并纠正，再开启未登记的导出开关，核对两个扫描器的诊断。",
+    "entry": "独立及项目内 scan_docs.py --ci 和 review_gates.py run",
+    "method": "核对只读扫描对归档计划和未登记开关的诊断，实跑两份审查入口，关闭时两种命令都应拒绝运行。",
     "inputs": [
       "skills/docs-review/scripts/scan_docs.py",
+      "skills/docs-review/scripts/review_gates.py",
+      "skills/docs-review/scripts/scenario_review.py",
+      "skills/docs-review/scripts/review_storage.py",
+      "skills/harnessess/assets/project/tools/scenario_review.py",
+      "skills/harnessess/assets/project/tools/review_storage.py",
+      "skills/docs-review/scripts/gate_mutations.py",
+      "skills/docs-review/scripts/gate_runtime.py",
+      "skills/docs-review/scripts/release_features.py",
+      "skills/docs-review/scripts/entry_observation.py",
+      "skills/harnessess/assets/project/tools/gate_mutations.py",
+      "skills/harnessess/assets/project/tools/gate_runtime.py",
       "skills/docs-review/scripts/feature_evidence.py",
       "skills/docs-review/scripts/feature_registry.py",
       "skills/docs-review/scripts/active_features.py",
       "skills/docs-review/scripts/public_claims.py",
-      "skills/docs-review/scripts/evidence_contract.py",
-      "skills/docs-review/scripts/evidence_work.py",
-      "skills/harnessess/assets/project/tools/evidence_work.py"
+        "skills/docs-review/scripts/evidence_work.py",
+        "skills/harnessess/assets/project/tools/evidence_work.py",
+      "skills/docs-review/scripts/evidence_contract.py"
     ],
     "surface": "cli",
     "skills": [
@@ -132,7 +180,9 @@
     ],
     "entry_programs": [
       "skills/docs-review/scripts/scan_docs.py",
-      "skills/harnessess/assets/project/tools/scan_docs.py"
+      "skills/harnessess/assets/project/tools/scan_docs.py",
+      "skills/docs-review/scripts/review_gates.py",
+      "skills/harnessess/assets/project/tools/review_gates.py"
     ],
     "cli_contains": {
       "on": "ci_blocking",
@@ -202,16 +252,38 @@
   "grill-me": {
     "name": "Grill Me 原版访谈分派",
     "state": "released",
-    "probe": "tests/probe_workflow.py",
+    "probe": "tests/probe_grill_me.py",
     "surface": "cli",
     "entry": "harnessess → tools/grill_me.py → Matt 的原版访谈",
-    "method": "从工作流分派入口读取原版指令并核对全文；只验证到分派，访谈质量由实际对话确认。",
+    "method": "核对点名、分级、插话等入口的分派结果与原版全文，关闭后逐条确认被拒绝。访谈质量由实际对话确认。",
     "on": "Original interview dispatched",
     "off": "feature disabled: grill-me",
     "inputs": [
       "skills/harnessess/assets/project/tools/grill_me.py",
+      "skills/harnessess/assets/project/tools/feature_registry.py",
       "skills/harnessess/assets/project/docs/references/matt-pocock/grilling.md"
     ],
+    "mutations": {
+      "file": "skills/harnessess/assets/project/tools/grill_me.py",
+      "find": "require_capability(\"grill-me\")",
+      "cases": {
+        "always-on": {
+          "replace": "pass",
+          "state": "off",
+          "diagnostic": "grill-me: default dispatched while disabled"
+        },
+        "always-off": {
+          "replace": "raise ValueError(\"feature disabled: grill-me\")",
+          "state": "on",
+          "diagnostic": "grill-me: default blocked while enabled"
+        },
+        "large-bypass": {
+          "replace": "if args.event != \"large\": require_capability(\"grill-me\")",
+          "state": "off",
+          "diagnostic": "grill-me: large dispatched while disabled"
+        }
+      }
+    },
     "entry_programs": [
       "skills/harnessess/assets/project/tools/grill_me.py"
     ],

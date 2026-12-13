@@ -1,0 +1,22 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\hw-_rffcpp3\\distribution\\tools\\check_history.py",
+        "--root",
+        "D:\\harnessess\\tmp\\hw-_rffcpp3\\p"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\hw-_rffcpp3\\p",
+      "exit": 0,
+      "program": "tools/check_history.py",
+      "stderr": "",
+      "stdout": "RUN ('python', 'test_value.py')\nRUN ('python', 'test_value.py')\nOBSERVED value via from app import value: Export returned 1\nvalue baseline(a2827ac199)=1 current=0\nBUGFIX value 已登记，待常规套件实跑 {\"test\": \"test_value.py\", \"command\": [\"python\", \"test_value.py\"], \"spec\": \"docs/product-specs/value.md\", \"suite\": \"python tools/verify_behavior.py run\", \"status\": \"pending\", \"label\": \"已登记，待常规套件实跑\"}\nDelivery session: D:\\harnessess\\tmp\\harnessess-delivery-r4roygr5\\delivered\\.harnessess\\deliveries\\export.json\nIndependent reviews: 0 (small)\nDelivery evidence: D:\\harnessess\\tmp\\harnessess-delivery-r4roygr5\\delivered\\.harnessess\\deliveries\\66e296a01ead2f320582.html\nReplayed docs/exec-plans/completed/receipts/export.json at delivered commit c9c6974c44357f598d5b76143525919d05b9e16d\nVerified 1 retrospective receipt(s)\n"
+    }
+  ],
+  "entry": "check_history.py 重放历史修复",
+  "state": "on"
+}

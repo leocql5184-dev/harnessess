@@ -25,6 +25,8 @@
 
 ### 选择证据与复用审查
 
+日常修改完成后按场景执行增量验收。用户点名验收时，运行 `python tools/review_gates.py run --feature ID` 重测该功能所有场景。完整 docs-review 在有执行授权时运行 `python tools/review_gates.py run --full`，普通只读扫描不触发实测。展示本轮 `.harnessess/evidence/index.html` 和能直接核实结果的真实日志、请求、截图或录屏。让用户无需相信文字结论也能独立判断。禁止用绘图、离屏渲染、模拟界面、单独的通过标志或历史原件冒充本轮操作。每个场景只保留最新一组当前结果，待验、失败、中断如实报告。
+
 日常开发先跑回归脚本。UI 功能登记中，单步结果写 `surface: ui`、`interaction: single-step`；静态布局仍可用 `static`。只验可见状态时可以交一张截图，验前后变化时两张在相同条件下采集。交付场景需要前后对照时，在规格场景或收据的 evidence 规则写 `comparison: true`。在该场景的 acceptance_artifacts 原件分别标记 `phase: before` 和 `phase: after`，并记录对应观察；两份原件的摘要须不同。若顺序、中间反馈或跨步骤状态是验收条件，用 `ui-flow` 或 `interaction: multi-step` 并录下完整过程。未分类的旧交互仍要求录屏。涉及开关时继续分别验证 on、off。轨迹中的环境准备和自动读回可分别标记为 role=setup 和 role=readback。两次实际用户操作仍须按多步登记。
 
 候选需要对原件做确定性判断时，可在功能登记写 `artifact_assertion` 为项目验收脚本的相对路径。采集器用探针的同一解释器执行该脚本，依次传入功能 ID、on 或 off、附件目录。脚本须打开当态每份外部原件，按业务预期断言结果，输出单个 JSON 对象，包含 observed（登记的当态结果原文）和 files（当态附件文件名到 SHA-256 的映射）。脚本失败阻止交付。需要额外视觉判断时仍登记 model_check。没有独立脚本覆盖的原件继续待审。日常 docs-review 用脚本检查指纹、正式回执和判据，不重新派发已通过的同版、同目标、同方法及同一批原件的复核；变化、缺件、失败或待审均不能算通过。新的代码改动由回归脚本另行验证。

@@ -6,7 +6,6 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
-import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,12 +65,7 @@ def observe(key, workspace):
                                         *args], cwd=project, encoding="utf-8").strip()
 
     try:
-        if key == "grill-me":
-            source = tools.parent / "docs/references/matt-pocock/grilling.md"
-            result = call(tools / "grill_me.py", select=lambda text: next(l for l in text.splitlines() if l.startswith("Work the tree")))
-            assert result.strip() == source.read_text(encoding="utf-8").strip()
-            outcome = "Original interview dispatched"
-        elif key == "project-init":
+        if key == "project-init":
             call(scripts / "init.py", project, select=lambda t: next(l for l in t.splitlines() if "docs/FEATURES.md" in l))
             entry = (project / "AGENTS.md").read_text(encoding="utf-8")
             assert "(docs/FEATURES.md)" in entry
@@ -110,6 +104,12 @@ def observe(key, workspace):
                     except Disabled:
                         continue
                     raise ValueError(f"still active: {program}")
+                for program in (docs / "review_gates.py", tools / "review_gates.py"):
+                    try:
+                        call(program, "--root", project, "run")
+                    except Disabled:
+                        continue
+                    raise ValueError(f"still active: {program}")
                 raise Disabled("feature disabled: " + key)
             p = save("docs/exec-plans/active/README.md", "# Index\n## 当前计划\n- [Old](../completed/old.md)\n")
             save("docs/exec-plans/completed/old.md", "# Old\n")
@@ -119,6 +119,9 @@ def observe(key, workspace):
                 assert "archived_plan_listed_as_active" in out
             p.write_text("# Index\n## 已归档\n- [Old](../completed/old.md)\n", encoding="utf-8")
             call(docs / "scan_docs.py", "--repo-root", project, "--ci", select=lambda t: json.loads(t)["summary"])
+            for reviewer in (docs / "review_gates.py", tools / "review_gates.py"):
+                result = call(reviewer, "--root", project, "run")
+                assert "docs-review: checking feature entries" in result and "0 feature gate observations" in result
             save("config/feature-gates.json", {"export":True})
             for scanner in (docs / "scan_docs.py", tools / "scan_docs.py"):
                 out = call(scanner, "--repo-root", project, "--ci", code=1, select=lambda t:
@@ -172,7 +175,8 @@ def observe(key, workspace):
             git("add","app.py")
             git("commit","-qm","deliver export")
             fixed = git("rev-parse","HEAD")
-            record = dict(type="bugfix", change=["value"], base=base, work_item="Export value fix")
+            record = dict(type="bugfix", change=["value"], base=base, work_item="Export value fix",
+                          evidence={"value":{"surface":"cli"}})
             if key == "behavior-check":
                 out = call(tools / "verify_behavior.py", "--root", project, "compare", "--base", base, "value")
                 save("export.py", "import json,os\nfrom pathlib import Path\nfrom app import value\n"
@@ -201,6 +205,23 @@ def observe(key, workspace):
                 name = "docs/exec-plans/changes/export.json"
                 save(name,record)
                 out = call(tools / "check_delivery.py", "--root", project, "verify", name)
+                status = call(tools / "check_delivery.py", "--root", project, "status", name)
+                report = next(line.split(": ", 1)[1] for line in status.splitlines()
+                              if line.startswith("Modification evidence: "))
+                proof = Path(report).read_text(encoding="utf-8")
+                assert "incorrect value" in proof and "Export returned 1" in proof
+                aligned = dict(record, type="change", alignment=True, scope_note="New public export capability")
+                save(name, aligned)
+                call(tools / "check_delivery.py", "--root", project, "plan", name, code=1)
+                assert "source-backed decisions" in steps[-1]["result"]
+                save("brief.md", "The public export returns 1.\n")
+                aligned["decisions"] = [dict(file="brief.md", quote="The public export returns 1.",
+                                             decision="Return the export value", covers=["value"])]
+                save(name, aligned)
+                preview = call(tools / "check_delivery.py", "--root", project, "preview", name)
+                assert "Scope ID:" in preview and "observe:" in preview
+                inventory = call(tools / "check_delivery.py", "--root", project, "status", name)
+                assert "no successful publication recorded" in inventory
             else:
                 name = "docs/exec-plans/completed/receipts/export.json"
                 save(name,dict(record,delivered_commit=fixed,recorded_on="2026-12-09"))
@@ -224,5 +245,7 @@ class Disabled(Exception):
 
 
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory(prefix="hw-") as folder:
-        print(observe(sys.argv[1], Path(folder).resolve()))
+    sys.path.insert(0, str(ROOT / "skills/harnessess/assets/project/tools"))
+    from verify_behavior import checkout_directory
+    with checkout_directory("hw-") as workspace:
+        print(observe(sys.argv[1], workspace))

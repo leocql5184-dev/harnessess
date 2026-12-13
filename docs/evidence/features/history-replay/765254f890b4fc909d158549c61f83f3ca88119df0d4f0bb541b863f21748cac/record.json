@@ -1,0 +1,73 @@
+{
+  "contract": "f5ab517654947e575fe62eae3869e62e73daed95cda092320afa35a282a01112",
+  "definition": {
+    "cli_contains": {
+      "off": "feature disabled: history-replay",
+      "on": "Verified 1 retrospective receipt"
+    },
+    "entry": "check_history.py 重放历史修复",
+    "entry_programs": [
+      "tools/check_history.py"
+    ],
+    "inputs": [
+      "tools/check_history.py"
+    ],
+    "method": "在旧版和实际交付修复版本重演同一条断言，核对非空回放记录。",
+    "name": "重放历史交付收据",
+    "off": "feature disabled: history-replay",
+    "on": "Delivered fix replayed",
+    "probe": "tests/probe_workflow.py",
+    "state": "released",
+    "surface": "cli"
+  },
+  "evidence": [
+    {
+      "entry": "check_history.py 重放历史修复",
+      "file": "on-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "on"
+    },
+    {
+      "entry": "check_history.py 重放历史修复",
+      "file": "off-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "off"
+    }
+  ],
+  "evidence_version": 2,
+  "feature": "history-replay",
+  "files": {
+    "off-terminal-session.json": "fc419d85b38e787d4ccdc4a6ad56db1d23a8ebec1e7c10deffbce7e18e17719b",
+    "on-terminal-session.json": "91b125a44d7fd8a658d56bc296ae25d479a9273d9781937b1a8f5f135cdc8ca9"
+  },
+  "review_run": {
+    "id": "81c8a49c35d943e5b42edc0d4175194b",
+    "started": "2026-12-13T09:26:34.942858+00:00"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "check_history.py --root <trial>\\p",
+        "result": "feature disabled: history-replay"
+      },
+      {
+        "action": "Run tools/check_history.py",
+        "result": "exit 1"
+      }
+    ],
+    "on": [
+      {
+        "action": "check_history.py --root <trial>\\p",
+        "result": "RUN ('python', 'test_value.py')\nRUN ('python', 'test_value.py')\nOBSERVED value via from app import value: Export returned 1\nvalue baseline(a2827ac199)=1 current=0\nBUGFIX value 已登记，待常规套件实跑 {\"test\": \"test_value.py\", \"command\": [\"python\", \"test_value.py\"], \"spec\": \"docs/product-specs/value.md\", \"suite\": \"python tools/verify_behavior.py run\", \"status\": \"pending\", \"label\": \"已登记，待常规套件实跑\"}\nDelivery session: D:\\harnessess\\tmp\\harnessess-delivery-r4roygr5\\delivered\\.harnessess\\deliveries\\export.json\nIndependent reviews: 0 (small)\nDelivery evidence: D:\\harnessess\\tmp\\harnessess-delivery-r4roygr5\\delivered\\.harnessess\\deliveries\\66e296a01ead2f320582.html\nReplayed docs/exec-plans/completed/receipts/export.json at delivered commit c9c6974c44357f598d5b76143525919d05b9e16d\nVerified 1 retrospective receipt(s)"
+      },
+      {
+        "action": "Run tools/check_history.py",
+        "result": "exit 0"
+      }
+    ]
+  },
+  "target": "active",
+  "version": "workflow"
+}

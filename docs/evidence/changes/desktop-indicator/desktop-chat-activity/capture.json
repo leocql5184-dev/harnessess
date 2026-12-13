@@ -1,0 +1,23 @@
+{
+  "source": "Windows 桌面实际运行的 ChatGPT/Codex 客户端与本机安装的 harnessess；2026-12-09，中文界面。画面在上下文圆环附近采集。",
+  "recorder": "tests/record_indicator.ps1 + tests/record_indicator.py（Windows 屏幕像素、真实鼠标指针和 UI Automation 读回）",
+  "sources": {
+    "skills/harnessess/scripts/desktop/Indicator.cs": "6129c3d6cf8d3ef05b531ecffb80bed654fa2f94a6b95f39770b588a968dce33",
+    "skills/harnessess/scripts/desktop/indicator.ps1": "0665426347feda06b1046802c710ff49a616113f30a204e57da5f035707f38c0",
+    "skills/harnessess/scripts/desktop/activity.py": "3d3a2ac070f7a6c2edcc6ea7bb634ba60a0ae201777a3d5d8cbdb05fecfe6b65",
+    "skills/harnessess/scripts/desktop/monitor.py": "22ab5bb472f55be7635997ca38db73bffb07998804af4e3cb3bd2f5db5523710",
+    "skills/harnessess/scripts/desktop/workflow-gates.json": "f1538f063b2619a1bfba91c9a43a99f601ef216b76cea737df2313719c2e016c"
+  },
+  "on": {
+    "file": "after.gif",
+    "sha256": "46bedc0889ccd01cc3e29fdaa18acd640b7eef61152adccd137030a0d1f392b0",
+    "action": "在实际聊天中悬停，运行验收子进程，等待确认，切换聊天并切回。",
+    "observed": "圆点无字母和描边。黑色圆角框在上方，实测间隔 9 屏幕像素。绿色验收、琥珀色等待、另一聊天灰色未启用及返回等待的读回均与桌面操作一致。"
+  },
+  "off": {
+    "file": "off.gif",
+    "sha256": "36e7cd8da265cda05ba90fd36d55f6efb023f2e87903fb7b4045202db8a5592f",
+    "action": "先悬停真实圆点，再执行 indicator.ps1 -Action Disable，最后恢复启动。",
+    "observed": "工具栏中的圆点和提示框一起消失，原生上下文圆环仍可见。"
+  }
+}

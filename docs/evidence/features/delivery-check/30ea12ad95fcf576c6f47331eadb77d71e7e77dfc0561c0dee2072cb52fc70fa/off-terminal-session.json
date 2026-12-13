@@ -1,0 +1,24 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\hw-emx1nr6z\\distribution\\skills\\harnessess\\assets\\project\\tools\\check_delivery.py",
+        "--root",
+        "D:\\harnessess\\tmp\\hw-emx1nr6z\\p",
+        "verify",
+        "docs/exec-plans/changes/export.json"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\hw-emx1nr6z\\p",
+      "exit": 1,
+      "program": "skills/harnessess/assets/project/tools/check_delivery.py",
+      "stderr": "delivery: feature disabled: delivery-check\n",
+      "stdout": ""
+    }
+  ],
+  "entry": "check_delivery.py preview、plan、verify、status",
+  "state": "off"
+}

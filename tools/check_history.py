@@ -5,13 +5,12 @@ import json
 from pathlib import Path
 import re
 import sys
-import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "skills/harnessess/assets/project/tools"))
 from check_delivery import check
-from verify_behavior import checkout_at, commit, git, inside
+from verify_behavior import checkout_at, checkout_directory, commit, git, inside
 
 ARCHIVE = "docs/exec-plans/completed/receipts"
 
@@ -27,12 +26,14 @@ def replay(root, name, boundary):
     if delivered == record["base"]:
         raise ValueError(f"{name}: the delivered version must follow the regression baseline")
     git(root, "merge-base", "--is-ancestor", delivered, boundary)
-    with tempfile.TemporaryDirectory(prefix="harnessess-delivery-") as folder:
-        project = checkout_at(root, delivered, Path(folder).resolve() / "delivered")
+    with checkout_directory("harnessess-delivery-") as folder:
+        project = checkout_at(root, delivered, folder / "delivered")
         receipt = inside(project, name)
         receipt.parent.mkdir(parents=True, exist_ok=True)
         receipt.write_bytes(source)
-        check(project, name, "verify")
+        has_evidence_tool = any((project / location).is_file() for location in (
+            "tools/delivery_evidence.py", "skills/harnessess/assets/project/tools/delivery_evidence.py"))
+        check(project, name, "verify", replay_before_evidence=not has_evidence_tool and "evidence" not in record)
     print(f"Replayed {name} at delivered commit {delivered}")
 
 

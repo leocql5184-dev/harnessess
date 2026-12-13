@@ -1,0 +1,69 @@
+{
+  "work_item": "区分日常验收、本机安装验证与按需正式发布",
+  "type": "change",
+  "size": "large",
+  "risks": [
+    "prior-promise"
+  ],
+  "features": [
+    "delivery-check",
+    "project-init",
+    "behavior-check",
+    "document-scan"
+  ],
+  "implementer": "Codex",
+  "change": [
+    "delivery-modes"
+  ],
+  "preserve": [
+    "preserve-custom-ci"
+  ],
+  "decisions": [
+    {
+      "file": "docs/product-specs/behavior-verification.md",
+      "quote": "按你说的改吧，feature.md留不留？",
+      "decision": "保留 FEATURES.md、真实原件、历史回执、旧命令与定制 CI。日常增量和回归独立于正式发布，本机安装核对内容并区分实际生效、待重载与未核实。按项目显式启用正式发布，重测发布范围，成功回执才更新归档。同步模板与本机，离线验证，不对外发布。",
+      "covers": [
+        "delivery-modes",
+        "preserve-custom-ci"
+      ]
+    }
+  ],
+  "evidence": {
+    "delivery-modes": {
+      "surface": "cli"
+    }
+  },
+  "base": "1f5eed148a23dbbed8045e6554814db4eea9ebc7",
+  "confirmation": {
+    "file": "docs/product-specs/behavior-verification.md",
+    "quote": "确认 43418fd40190ca79",
+    "by": "项目用户",
+    "reference": "本聊天确认卡 call_b531afb1c7ff4d5599edd96338ef08bd"
+  },
+  "reviews": {
+    "plan": {
+      "by": "/root/plan_delivery_modes",
+      "reference": "本次独立计划评审 /root/plan_delivery_modes",
+      "observed": "核对用户确认、计划、规格及两处 CI，缺失或无效缓存重测，发布不复用日常结果，核验来源、版本和目标后才能写入。安装内容与实际生效分别验证。",
+      "verdict": "pass",
+      "scope": "43418fd40190ca79"
+    },
+    "implementation": {
+      "by": "/root/pr_impl",
+      "scope": "43418fd40190ca79",
+      "implementation": "4d76c3b310be3c668a647a1c5449bba3bf8c8938e41d05a4c4c656e24d826abd",
+      "reference": "2026-12-13 PR 独立实现复核 /root/pr_impl，基于 main 1f5eed1 的 15 份交付记录",
+      "verdict": "pass",
+      "observed": "独立复算暂存区和工作树摘要一致。核对 delivery-modes 基线退出 1、当前退出 0。核对 preserve-custom-ci 两版均退出 0。已核对日常 CI、定制 CI、按需正式发布的边界。",
+      "previous": {
+        "by": "/root/impl_delivery_modes",
+        "scope": "43418fd40190ca79",
+        "implementation": "8ad4ce92f81fe011b104e682447a4503cbc884885730ab6a2a36e7d134fad801",
+        "reference": "本聊天独立实现评审 /root/impl_delivery_modes",
+        "verdict": "pass",
+        "observed": "复算实现编号，核对两处 CI、发布与日常隔离、错误回执拦截、本机运行读回与定制 CI 复测。四个场景八次开关观察通过。激活清单和部署记录分别保留，GitHub 仅离线演练。"
+      }
+    }
+  }
+}

@@ -143,7 +143,8 @@ class WorkflowActivationTest(unittest.TestCase):
                 "test":"test_other.py","command":["python","test_other.py"],"entry":{"via":"Run other","output_line":"Other OK"}}
         (self.root/"docs/product-specs/other.md").write_text("~~~harness-acceptance\n"+json.dumps([spec])+"\n~~~\n", encoding="utf-8")
         (self.root/"test_other.py").write_text("print('Other OK')\n", encoding="utf-8")
-        self.save("docs/exec-plans/changes/other.json", {"type":"change","work_item":"unrelated","preserve":["other"]})
+        self.save("docs/exec-plans/changes/other.json", {"type":"change","work_item":"unrelated","preserve":["other"],
+                                                         "evidence":{"other":{"surface":"cli"}}})
         unrelated = self.tool("check_delivery","ci","--base",base,ok=False)
         self.assertNotEqual(unrelated.returncode, 0)
         self.assertIn("preserve-only", unrelated.stderr)

@@ -2,6 +2,8 @@
   "enabled": true,
   "inventory": "reviewed",
   "sources": [
+    "skills/harnessess/scripts/chat-switch-gates.json",
+    "skills/harnessess/scripts/desktop/workflow-gates.json",
     "skills/harnessess/assets/project/tools/workflow-gates.json",
     "skills/docs-review/scripts/workflow-gates.json",
     "tools/workflow-gates.json"

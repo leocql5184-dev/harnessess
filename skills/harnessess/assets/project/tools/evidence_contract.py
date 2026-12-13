@@ -2,7 +2,7 @@
 import re
 import shlex
 from pathlib import Path
-from feature_registry import local_file, read_json
+from feature_registry import local_file, read_json, states_for
 
 # Required provenance for each externally supplied form. Bytes are retained verbatim.
 FORMS = {
@@ -16,10 +16,6 @@ FORMS = {
 NATIVE = {"terminal-session", "http-exchange", "state-readback"}
 FORMAT = {"recording": {".gif", ".webm", ".mp4"}, "screenshot": {".png", ".jpg", ".jpeg"}}
 
-def screenshot_suffices(definition):
-    # Existing journeys without an explicit classification retain their recording requirement.
-    return definition.get("surface") == "ui" and definition.get("interaction") in ("static", "single-step")
-
 def require_ui_media(definition, items, label):
     kinds = {item["kind"] for item in items}
     required = "screenshot" if screenshot_suffices(definition) else "recording"
@@ -30,6 +26,11 @@ def require_ui_media(definition, items, label):
                   for phase in ("before","after")}
         if not all(phases.values()) or not phases["before"].isdisjoint(phases["after"]):
             raise ValueError(f"{label}: comparison needs distinct before and after originals")
+
+
+def screenshot_suffices(definition):
+    # Existing journeys without an explicit classification retain their recording requirement.
+    return definition.get("surface") == "ui" and definition.get("interaction") in ("static", "single-step")
 
 def words(value):
     return isinstance(value, str) and bool(value.strip()) and value.strip().lower() not in {"pass", "ok", "todo"}
@@ -76,13 +77,14 @@ def validate(root, prefix, record, decode=None):
     files = record["files"]
     if not isinstance(rows, list) or not rows:
         raise ValueError("missing evidence at the product entry")
-    if any(not isinstance(row,dict) or not isinstance(row.get("file"),str) or row.get("state") not in {"on","off"} for row in rows):
+    allowed = states_for(record["definition"])
+    if any(not isinstance(row,dict) or not isinstance(row.get("file"),str) or row.get("state") not in allowed for row in rows):
         raise ValueError("malformed evidence declaration")
     if len(rows) != len(files) or {r["file"] for r in rows} != set(files):
         raise ValueError("evidence and attachment inventory differ")
     definition = record["definition"]
     native_results = {}
-    for state in ("on","off"):
+    for state in allowed:
         current = [r for r in rows if r.get("state") == state]
         if (screenshot_suffices(definition) and
                 sum(step.get("role") not in ("setup", "readback") for step in record["states"][state]) > 1):
@@ -114,8 +116,8 @@ def validate(root, prefix, record, decode=None):
                                        for i, arg in enumerate(cmd["argv"])) for cmd in sessions):
                             raise ValueError("registered CLI arguments were not executed")
                     expected = definition.get("cli_contains", {})
-                    if not isinstance(expected,dict) or expected and (set(expected) != {"on","off"}
-                            or expected["on"] == expected["off"] or not all(words(v) for v in expected.values())):
+                    if not isinstance(expected,dict) or expected and (set(expected) != set(allowed)
+                            or expected["on"] == expected.get("off") or not all(words(v) for v in expected.values())):
                         raise ValueError("cli_contains needs distinct on and off product output")
                     marker = expected.get(state, definition[state])
                     if not any(marker in (c["stdout"] + "\n" + c["stderr"]) for c in sessions):
@@ -133,7 +135,7 @@ def validate(root, prefix, record, decode=None):
                 raise ValueError("unrecognized capture source")
             kinds.add(kind)
         if definition["surface"].startswith("ui"):
-            require_ui_media(definition,[dict(row,sha256=files[row["file"]]) for row in current],state)
+            require_ui_media(definition, [dict(row, sha256=files[row["file"]]) for row in current], state)
         if kinds == {"comparison"}:
             raise ValueError("comparison requires underlying original observations")
         for row in current:

@@ -1,0 +1,90 @@
+{
+  "work_item": "补上聊天开关缺失的 Codex 输入框斜杠菜单入口",
+  "type": "bugfix",
+  "base": "1f5eed148a23dbbed8045e6554814db4eea9ebc7",
+  "features": [
+    "chat-switch"
+  ],
+  "change": [
+    "chat-switch-menu"
+  ],
+  "implementer": "Codex 主会话",
+  "acceptance_artifacts": {
+    "chat-switch-menu": [
+      {
+        "kind": "screenshot",
+        "file": "docs/evidence/changes/chat-menu/native-menu-h.png",
+        "sha256": "034318df38442bd5538b6afdef36b3366f616d4133757fcc0ba565c79a31b12d",
+        "entry": "当前 Codex 聊天输入框的 /h 和 /he 候选菜单",
+        "source": "Computer Use，Windows Codex 26.1201.5006.0，同一聊天的新窗口，2026-12-10",
+        "recorder": "Computer Use getScreenshot，保留菜单区域原始像素",
+        "action": "在新窗口打开同一聊天并输入 /h",
+        "observed": "输入框为 /h，首行高亮 prompts:h 开启 harnessess，第二行是 prompts:he 结束 harnessess。",
+        "review": {
+          "by": "/root/four_checks",
+          "digest": "034318df38442bd5538b6afdef36b3366f616d4133757fcc0ba565c79a31b12d",
+          "observed": "输入框为 /h，首行高亮 prompts:h 开启 harnessess，第二行是 prompts:he 结束 harnessess。"
+        }
+      },
+      {
+        "kind": "screenshot",
+        "file": "docs/evidence/changes/chat-menu/native-menu-he.png",
+        "sha256": "7ad6dccf3e3e2927eda79a01084cecaf884231d0b3a02ff4ade3f447d1fbbf26",
+        "entry": "当前 Codex 聊天输入框的 /h 和 /he 候选菜单",
+        "source": "Computer Use，Windows Codex 26.1201.5006.0，同一聊天的新窗口，2026-12-10",
+        "recorder": "Computer Use getScreenshot，保留菜单区域原始像素",
+        "action": "在同一输入框输入 /he",
+        "observed": "输入框为 /he，候选列表只显示 prompts:he 结束 harnessess。",
+        "review": {
+          "by": "/root/four_checks",
+          "digest": "7ad6dccf3e3e2927eda79a01084cecaf884231d0b3a02ff4ade3f447d1fbbf26",
+          "observed": "输入框为 /he，候选列表只显示 prompts:he 结束 harnessess。"
+        }
+      },
+      {
+        "kind": "recording",
+        "file": "docs/evidence/changes/chat-menu/chat-switch-menu/after.gif",
+        "sha256": "2159fc38b3abb37ad0573183b147ecc80b3479759302eb46d43b89e10a7d732c",
+        "entry": "当前 Codex 聊天输入框的 /h 和 /he 候选菜单",
+        "source": "Computer Use，Windows Codex 26.1201.5006.0，同一聊天的新窗口，2026-12-10",
+        "recorder": "Pillow ImageGrab 连续录制前台窗口的输入框区域",
+        "action": "输入 /he 并点击结束项，重新输入 /h 并点击开启项，保留草稿",
+        "observed": "7.91 秒可见 /he 的候选，23.99 秒草稿为 /prompts:he，31.65 秒回到 /h，43.82 秒变为 /prompts:h。没有发送消息。",
+        "review": {
+          "by": "/root/four_checks",
+          "digest": "2159fc38b3abb37ad0573183b147ecc80b3479759302eb46d43b89e10a7d732c",
+          "observed": "7.91 秒可见 /he 的候选，23.99 秒草稿为 /prompts:he，31.65 秒回到 /h，43.82 秒变为 /prompts:h。没有发送消息。"
+        }
+      }
+    ]
+  },
+  "evidence": {
+    "chat-switch-menu": {
+      "surface": "ui-flow",
+      "before_gap": "旧窗口只有用户实际截取的静态菜单（menu-before.png），没有连续操作录像。",
+      "after": {
+        "file": "docs/evidence/changes/chat-menu/chat-switch-menu/after.gif",
+        "sha256": "2159fc38b3abb37ad0573183b147ecc80b3479759302eb46d43b89e10a7d732c",
+        "observed": "7.91 秒可见 /he 的候选，23.99 秒草稿为 /prompts:he，31.65 秒回到 /h，43.82 秒变为 /prompts:h。没有发送消息。"
+      },
+      "visual_review": {
+        "by": "/root/four_checks",
+        "reference": "2026-12-10 独立复核本次原始录屏的 130 帧，见同一交付记录的附件条目。",
+        "criterion": "发送斜杠菜单提示或选用对应技能后，当前聊天开启或结束持续工作流，下一轮能读回对应状态。",
+        "verdict": "pass",
+        "after": "2159fc38b3abb37ad0573183b147ecc80b3479759302eb46d43b89e10a7d732c",
+        "observed": "7.91 秒可见 /he 的候选，23.99 秒草稿为 /prompts:he，31.65 秒回到 /h，43.82 秒变为 /prompts:h。没有发送消息。"
+      }
+    }
+  },
+  "reviews": {
+    "implementation": {
+      "by": "/root/pr_impl",
+      "scope": "4d76c3b310be3c66",
+      "implementation": "4d76c3b310be3c668a647a1c5449bba3bf8c8938e41d05a4c4c656e24d826abd",
+      "reference": "2026-12-13 PR 独立实现复核 /root/pr_impl，基于 main 1f5eed1 的 15 份交付记录",
+      "verdict": "pass",
+      "observed": "独立复算暂存区和工作树摘要一致。核对 chat-switch-menu 基线退出 1、当前退出 0。"
+    }
+  }
+}

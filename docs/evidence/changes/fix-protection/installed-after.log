@@ -1,0 +1,15 @@
+test_coverage (test_fix_protection.FixProtection.test_coverage) ... warning: in the working copy of 'tools/feature_evidence.py', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'tools/feature_registry.py', CRLF will be replaced by LF the next time Git touches it
+Reintroduced bug: exit 1 AssertionError: duplicate save
+Unlinked scenario: exit 1 保护缺失：已登记的修复场景不存在 save-once
+ok
+Regular suite caught reintroduced duplicate save; manual gap stayed separate; removing the registered case blocked the suite.
+run implement before reply: exit 2 file exists: False harnessess: 范围尚未确认：请发原生提问框并等用户确认实施。
+run implement after reply: exit 0; file exists: True
+test_scope (test_fix_protection.FixProtection.test_scope) ... ok
+Missing card, unanswered, declined, wrong or old reply: blocked; matched reply: edit ran; new task: blocked.
+
+----------------------------------------------------------------------
+Ran 2 tests in 14.001s
+
+OK

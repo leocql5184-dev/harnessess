@@ -14,9 +14,17 @@ SKILL = REPO / "skills/harnessess"
 
 class BehaviorTest(unittest.TestCase):
     def setUp(self):
-        temp = tempfile.TemporaryDirectory()
-        self.addCleanup(temp.cleanup)
-        self.root = Path(temp.name) / "已有 project"
+        # Historical comparison copies this fixture into releases predating checkout_directory.
+        sys.path.insert(0, str(SKILL / "assets/project/tools"))
+        try:
+            from verify_behavior import checkout_directory
+        except ImportError:
+            checkout_directory = tempfile.TemporaryDirectory
+        finally:
+            sys.path.pop(0)
+        context = checkout_directory(prefix="behavior-")
+        self.root = Path(context.__enter__()) / "已有 project"
+        self.addCleanup(context.__exit__, None, None, None)
         self.call(sys.executable, SKILL / "scripts/init.py", self.root)
         self.tool = self.root / "tools/verify_behavior.py"
         self.spec = self.root / "docs/product-specs/import.md"
@@ -41,7 +49,7 @@ class BehaviorTest(unittest.TestCase):
                  "commit", "-qm", "old implementation")
         self.tests.write_text(
             "import sys\nfrom pathlib import Path\nsys.path.insert(0, str(Path(__file__).resolve().parents[1]))\n"
-            "from app import rows\nif sys.argv[1] == 'retry':\n"
+            "from app import rows\nprint(sys.argv[1], rows(['a','a'] if sys.argv[1]=='retry' else ['a','b']))\nif sys.argv[1] == 'retry':\n"
             "    assert rows(['a','a']) == 1, 'duplicate retry'\n"
             "else:\n    assert rows(['a','b']) == 2, 'lost unrelated job'\n", encoding="utf-8")
         self.app.write_text("def rows(jobs):\n    return len(set(jobs))\n", encoding="utf-8")
@@ -73,6 +81,9 @@ class BehaviorTest(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         data = dict(work_item="test/import#17", type="bugfix", change=["dedup"], preserve=["new-job"])
         data.update(fields)
+        data["evidence"] = {key: {"surface": "cli"} for key in data["change"] or data["preserve"]}
+        if "layout" in data["evidence"] and "manual_evidence" in data:
+            data["evidence"]["layout"]["before_gap"] = "No earlier terminal measurement"
         path.write_text(json.dumps(data), encoding="utf-8")
 
     def delivery(self, *args, code=0):
@@ -80,6 +91,50 @@ class BehaviorTest(unittest.TestCase):
         if not tool.is_file():
             self.fail("initializer did not supply the delivery check")
         return self.call(sys.executable, tool, *args, code=code)
+
+    def test_test_only_changes_cannot_bypass_review(self):
+        old = self.root / "tests/test_old.py"
+        old.write_text("assert 1 == 1\n", encoding="utf8")
+        self.git("add", ".")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "fixture")
+        for body in ("print('removed')\n", "assert 1 == 1\n@unittest.skip('later')\n"):
+            old.write_text(body, encoding="utf8")
+            self.assertIn("independent implementation review", self.delivery("ci", "--base", "HEAD", code=1))
+        old.unlink()
+        self.assertIn("independent implementation review", self.delivery("ci", "--base", "HEAD", code=1))
+
+    def test_review_tiers_and_test_protection(self):
+        self.receipt(size="small")
+        result = self.delivery("verify", self.record, "--base", "HEAD")
+        self.assertIn("Independent reviews: 0", result)
+        self.assertIn("baseline(", result)
+        for fields in (dict(size="bogus"), dict(size="small", alignment=True),
+                       dict(size="medium", risks=["external"]), dict(size="small", risks=["permissions"])):
+            self.receipt(**fields)
+            self.assertIn("size", self.delivery("plan", self.record, code=1))
+        for stale in (dict(confirmation={"quote": "old"}), dict(reviews={"plan": {"scope": "old"}})):
+            self.receipt(size="small", **stale)
+            self.assertIn("size", self.delivery("plan", self.record, code=1))
+            self.receipt(**stale)
+            self.assertIn("source-backed decisions", self.delivery("plan", self.record, code=1))
+        for size in ("medium", "large"):
+            self.receipt(size=size)
+            self.assertIn("source-backed decisions", self.delivery("plan", self.record, code=1))
+        self.receipt(size="small", implementer="Developer")
+        removed = self.root / "tests/test_prior.py"
+        removed.write_text("assert True\n", encoding="utf8")
+        self.git("add", "tests/test_prior.py")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "prior test")
+        removed.unlink()
+        pending = self.delivery("verify", self.record, "--base", "HEAD", code=1)
+        self.assertIn("pending independent implementation review", pending)
+        tree = pending.split("Implementation ID: ")[1].splitlines()[0]
+        scope = pending.split("Scope ID: ")[1].splitlines()[0]
+        self.receipt(size="small", implementer="Developer", reviews={"implementation": dict(
+            by="QA", reference="Review of test removal", scope=scope, implementation=tree,
+            observed="Checked replacement assertions for the removed test", verdict="pass")})
+        self.assertIn("Reviewed implementation", self.delivery("verify", self.record, "--base", "HEAD"))
+        print("Small changes kept regression checks and test removal required independent review")
 
     def test_delivery_requires_real_old_and_current_results_for_linked_bug(self):
         self.configure("active", [["python", "tests/accept.py", "new"]])
@@ -148,13 +203,17 @@ class BehaviorTest(unittest.TestCase):
         stamp = preview.split("Scope ID: ")[1].splitlines()[0]
         self.assertIn("human confirmation", self.delivery("plan", self.record, code=1))
         confirmation = {"file": "brief.md", "quote": "确认 " + stamp, "by": "Owner", "reference": "Issue 17 comment 2"}
-        self.receipt(risks=["public-api"], decisions=decisions, confirmation=confirmation)
+        review = {"implementer": "Fixture developer",
+                  "reviews": {"plan": {"by": "Fixture evaluator", "reference": "Fixture review 17",
+                                       "scope": stamp, "verdict": "pass",
+                                       "observed": "Retry and separate job have different expectations."}}}
+        self.receipt(risks=["public-api"], decisions=decisions, confirmation=confirmation, **review)
         self.assertIn("cited line", self.delivery("plan", self.record, code=1))
         with source.open("a", encoding="utf-8") as stream:
             stream.write(confirmation["quote"] + "\n")
         self.assertIn("Confirmed: Owner", self.delivery("plan", self.record))
         confirmation["quote"] = "同意按清单实施"
-        self.receipt(risks=["public-api"], decisions=decisions, confirmation=confirmation)
+        self.receipt(risks=["public-api"], decisions=decisions, confirmation=confirmation, **review)
         with source.open("a", encoding="utf-8") as stream:
             stream.write("Scope ID: " + stamp + "\n" + confirmation["quote"] + "\n")
         self.assertIn("Confirmed: Owner", self.delivery("plan", self.record))

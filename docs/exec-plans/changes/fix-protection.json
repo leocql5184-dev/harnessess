@@ -1,0 +1,39 @@
+{
+  "work_item": "修改前等待范围确认，并逐项报告修复的回归保护",
+  "implementer": "Codex 主会话",
+  "type": "bugfix",
+  "base": "1f5eed148a23dbbed8045e6554814db4eea9ebc7",
+  "features": [
+    "chat-switch",
+    "behavior-check",
+    "delivery-check"
+  ],
+  "change": [
+    "native-scope-before-edit",
+    "fix-regression-protection"
+  ],
+  "scope_card": {
+    "question": "这次是否一起做这两项？① 修复 harnessess 漏问范围的 bug：每次修 bug、改已有功能、新增功能或重构，动手前都弹框列明改什么、保留什么、怎么验；等你明确回复，范围变了重新问。② 每项 bug 修复在交付时标明是哪条自动回归在保护，或为什么只能人工验收。用①作为②的第一个真实回归用例。",
+    "answer": "确认，两项一起做",
+    "call_id": "call_b17da8f3a9034307a649b6a46b90fb4a",
+    "source": "docs/product-specs/fix-protection.md"
+  },
+  "evidence": {
+    "native-scope-before-edit": {
+      "surface": "cli"
+    },
+    "fix-regression-protection": {
+      "surface": "cli"
+    }
+  },
+  "reviews": {
+    "implementation": {
+      "by": "/root/pr_impl",
+      "scope": "4d76c3b310be3c66",
+      "implementation": "4d76c3b310be3c668a647a1c5449bba3bf8c8938e41d05a4c4c656e24d826abd",
+      "reference": "2026-12-13 PR 独立实现复核 /root/pr_impl，基于 main 1f5eed1 的 15 份交付记录",
+      "verdict": "pass",
+      "observed": "独立复算暂存区和工作树摘要一致。核对 native-scope-before-edit, fix-regression-protection 基线退出 1、当前退出 0。"
+    }
+  }
+}

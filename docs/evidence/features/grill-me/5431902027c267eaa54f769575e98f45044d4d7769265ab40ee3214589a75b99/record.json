@@ -1,0 +1,168 @@
+{
+  "contract": "628e3830c81bf8b83581ff1f4805d8a21d3e0344fd465f4cc71fc32d840f471f",
+  "definition": {
+    "cli_contains": {
+      "off": "feature disabled: grill-me",
+      "on": "name: grilling"
+    },
+    "entry": "harnessess → tools/grill_me.py → Matt 的原版访谈",
+    "entry_programs": [
+      "skills/harnessess/assets/project/tools/grill_me.py"
+    ],
+    "inputs": [
+      "skills/harnessess/assets/project/tools/grill_me.py",
+      "skills/harnessess/assets/project/tools/feature_registry.py",
+      "skills/harnessess/assets/project/docs/references/matt-pocock/grilling.md"
+    ],
+    "method": "核对点名、分级、插话等入口的分派结果与原版全文，关闭后逐条确认被拒绝。访谈质量由实际对话确认。",
+    "mutations": {
+      "cases": {
+        "always-off": {
+          "diagnostic": "grill-me: default blocked while enabled",
+          "replace": "raise ValueError(\"feature disabled: grill-me\")",
+          "state": "on"
+        },
+        "always-on": {
+          "diagnostic": "grill-me: default dispatched while disabled",
+          "replace": "pass",
+          "state": "off"
+        },
+        "large-bypass": {
+          "diagnostic": "grill-me: large dispatched while disabled",
+          "replace": "if args.event != \"large\": require_capability(\"grill-me\")",
+          "state": "off"
+        }
+      },
+      "file": "skills/harnessess/assets/project/tools/grill_me.py",
+      "find": "require_capability(\"grill-me\")"
+    },
+    "name": "Grill Me 原版访谈分派",
+    "off": "feature disabled: grill-me",
+    "on": "Original interview dispatched",
+    "probe": "tests/probe_grill_me.py",
+    "state": "released",
+    "surface": "cli"
+  },
+  "evidence": [
+    {
+      "entry": "harnessess → tools/grill_me.py → Matt 的原版访谈",
+      "file": "on-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "on"
+    },
+    {
+      "entry": "harnessess → tools/grill_me.py → Matt 的原版访谈",
+      "file": "off-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "off"
+    }
+  ],
+  "evidence_version": 2,
+  "feature": "grill-me",
+  "files": {
+    "off-terminal-session.json": "f8dd7dd02d4045aa8fbf9369dcf80556a791c4c15fc161d8db90ed243c169a50",
+    "on-terminal-session.json": "955e67f163a1677b88b33c2505d415116af6714b4c1d7c4eba4ee39d46d8ebb0"
+  },
+  "review_run": {
+    "id": "81c8a49c35d943e5b42edc0d4175194b",
+    "started": "2026-12-13T09:26:34.942858+00:00"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "grill_me.py ",
+        "result": "feature disabled: grill-me"
+      },
+      {
+        "action": "grill_me.py --event large",
+        "result": "feature disabled: grill-me"
+      },
+      {
+        "action": "grill_me.py --event requested",
+        "result": "feature disabled: grill-me"
+      },
+      {
+        "action": "grill_me.py --event many",
+        "result": "feature disabled: grill-me"
+      },
+      {
+        "action": "grill_me.py --event major",
+        "result": "feature disabled: grill-me"
+      },
+      {
+        "action": "grill_me.py --event interrupt --active",
+        "result": "feature disabled: grill-me"
+      },
+      {
+        "action": "grill_me.py --event small",
+        "result": "feature disabled: grill-me"
+      },
+      {
+        "action": "grill_me.py --event medium",
+        "result": "feature disabled: grill-me"
+      },
+      {
+        "action": "grill_me.py --event answer --active",
+        "result": "feature disabled: grill-me"
+      },
+      {
+        "action": "grill_me.py --event end --active",
+        "result": "feature disabled: grill-me"
+      },
+      {
+        "action": "Run skills/harnessess/assets/project/tools/grill_me.py",
+        "result": "exit 1, 1, 1, 1, 1, 1, 1, 1, 1, 1"
+      }
+    ],
+    "on": [
+      {
+        "action": "grill_me.py ",
+        "result": "Original interview dispatched"
+      },
+      {
+        "action": "grill_me.py --event large",
+        "result": "Original interview dispatched"
+      },
+      {
+        "action": "grill_me.py --event requested",
+        "result": "Original interview dispatched"
+      },
+      {
+        "action": "grill_me.py --event many",
+        "result": "Original interview dispatched"
+      },
+      {
+        "action": "grill_me.py --event major",
+        "result": "Original interview dispatched"
+      },
+      {
+        "action": "grill_me.py --event interrupt --active",
+        "result": "Original interview dispatched"
+      },
+      {
+        "action": "grill_me.py --event small",
+        "result": "skip"
+      },
+      {
+        "action": "grill_me.py --event medium",
+        "result": "skip"
+      },
+      {
+        "action": "grill_me.py --event answer --active",
+        "result": "continue"
+      },
+      {
+        "action": "grill_me.py --event end --active",
+        "result": "stop"
+      },
+      {
+        "action": "Run skills/harnessess/assets/project/tools/grill_me.py",
+        "result": "exit 0, 0, 0, 0, 0, 0, 0, 0, 0, 0"
+      }
+    ]
+  },
+  "target": "active",
+  "version": "workflow"
+}

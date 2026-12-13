@@ -1,0 +1,26 @@
+{
+  "source": "Windows Codex 当前聊天的实际输入框，固定录制圆点附近的桌面像素。",
+  "recorder": "基于 tests/record_indicator.ps1 -ScopeCheck 的本次局部检查和 tests/record_indicator.py。通过 Stop-Indicator 与 Resume 暂停、恢复进程，未改登录启动项。",
+  "sources": {
+    "skills/harnessess/scripts/desktop/Indicator.cs": "7d1f82f2776f65739eb238d21021774c1707761424c42c6fea5b06aaf8f635b4",
+    "skills/harnessess/scripts/desktop/indicator.ps1": "0665426347feda06b1046802c710ff49a616113f30a204e57da5f035707f38c0",
+    "skills/harnessess/scripts/desktop/monitor.py": "49dd81860ed92c305adfcab303dabadd8f14789dba2ce85644d1225f488b93a4",
+    "skills/harnessess/scripts/desktop/activity.py": "62dc70acca5ce1dcf79b52e39088086acaa73a234de2cb74c67f031f7e7e00bc",
+    "skills/harnessess/scripts/desktop/workflow-gates.json": "f1538f063b2619a1bfba91c9a43a99f601ef216b76cea737df2313719c2e016c",
+    "skills/harnessess/scripts/chat_switch.py": "efa7d33912d3b6b67fa505c047b09c2e864ebac315f0f62f38af921eaa34452d",
+    "skills/harnessess/scripts/chat-switch-gates.json": "a7b7a02999901ec25d69bc14e7808f9cfb9a6a58b75a5032388b1f6d97351441",
+    "skills/harnessess/scripts/scope_gate.py": "4ec4dd8012636c26c3164aabe603011651faa87d0fa381853c1ce2fc067e2382"
+  },
+  "on": {
+    "file": "on.gif",
+    "sha256": "7ee2f450e516d6cede5169df0c74d6b57a4117458691527e7f290ea15be23931",
+    "action": "在同一聊天依次标记等待确认和就绪，再悬停取色。",
+    "observed": "等待确认时圆心为 #189763，就绪时为 #C4A7E7，两次黑框均位于圆点上方。"
+  },
+  "off": {
+    "file": "off.gif",
+    "sha256": "ec0fe7c215516372d830f447cecdec67e52149d0810539f49adaa3fa8953cdf6",
+    "action": "固定拍摄同一工具栏，暂停圆点进程，再恢复进程并悬停。",
+    "observed": "关闭后两个原生窗口消失，恢复后就绪圆心再次测得 #C4A7E7。"
+  }
+}

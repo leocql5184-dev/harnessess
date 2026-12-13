@@ -1,0 +1,71 @@
+{
+  "source": "Installed Codex desktop resource functions, isolated Node invocation with real local prompt files and an in-memory composer. Limited ranking to these two rows.",
+  "version": "OpenAI.Codex_26.1201.5006.0_x64__2p2nqsd0c76g0",
+  "resourceChunks": {
+    "274970.": {
+      "path": "/webview/assets/async/274970.9213caee69.js",
+      "sha256": "cf225dbbe4f8086c3c941f09c832c64bd4e020a9decc1437e2e5ed75dc4dea4d"
+    },
+    "376668.": {
+      "path": "/webview/assets/async/376668.f9d1421b7b.js",
+      "sha256": "da028705e8dcc1eb3b2c61100f0f3e46349b1c3676857e51fdbfa8dcb8b1ffcf"
+    },
+    "710843.": {
+      "path": "/webview/assets/async/710843.f4148803f3.js",
+      "sha256": "fc241d9aa9a1150f67c3e90ed5e6c481e712259e909853f936292a023a5f39ed"
+    },
+    "788276.": {
+      "path": "/webview/assets/async/788276.67555c1ec1.js",
+      "sha256": "2c88a8987948e006557c9b0af7a70e37fab36dbeec27e7496bd00cfb17129eac"
+    },
+    "816708.": {
+      "path": "/webview/assets/async/816708.7f0cfc0176.js",
+      "sha256": "bf97d2b404199109a2883fb51c6d844b43ec0108ca6e6a5619a9288f202ce906"
+    },
+    "early-bootstrap-404-": {
+      "path": "/.vite/build/early-bootstrap-404-fd300e48c0169945.js",
+      "sha256": "afb6ba9b734e79b37d20b8f92f9c934ece86e9baf1098f180c3771155b686363"
+    },
+    "early-bootstrap-916-": {
+      "path": "/.vite/build/early-bootstrap-916-f61a229d1d7b671f.js",
+      "sha256": "b707b19a9b30d5ee0e8a2bda16def18d56b1b6aaae312605de70c0b769a8516b"
+    }
+  },
+  "results": [
+    {
+      "query": "/h",
+      "matchingAmongTwoTestRows": [
+        {
+          "id": "custom-prompt:h",
+          "title": "prompts:h",
+          "score": 10021
+        },
+        {
+          "id": "custom-prompt:he",
+          "title": "prompts:he",
+          "score": 10010
+        }
+      ],
+      "selectedTitle": "prompts:h",
+      "selectedDraft": "/prompts:h",
+      "draftFocused": true,
+      "expandedPrompt": "/h 请使用已安装的 harnessess 技能，在当前项目目录执行该技能的 `scripts/menu_switch.py h`。成功后按 harnessess 处理当前及后续任务，并简短确认。",
+      "argumentWasAppended": true
+    },
+    {
+      "query": "/he",
+      "matchingAmongTwoTestRows": [
+        {
+          "id": "custom-prompt:he",
+          "title": "prompts:he",
+          "score": 10020
+        }
+      ],
+      "selectedTitle": "prompts:he",
+      "selectedDraft": "/prompts:he",
+      "draftFocused": true,
+      "expandedPrompt": "/he 请在当前项目目录执行已安装的 harnessess 技能的 `scripts/menu_switch.py he`。成功后结束这段聊天的研发工作流，并简短确认。",
+      "argumentWasAppended": true
+    }
+  ]
+}

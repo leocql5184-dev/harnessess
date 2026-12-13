@@ -1,0 +1,218 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\tmp3om5py4i\\skills\\harnessess\\scripts\\chat_switch.py"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmp3om5py4i",
+      "exit": 0,
+      "program": "skills/harnessess/scripts/chat_switch.py",
+      "stderr": "",
+      "stdout": "{}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\tmp3om5py4i\\skills\\harnessess\\scripts\\chat_switch.py"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmp3om5py4i",
+      "exit": 0,
+      "program": "skills/harnessess/scripts/chat_switch.py",
+      "stderr": "",
+      "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"UserPromptSubmit\", \"additionalContext\": \"The user enabled the harnessess development workflow. Read the installed harnessess SKILL.md and follow it for the user's task, including its required implementation, regression and delivery steps. If /h is the entire message, acknowledge that the workflow is ready. \\u53ea\\u8bfb\\u4e0d\\u5f39\\u6846\\u3002\\u660e\\u786e\\u53d7\\u6258\\u7684\\u5355\\u4e00\\u5c40\\u90e8\\u3001\\u53ef\\u64a4\\u9500\\u3001\\u9a8c\\u6cd5\\u6e05\\u6670\\u4e14\\u65e0\\u98ce\\u9669\\u7684\\u5c0f\\u6539\\u52a8\\uff0c\\u6309 SKILL.md \\u8fd0\\u884c\\u5df2\\u5b89\\u88c5\\u7684 scope_gate.py assess 5efd8a1562ad4db0\\uff0c\\u4ec5 small \\u514d\\u5f39\\u6846\\u3002\\u4e2d\\u5927\\u6539\\u52a8\\u3001\\u98ce\\u9669\\u6216\\u4e0d\\u786e\\u5b9a\\u65f6\\u4f7f\\u7528 request_user_input_async \\u7b49\\u5f85\\u786e\\u8ba4\\u3002\\u59d4\\u6258\\u5b9e\\u65bd\\u65f6\\uff0cGrill Me \\u6700\\u540e\\u4e00\\u5f20\\u5361\\u5408\\u5e76\\u5b9e\\u65bd\\u6388\\u6743\\uff0c\\u9009\\u9879\\u7528\\u201c\\u786e\\u8ba4\\u65b9\\u6848\\u5e76\\u5b9e\\u65bd\\u201d\\u3002\\u53ea\\u8ba8\\u8bba\\u65b9\\u6848\\u4e0d\\u6388\\u6743\\u3002\\u6709\\u4ea4\\u4ed8\\u9884\\u89c8\\u65f6\\u5728\\u672b\\u884c\\u8ffd\\u52a0 Scope ID: <\\u9884\\u89c8\\u7f16\\u53f7>\\u3002\\n\\u3010harnessess \\u8303\\u56f4 5efd8a1562ad4db0\\u3011\\n\\u6539\\u52a8\\uff1a<\\u5177\\u4f53\\u6539\\u52a8>\\n\\u4fdd\\u7559\\uff1a<\\u4e0d\\u6539\\u53d8\\u7684\\u884c\\u4e3a>\\n\\u9a8c\\u6536\\uff1a<\\u9a8c\\u8bc1\\u65b9\\u6cd5>\\n\\u666e\\u901a\\u5361\\u9009\\u9879\\u7528\\u201c\\u786e\\u8ba4\\u5b9e\\u65bd\\u201d\\u3002\\u5747\\u63d0\\u4f9b\\u201c\\u8c03\\u6574\\u8303\\u56f4\\uff0c\\u5148\\u522b\\u6539\\u201d\\u3002\\u8303\\u56f4\\u53d8\\u5316\\u5148\\u8fd0\\u884c chat_switch.py new-scope\\u3002\"}}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\tmp3om5py4i\\skills\\harnessess\\scripts\\chat_switch.py"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmp3om5py4i",
+      "exit": 0,
+      "program": "skills/harnessess/scripts/chat_switch.py",
+      "stderr": "",
+      "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"UserPromptSubmit\", \"additionalContext\": \"The user enabled the harnessess development workflow. Read the installed harnessess SKILL.md and follow it for the user's task, including its required implementation, regression and delivery steps. If /h is the entire message, acknowledge that the workflow is ready. \\u53ea\\u8bfb\\u4e0d\\u5f39\\u6846\\u3002\\u660e\\u786e\\u53d7\\u6258\\u7684\\u5355\\u4e00\\u5c40\\u90e8\\u3001\\u53ef\\u64a4\\u9500\\u3001\\u9a8c\\u6cd5\\u6e05\\u6670\\u4e14\\u65e0\\u98ce\\u9669\\u7684\\u5c0f\\u6539\\u52a8\\uff0c\\u6309 SKILL.md \\u8fd0\\u884c\\u5df2\\u5b89\\u88c5\\u7684 scope_gate.py assess 5efd8a1562ad4db0\\uff0c\\u4ec5 small \\u514d\\u5f39\\u6846\\u3002\\u4e2d\\u5927\\u6539\\u52a8\\u3001\\u98ce\\u9669\\u6216\\u4e0d\\u786e\\u5b9a\\u65f6\\u4f7f\\u7528 request_user_input_async \\u7b49\\u5f85\\u786e\\u8ba4\\u3002\\u59d4\\u6258\\u5b9e\\u65bd\\u65f6\\uff0cGrill Me \\u6700\\u540e\\u4e00\\u5f20\\u5361\\u5408\\u5e76\\u5b9e\\u65bd\\u6388\\u6743\\uff0c\\u9009\\u9879\\u7528\\u201c\\u786e\\u8ba4\\u65b9\\u6848\\u5e76\\u5b9e\\u65bd\\u201d\\u3002\\u53ea\\u8ba8\\u8bba\\u65b9\\u6848\\u4e0d\\u6388\\u6743\\u3002\\u6709\\u4ea4\\u4ed8\\u9884\\u89c8\\u65f6\\u5728\\u672b\\u884c\\u8ffd\\u52a0 Scope ID: <\\u9884\\u89c8\\u7f16\\u53f7>\\u3002\\n\\u3010harnessess \\u8303\\u56f4 5efd8a1562ad4db0\\u3011\\n\\u6539\\u52a8\\uff1a<\\u5177\\u4f53\\u6539\\u52a8>\\n\\u4fdd\\u7559\\uff1a<\\u4e0d\\u6539\\u53d8\\u7684\\u884c\\u4e3a>\\n\\u9a8c\\u6536\\uff1a<\\u9a8c\\u8bc1\\u65b9\\u6cd5>\\n\\u666e\\u901a\\u5361\\u9009\\u9879\\u7528\\u201c\\u786e\\u8ba4\\u5b9e\\u65bd\\u201d\\u3002\\u5747\\u63d0\\u4f9b\\u201c\\u8c03\\u6574\\u8303\\u56f4\\uff0c\\u5148\\u522b\\u6539\\u201d\\u3002\\u8303\\u56f4\\u53d8\\u5316\\u5148\\u8fd0\\u884c chat_switch.py new-scope\\u3002\"}}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\tmp3om5py4i\\skills\\harnessess\\scripts\\chat_switch.py"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmp3om5py4i",
+      "exit": 0,
+      "program": "skills/harnessess/scripts/chat_switch.py",
+      "stderr": "",
+      "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"UserPromptSubmit\", \"additionalContext\": \"The user enabled the harnessess development workflow. Read the installed harnessess SKILL.md and follow it for the user's task, including its required implementation, regression and delivery steps. If /h is the entire message, acknowledge that the workflow is ready. \\u53ea\\u8bfb\\u4e0d\\u5f39\\u6846\\u3002\\u660e\\u786e\\u53d7\\u6258\\u7684\\u5355\\u4e00\\u5c40\\u90e8\\u3001\\u53ef\\u64a4\\u9500\\u3001\\u9a8c\\u6cd5\\u6e05\\u6670\\u4e14\\u65e0\\u98ce\\u9669\\u7684\\u5c0f\\u6539\\u52a8\\uff0c\\u6309 SKILL.md \\u8fd0\\u884c\\u5df2\\u5b89\\u88c5\\u7684 scope_gate.py assess 5efd8a1562ad4db0\\uff0c\\u4ec5 small \\u514d\\u5f39\\u6846\\u3002\\u4e2d\\u5927\\u6539\\u52a8\\u3001\\u98ce\\u9669\\u6216\\u4e0d\\u786e\\u5b9a\\u65f6\\u4f7f\\u7528 request_user_input_async \\u7b49\\u5f85\\u786e\\u8ba4\\u3002\\u59d4\\u6258\\u5b9e\\u65bd\\u65f6\\uff0cGrill Me \\u6700\\u540e\\u4e00\\u5f20\\u5361\\u5408\\u5e76\\u5b9e\\u65bd\\u6388\\u6743\\uff0c\\u9009\\u9879\\u7528\\u201c\\u786e\\u8ba4\\u65b9\\u6848\\u5e76\\u5b9e\\u65bd\\u201d\\u3002\\u53ea\\u8ba8\\u8bba\\u65b9\\u6848\\u4e0d\\u6388\\u6743\\u3002\\u6709\\u4ea4\\u4ed8\\u9884\\u89c8\\u65f6\\u5728\\u672b\\u884c\\u8ffd\\u52a0 Scope ID: <\\u9884\\u89c8\\u7f16\\u53f7>\\u3002\\n\\u3010harnessess \\u8303\\u56f4 5efd8a1562ad4db0\\u3011\\n\\u6539\\u52a8\\uff1a<\\u5177\\u4f53\\u6539\\u52a8>\\n\\u4fdd\\u7559\\uff1a<\\u4e0d\\u6539\\u53d8\\u7684\\u884c\\u4e3a>\\n\\u9a8c\\u6536\\uff1a<\\u9a8c\\u8bc1\\u65b9\\u6cd5>\\n\\u666e\\u901a\\u5361\\u9009\\u9879\\u7528\\u201c\\u786e\\u8ba4\\u5b9e\\u65bd\\u201d\\u3002\\u5747\\u63d0\\u4f9b\\u201c\\u8c03\\u6574\\u8303\\u56f4\\uff0c\\u5148\\u522b\\u6539\\u201d\\u3002\\u8303\\u56f4\\u53d8\\u5316\\u5148\\u8fd0\\u884c chat_switch.py new-scope\\u3002\"}}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\tmp3om5py4i\\skills\\harnessess\\scripts\\chat_switch.py"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmp3om5py4i",
+      "exit": 0,
+      "program": "skills/harnessess/scripts/chat_switch.py",
+      "stderr": "",
+      "stdout": "{}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\tmp3om5py4i\\skills\\harnessess\\scripts\\chat_switch.py"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmp3om5py4i",
+      "exit": 0,
+      "program": "skills/harnessess/scripts/chat_switch.py",
+      "stderr": "",
+      "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"UserPromptSubmit\", \"additionalContext\": \"The user ended the harnessess development workflow. Stop applying that workflow and handle any remaining user request normally.\"}}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\tmp3om5py4i\\skills\\harnessess\\scripts\\chat_switch.py"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmp3om5py4i",
+      "exit": 0,
+      "program": "skills/harnessess/scripts/chat_switch.py",
+      "stderr": "",
+      "stdout": "{}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\tmp3om5py4i\\skills\\harnessess\\scripts\\chat_switch.py"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmp3om5py4i",
+      "exit": 0,
+      "program": "skills/harnessess/scripts/chat_switch.py",
+      "stderr": "",
+      "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"UserPromptSubmit\", \"additionalContext\": \"The user enabled the harnessess development workflow. Read the installed harnessess SKILL.md and follow it for the user's task, including its required implementation, regression and delivery steps. If /h is the entire message, acknowledge that the workflow is ready. \\u53ea\\u8bfb\\u4e0d\\u5f39\\u6846\\u3002\\u660e\\u786e\\u53d7\\u6258\\u7684\\u5355\\u4e00\\u5c40\\u90e8\\u3001\\u53ef\\u64a4\\u9500\\u3001\\u9a8c\\u6cd5\\u6e05\\u6670\\u4e14\\u65e0\\u98ce\\u9669\\u7684\\u5c0f\\u6539\\u52a8\\uff0c\\u6309 SKILL.md \\u8fd0\\u884c\\u5df2\\u5b89\\u88c5\\u7684 scope_gate.py assess 6b61b4629e3e4c04\\uff0c\\u4ec5 small \\u514d\\u5f39\\u6846\\u3002\\u4e2d\\u5927\\u6539\\u52a8\\u3001\\u98ce\\u9669\\u6216\\u4e0d\\u786e\\u5b9a\\u65f6\\u4f7f\\u7528 request_user_input_async \\u7b49\\u5f85\\u786e\\u8ba4\\u3002\\u59d4\\u6258\\u5b9e\\u65bd\\u65f6\\uff0cGrill Me \\u6700\\u540e\\u4e00\\u5f20\\u5361\\u5408\\u5e76\\u5b9e\\u65bd\\u6388\\u6743\\uff0c\\u9009\\u9879\\u7528\\u201c\\u786e\\u8ba4\\u65b9\\u6848\\u5e76\\u5b9e\\u65bd\\u201d\\u3002\\u53ea\\u8ba8\\u8bba\\u65b9\\u6848\\u4e0d\\u6388\\u6743\\u3002\\u6709\\u4ea4\\u4ed8\\u9884\\u89c8\\u65f6\\u5728\\u672b\\u884c\\u8ffd\\u52a0 Scope ID: <\\u9884\\u89c8\\u7f16\\u53f7>\\u3002\\n\\u3010harnessess \\u8303\\u56f4 6b61b4629e3e4c04\\u3011\\n\\u6539\\u52a8\\uff1a<\\u5177\\u4f53\\u6539\\u52a8>\\n\\u4fdd\\u7559\\uff1a<\\u4e0d\\u6539\\u53d8\\u7684\\u884c\\u4e3a>\\n\\u9a8c\\u6536\\uff1a<\\u9a8c\\u8bc1\\u65b9\\u6cd5>\\n\\u666e\\u901a\\u5361\\u9009\\u9879\\u7528\\u201c\\u786e\\u8ba4\\u5b9e\\u65bd\\u201d\\u3002\\u5747\\u63d0\\u4f9b\\u201c\\u8c03\\u6574\\u8303\\u56f4\\uff0c\\u5148\\u522b\\u6539\\u201d\\u3002\\u8303\\u56f4\\u53d8\\u5316\\u5148\\u8fd0\\u884c chat_switch.py new-scope\\u3002\"}}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\tmp3om5py4i\\skills\\harnessess\\scripts\\chat_switch.py"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmp3om5py4i",
+      "exit": 0,
+      "program": "skills/harnessess/scripts/chat_switch.py",
+      "stderr": "",
+      "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"UserPromptSubmit\", \"additionalContext\": \"The user ended the harnessess development workflow. Stop applying that workflow and handle any remaining user request normally.\"}}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\tmp3om5py4i\\skills\\harnessess\\scripts\\menu_switch.py",
+        "h"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmp3om5py4i\\other-workspace",
+      "exit": 0,
+      "program": "skills/harnessess/scripts/menu_switch.py",
+      "stderr": "",
+      "stdout": "The user enabled the harnessess development workflow. Read the installed harnessess SKILL.md and follow it for the user's task, including its required implementation, regression and delivery steps. If /h is the entire message, acknowledge that the workflow is ready. 只读不弹框。明确受托的单一局部、可撤销、验法清晰且无风险的小改动，按 SKILL.md 运行已安装的 scope_gate.py assess 7d343c22e3434290，仅 small 免弹框。中大改动、风险或不确定时使用 request_user_input_async 等待确认。委托实施时，Grill Me 最后一张卡合并实施授权，选项用“确认方案并实施”。只讨论方案不授权。有交付预览时在末行追加 Scope ID: <预览编号>。\n【harnessess 范围 7d343c22e3434290】\n改动：<具体改动>\n保留：<不改变的行为>\n验收：<验证方法>\n普通卡选项用“确认实施”。均提供“调整范围，先别改”。范围变化先运行 chat_switch.py new-scope。\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\tmp3om5py4i\\skills\\harnessess\\scripts\\chat_switch.py"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmp3om5py4i",
+      "exit": 0,
+      "program": "skills/harnessess/scripts/chat_switch.py",
+      "stderr": "",
+      "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"UserPromptSubmit\", \"additionalContext\": \"The user enabled the harnessess development workflow. Read the installed harnessess SKILL.md and follow it for the user's task, including its required implementation, regression and delivery steps. If /h is the entire message, acknowledge that the workflow is ready. \\u53ea\\u8bfb\\u4e0d\\u5f39\\u6846\\u3002\\u660e\\u786e\\u53d7\\u6258\\u7684\\u5355\\u4e00\\u5c40\\u90e8\\u3001\\u53ef\\u64a4\\u9500\\u3001\\u9a8c\\u6cd5\\u6e05\\u6670\\u4e14\\u65e0\\u98ce\\u9669\\u7684\\u5c0f\\u6539\\u52a8\\uff0c\\u6309 SKILL.md \\u8fd0\\u884c\\u5df2\\u5b89\\u88c5\\u7684 scope_gate.py assess 7d343c22e3434290\\uff0c\\u4ec5 small \\u514d\\u5f39\\u6846\\u3002\\u4e2d\\u5927\\u6539\\u52a8\\u3001\\u98ce\\u9669\\u6216\\u4e0d\\u786e\\u5b9a\\u65f6\\u4f7f\\u7528 request_user_input_async \\u7b49\\u5f85\\u786e\\u8ba4\\u3002\\u59d4\\u6258\\u5b9e\\u65bd\\u65f6\\uff0cGrill Me \\u6700\\u540e\\u4e00\\u5f20\\u5361\\u5408\\u5e76\\u5b9e\\u65bd\\u6388\\u6743\\uff0c\\u9009\\u9879\\u7528\\u201c\\u786e\\u8ba4\\u65b9\\u6848\\u5e76\\u5b9e\\u65bd\\u201d\\u3002\\u53ea\\u8ba8\\u8bba\\u65b9\\u6848\\u4e0d\\u6388\\u6743\\u3002\\u6709\\u4ea4\\u4ed8\\u9884\\u89c8\\u65f6\\u5728\\u672b\\u884c\\u8ffd\\u52a0 Scope ID: <\\u9884\\u89c8\\u7f16\\u53f7>\\u3002\\n\\u3010harnessess \\u8303\\u56f4 7d343c22e3434290\\u3011\\n\\u6539\\u52a8\\uff1a<\\u5177\\u4f53\\u6539\\u52a8>\\n\\u4fdd\\u7559\\uff1a<\\u4e0d\\u6539\\u53d8\\u7684\\u884c\\u4e3a>\\n\\u9a8c\\u6536\\uff1a<\\u9a8c\\u8bc1\\u65b9\\u6cd5>\\n\\u666e\\u901a\\u5361\\u9009\\u9879\\u7528\\u201c\\u786e\\u8ba4\\u5b9e\\u65bd\\u201d\\u3002\\u5747\\u63d0\\u4f9b\\u201c\\u8c03\\u6574\\u8303\\u56f4\\uff0c\\u5148\\u522b\\u6539\\u201d\\u3002\\u8303\\u56f4\\u53d8\\u5316\\u5148\\u8fd0\\u884c chat_switch.py new-scope\\u3002\"}}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\tmp3om5py4i\\skills\\harnessess\\scripts\\chat_switch.py"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmp3om5py4i",
+      "exit": 0,
+      "program": "skills/harnessess/scripts/chat_switch.py",
+      "stderr": "",
+      "stdout": "{}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\tmp3om5py4i\\skills\\harnessess\\scripts\\menu_switch.py",
+        "he"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmp3om5py4i\\other-workspace",
+      "exit": 0,
+      "program": "skills/harnessess/scripts/menu_switch.py",
+      "stderr": "",
+      "stdout": "The user ended the harnessess development workflow. Stop applying that workflow and handle any remaining user request normally.\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\tmp3om5py4i\\skills\\harnessess\\scripts\\chat_switch.py"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmp3om5py4i",
+      "exit": 0,
+      "program": "skills/harnessess/scripts/chat_switch.py",
+      "stderr": "",
+      "stdout": "{}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\tmp3om5py4i\\skills\\harnessess\\scripts\\chat_switch.py"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmp3om5py4i",
+      "exit": 0,
+      "program": "skills/harnessess/scripts/chat_switch.py",
+      "stderr": "",
+      "stdout": "{}\n"
+    }
+  ],
+  "entry": "Codex 提示钩子 chat_switch.py 与 h、he 技能的 menu_switch.py",
+  "state": "on"
+}

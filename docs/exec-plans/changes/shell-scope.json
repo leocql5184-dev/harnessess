@@ -1,0 +1,33 @@
+{
+  "type": "bugfix",
+  "work_item": "检测桌面 Shell 漏拦截，并让工作流 Shell 写入在子进程启动前核对范围",
+  "implementer": "Codex 主聊天",
+  "base": "1f5eed148a23dbbed8045e6554814db4eea9ebc7",
+  "features": [
+    "chat-switch"
+  ],
+  "change": [
+    "shell-scope-dispatch"
+  ],
+  "scope_card": {
+    "call_id": "call_ea0633d87f644eaca103f300d9b4336c",
+    "scope": "3a02a2a2be6c4aff",
+    "answer": "确认实施",
+    "question": "【harnessess 范围 3a02a2a2be6c4aff】\n改动：修复已启用 harnessess 时，当前 Codex 聊天的 Shell 入口未执行范围拦截的问题，并加入自动回归测试。\n保留：只读检查仍可运行，同一范围确认一次即可；其他聊天、工作流开关、圆点配色和 GitHub 主分支不变。\n验收：用无副作用的命令从真实聊天入口验证未确认时被拦、确认后放行，并核对只读命令仍可用，保留实测日志。"
+  },
+  "evidence": {
+    "shell-scope-dispatch": {
+      "surface": "cli"
+    }
+  },
+  "reviews": {
+    "implementation": {
+      "by": "/root/pr_impl",
+      "scope": "4d76c3b310be3c66",
+      "implementation": "4d76c3b310be3c668a647a1c5449bba3bf8c8938e41d05a4c4c656e24d826abd",
+      "reference": "2026-12-13 PR 独立实现复核 /root/pr_impl，基于 main 1f5eed1 的 15 份交付记录",
+      "verdict": "pass",
+      "observed": "独立复算暂存区和工作树摘要一致。核对 shell-scope-dispatch 基线退出 1、当前退出 0。"
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\hw-o16p7m9r\\distribution\\skills\\docs-review\\scripts\\scan_docs.py",
+        "--repo-root",
+        "D:\\harnessess\\tmp\\hw-o16p7m9r\\p",
+        "--ci"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\hw-o16p7m9r\\p",
+      "exit": 2,
+      "program": "skills/docs-review/scripts/scan_docs.py",
+      "stderr": "",
+      "stdout": "{\n  \"errors\": [\n    {\n      \"message\": \"feature disabled: document-scan\"\n    }\n  ],\n  \"findings\": [],\n  \"inventory\": [],\n  \"scanner_manifest\": {\n    \"scanner_sha256\": \"baff71d159f3fe8a4220f474f47d889f193201854c54ad1bfa70080757b48f1c\",\n    \"schema_version\": 5\n  },\n  \"schema_version\": 5,\n  \"signals\": {},\n  \"summary\": {\n    \"errors\": 1,\n    \"findings\": 0\n  },\n  \"tool\": \"docs-review.scan\"\n}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\hw-o16p7m9r\\distribution\\skills\\harnessess\\assets\\project\\tools\\scan_docs.py",
+        "--repo-root",
+        "D:\\harnessess\\tmp\\hw-o16p7m9r\\p",
+        "--ci"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\hw-o16p7m9r\\p",
+      "exit": 2,
+      "program": "skills/harnessess/assets/project/tools/scan_docs.py",
+      "stderr": "",
+      "stdout": "{\n  \"errors\": [\n    {\n      \"message\": \"feature disabled: document-scan\"\n    }\n  ],\n  \"findings\": [],\n  \"inventory\": [],\n  \"scanner_manifest\": {\n    \"scanner_sha256\": \"baff71d159f3fe8a4220f474f47d889f193201854c54ad1bfa70080757b48f1c\",\n    \"schema_version\": 5\n  },\n  \"schema_version\": 5,\n  \"signals\": {},\n  \"summary\": {\n    \"errors\": 1,\n    \"findings\": 0\n  },\n  \"tool\": \"docs-review.scan\"\n}\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\hw-o16p7m9r\\distribution\\skills\\docs-review\\scripts\\review_gates.py",
+        "--root",
+        "D:\\harnessess\\tmp\\hw-o16p7m9r\\p",
+        "run"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\hw-o16p7m9r\\p",
+      "exit": 1,
+      "program": "skills/docs-review/scripts/review_gates.py",
+      "stderr": "feature disabled: document-scan\n",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\hw-o16p7m9r\\distribution\\skills\\harnessess\\assets\\project\\tools\\review_gates.py",
+        "--root",
+        "D:\\harnessess\\tmp\\hw-o16p7m9r\\p",
+        "run"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\hw-o16p7m9r\\p",
+      "exit": 1,
+      "program": "skills/harnessess/assets/project/tools/review_gates.py",
+      "stderr": "feature disabled: document-scan\n",
+      "stdout": ""
+    }
+  ],
+  "entry": "独立及项目内 scan_docs.py --ci 和 review_gates.py run",
+  "state": "off"
+}

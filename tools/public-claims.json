@@ -1,5 +1,8 @@
 {
   "README.md": {
+    "aeac76cd7b4437db9451664504e76fed22444e0ed6174239e86e5e99093247cd": [
+      "chat-switch"
+    ],
     "879c244e1400d5d201b525ad92e4f5262a3919e586ae56cbc072f5f80a5018c0": [
       "knowledge-check"
     ],
@@ -34,21 +37,20 @@
       "document-scan",
       "delivery-check"
     ],
+    "9f7745c33ba34c7dd82dc3a4195d135371f5ed8933d3e5046deb1e54e62780d9": [
+      "delivery-check"
+    ],
     "80e4840ac0997f4b18e61bf4c602a8fbb66a241afae721a9518191d6ea157b5c": [
       "behavior-check"
     ],
-    "9f5cd85b3cdb0f1b6482573ee22471a6e552da38f04c6805ed7dec37ee74df63": [
+    "3ed532665ee9dc12b314138133a1b1c398fea784f0a628d130acba51e5de8ca1": [
       "grill-me"
     ],
-    "a6538d2a6e9054de0237db0da3de8387affd77e7b7b5898dcd1f7241a2fdee94": [
+    "b3fd8650159733a441bd2302cc8fb54b665519be345fbea6e5a26ffded5d4f0e": [
       "delivery-check",
       "behavior-check"
     ],
     "a3db647717c02216aff3f8ac6baf0c47b3dd38e60aa120690b495b6312497e92": [],
-    "9156eba80009e98117eb4d45113b513624ea1e60bbcf46af9f9a21cd7b7d0e38": [
-      "behavior-check",
-      "delivery-check"
-    ],
     "b3b794877be4c4522a087a4861f10af3c943a5d23d52c9e2ddda9750f7388680": [
       "document-scan",
       "behavior-check",
@@ -72,11 +74,13 @@
       "project-init",
       "knowledge-check"
     ],
-    "c460ce9c497516fbfcea2055c58ab6a3ef0c552abdbf12662f7d21db9d587a08": [
-      "behavior-check"
+    "401a4eca1ca003076aa0143835fa4a342865439a4abbbd8af525bed94bfa31ad": [
+      "behavior-check",
+      "document-scan"
     ],
-    "694c2a6fde4aae240b5cd55879727aa632b60ebc49cfcb2d2eb817897e35eaed": [
-      "behavior-check"
+    "70428047ca8adc8882882b065efb57a68cedd1b2f610dba20f926f2ced242b5f": [
+      "behavior-check",
+      "document-scan"
     ],
     "bbaead4f49bf2394ff02a32067c5832599db933e2ba8fef025110fdc85e9f20a": [
       "project-init"
@@ -98,6 +102,11 @@
     "6fb2cdd45cc125d943363179a3fcd4382a2e633a5aeb6b86fa50074d214a2fba": [
       "behavior-check",
       "knowledge-check"
+    ],
+    "572f88b13338550c45e436c710634ac933e09c871b18d149425e68e9236ff74a": [
+      "behavior-check",
+      "delivery-check",
+      "document-scan"
     ]
   },
   "docs/product-specs/workflow-activation.md": {
