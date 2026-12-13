@@ -105,7 +105,7 @@ class RestructureTest(unittest.TestCase):
         self.assertIn("../../images/model.png", doc)
         self.assertIn("../../src/app.py#login", doc)
         self.assertIn("../design-docs/design.md", doc)
-        self.assertIn("scan_docs.py", (self.root / ".github/workflows/harnessess.yml").read_text())
+        self.assertIn("scan_docs.py", (self.root / ".github/workflows/harnessess.yml").read_text(encoding="utf-8"))
         self.assertEqual(preview["feature_inventory"], "pending")
         self.assertIn("inventory pending", self.run_cmd(sys.executable, "tools/verify_behavior.py", "run", code=1))
         audit_file = self.root / "tools/feature-audit.json"

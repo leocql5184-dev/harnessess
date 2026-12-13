@@ -29,9 +29,9 @@
   "reviews": {
     "implementation": {
       "by": "/root/pr_impl",
-      "scope": "37c765f0196fe095",
-      "implementation": "37c765f0196fe095b05425af4a94ca4d2c1b40a47c7b87e16d68f2db8a24733c",
-      "reference": "2026-12-13 PR #1 独立复核 /root/pr_impl，含临时测试仓库事件隔离",
+      "scope": "a4a3c7a047c6396d",
+      "implementation": "a4a3c7a047c6396dfe5587748079b21688cd99898aeb2d9b1554fb686fa37185",
+      "reference": "2026-12-13 PR #1 独立复核 /root/pr_impl，含测试事件隔离和 Windows 迁移测试编码",
       "verdict": "pass",
       "observed": "独立复算暂存区和工作树摘要一致。核对 native-scope-before-edit, fix-regression-protection 基线退出 1、当前退出 0。"
     }
