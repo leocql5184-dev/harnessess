@@ -1,0 +1,105 @@
+{
+  "work_item": "任务完成和空闲期间持续显示聊天工作流绿灯",
+  "implementer": "Codex 主会话",
+  "type": "bugfix",
+  "base": "1f5eed148a23dbbed8045e6554814db4eea9ebc7",
+  "features": [
+    "desktop-indicator"
+  ],
+  "change": [
+    "indicator-latch-green"
+  ],
+  "scope_note": "Git 基线早于桌面功能。修复前录屏单独采自已安装的旧版，展示工作流已开启时任务结束变灰的问题。",
+  "evidence": {
+    "indicator-latch-green": {
+      "surface": "ui-flow",
+      "before": {
+        "file": "docs/evidence/changes/indicator-latch/indicator-latch-green/before.gif",
+        "sha256": "5b40a75832c42afca54aa87ebdb06b0d8026fdcee1ce7ffb307343b1217a261d",
+        "observed": "旧版实施时绿色 #189763，标记本轮完成后变成灰色 #A0A5A9。"
+      },
+      "after": {
+        "file": "docs/evidence/changes/indicator-latch/indicator-latch-green/after.gif",
+        "sha256": "f76e2cfdfa14ab3f5527e425ab1c5774b5c538fdc972766999d5a19a2044c7d7",
+        "observed": "新版在实施、任务完成后两次空闲读数和等待确认时均为绿色 #189763。/he 后为灰色 #A0A5A9，再次 /h 恢复绿色，切到另一聊天为灰色。"
+      },
+      "visual_review": {
+        "by": "/root/pr_impl",
+        "reference": "PR 独立复核 2026-12-10 留存的三段 Windows 原始 GIF、像素读数和分聊天测试。",
+        "criterion": "工作和本轮已完成为绿色，结束后恢复灰色，聊天开关独立于当前步骤。",
+        "verdict": "pass",
+        "before": "5b40a75832c42afca54aa87ebdb06b0d8026fdcee1ce7ffb307343b1217a261d",
+        "after": "f76e2cfdfa14ab3f5527e425ab1c5774b5c538fdc972766999d5a19a2044c7d7",
+        "observed": "按 0 起算，before 第 22、32 帧实施绿、完成灰。after 第 3 至 5 帧实施与完成均为 #189763，第 8 帧结束后为 #A0A5A9，第 9 帧恢复绿，第 13、17 帧他聊灰、切回绿。off 第 1 帧只有原生环。仅作历史对照，后续 ready 改为淡紫色，旧录屏不证明当前桌面显示。",
+        "previous": {
+          "by": "/root/lamp_review",
+          "reference": "本聊天独立 Windows 桌面像素与悬停内容验收，逐份审查原始 GIF",
+          "criterion": "开启后工作、完成和空闲均为绿色，结束后恢复灰色。",
+          "verdict": "pass",
+          "before": "5b40a75832c42afca54aa87ebdb06b0d8026fdcee1ce7ffb307343b1217a261d",
+          "after": "f76e2cfdfa14ab3f5527e425ab1c5774b5c538fdc972766999d5a19a2044c7d7",
+          "observed": "新版在实施、任务完成后两次空闲读数和等待确认时均为绿色 #189763。/he 后为灰色 #A0A5A9，再次 /h 恢复绿色，切到另一聊天为灰色。"
+        }
+      }
+    }
+  },
+  "acceptance_artifacts": {
+    "indicator-latch-green": [
+      {
+        "file": "docs/evidence/changes/indicator-latch/indicator-latch-green/before.gif",
+        "sha256": "5b40a75832c42afca54aa87ebdb06b0d8026fdcee1ce7ffb307343b1217a261d",
+        "observed": "旧版实施时绿色 #189763，标记本轮完成后变成灰色 #A0A5A9。",
+        "kind": "recording",
+        "source": "实际 Windows Codex 输入框旁的已安装圆点。钩子通过标准输入接受本轮验收指令。",
+        "entry": "Windows 桌面启动 indicator.ps1，在当前 Codex 输入框旁悬停圆点",
+        "recorder": "tests/record_indicator.ps1 与 tests/record_indicator.py，实际桌面像素、UI Automation 及鼠标悬停",
+        "action": "旧版执行 /h，标记实施及完成，悬停读回。",
+        "review": {
+          "by": "/root/lamp_review",
+          "digest": "5b40a75832c42afca54aa87ebdb06b0d8026fdcee1ce7ffb307343b1217a261d",
+          "observed": "旧版实施时绿色 #189763，标记本轮完成后变成灰色 #A0A5A9。"
+        }
+      },
+      {
+        "file": "docs/evidence/changes/indicator-latch/indicator-latch-green/after.gif",
+        "sha256": "f76e2cfdfa14ab3f5527e425ab1c5774b5c538fdc972766999d5a19a2044c7d7",
+        "observed": "新版在实施、任务完成后两次空闲读数和等待确认时均为绿色 #189763。/he 后为灰色 #A0A5A9，再次 /h 恢复绿色，切到另一聊天为灰色。",
+        "kind": "recording",
+        "source": "实际 Windows Codex 输入框旁的已安装圆点。钩子通过标准输入接受本轮验收指令。",
+        "entry": "Windows 桌面启动 indicator.ps1，在当前 Codex 输入框旁悬停圆点",
+        "recorder": "tests/record_indicator.ps1 与 tests/record_indicator.py，实际桌面像素、UI Automation 及鼠标悬停",
+        "action": "通过已安装钩子提交 /h，观察工作、完成、空闲和等待确认，提交 /he 并重新开启，再切换聊天。",
+        "review": {
+          "by": "/root/lamp_review",
+          "digest": "f76e2cfdfa14ab3f5527e425ab1c5774b5c538fdc972766999d5a19a2044c7d7",
+          "observed": "新版在实施、任务完成后两次空闲读数和等待确认时均为绿色 #189763。/he 后为灰色 #A0A5A9，再次 /h 恢复绿色，切到另一聊天为灰色。"
+        }
+      },
+      {
+        "file": "docs/evidence/changes/indicator-latch/indicator-latch-green/off.gif",
+        "sha256": "53069797afc9a274f13025cf94d361c73aab680775f3360fb7c685f34a1a7536",
+        "observed": "关闭桌面组件后圆点和悬停框同时消失，Codex 原生上下文圆环仍可见。",
+        "kind": "recording",
+        "source": "实际 Windows Codex 输入框旁的已安装圆点。钩子通过标准输入接受本轮验收指令。",
+        "entry": "Windows 桌面启动 indicator.ps1，在当前 Codex 输入框旁悬停圆点",
+        "recorder": "tests/record_indicator.ps1 与 tests/record_indicator.py，实际桌面像素、UI Automation 及鼠标悬停",
+        "action": "在悬停状态下通过 indicator.ps1 禁用整个桌面组件，再恢复安装。",
+        "review": {
+          "by": "/root/lamp_review",
+          "digest": "53069797afc9a274f13025cf94d361c73aab680775f3360fb7c685f34a1a7536",
+          "observed": "关闭桌面组件后圆点和悬停框同时消失，Codex 原生上下文圆环仍可见。"
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "implementation": {
+      "by": "/root/pr_impl",
+      "scope": "a4a3c7a047c6396d",
+      "implementation": "a4a3c7a047c6396dfe5587748079b21688cd99898aeb2d9b1554fb686fa37185",
+      "reference": "2026-12-13 PR #1 独立复核 /root/pr_impl，含测试事件隔离和 Windows 迁移测试编码",
+      "verdict": "pass",
+      "observed": "独立复算暂存区和工作树摘要一致。核对 indicator-latch-green 基线退出 1、当前退出 0。"
+    }
+  }
+}

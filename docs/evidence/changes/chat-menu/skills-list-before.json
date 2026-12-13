@@ -1,0 +1,9 @@
+{
+  "method": "skills/list",
+  "forceReload": true,
+  "filterNames": [
+    "h",
+    "he"
+  ],
+  "skills": []
+}

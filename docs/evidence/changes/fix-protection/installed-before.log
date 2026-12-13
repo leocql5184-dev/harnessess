@@ -1,0 +1,26 @@
+test_coverage (test_fix_protection.FixProtection.test_coverage) ... FAIL
+run implement before reply: exit 0 file exists: True 
+test_scope (test_fix_protection.FixProtection.test_scope) ... FAIL
+
+======================================================================
+FAIL: test_coverage (test_fix_protection.FixProtection.test_coverage)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\harnessess\harnessess\tests\test_fix_protection.py", line 113, in test_coverage
+    if "BUGFIX save-once" not in out:self.fail("bugfix protection is absent from the regular suite")
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: bugfix protection is absent from the regular suite
+
+======================================================================
+FAIL: test_scope (test_fix_protection.FixProtection.test_scope)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\harnessess\harnessess\tests\test_fix_protection.py", line 66, in test_scope
+    if denied.returncode==0:self.fail("implementation ran without a native scope answer")
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: implementation ran without a native scope answer
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.038s
+
+FAILED (failures=2)

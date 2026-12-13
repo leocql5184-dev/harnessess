@@ -1,7 +1,7 @@
 """Render the working configuration independently of deployment events."""
 from pathlib import Path
 
-from feature_evidence import STORE, cell, contract_hash, model_requirement, record_requirement, accepted_model_review, validate_record
+from feature_evidence import STORE, cell, entry_description, contract_hash, model_requirement, record_requirement, accepted_model_review, validate_record
 from feature_registry import local_file, read_json
 
 INDEX = "tools/active-evidence.json"
@@ -21,7 +21,7 @@ def archived_sources(receipt, page):
         if not isinstance(saved, dict) or set(saved) != set(receipt["features"]):
             raise ValueError("invalid deployment gate sources")
         for paths in saved.values():
-            if not isinstance(paths, list) or not paths or not all(isinstance(p, str) for p in paths):
+            if not isinstance(paths, list) or not all(isinstance(p, str) for p in paths):
                 raise ValueError("invalid deployment gate source paths")
         return saved
     result = {}
@@ -43,10 +43,10 @@ def active_view(root, rows, flags, runner):
     policy = read_json(local_file(root, "tools/feature-audit.json"))
     sources = {src: read_json(local_file(root,src)) for src in policy["sources"]}
     for key, row in sorted(rows.items()):
-        if not flags.get(key) or row["state"] not in {"released","withdrawing"}:
+        if (row.get("gate", True) and not flags.get(row.get("scenario_of", key))) or row["state"] not in {"released","withdrawing"}:
             continue
-        config = " · ".join(f"[配置](../{src})" for src, values in sources.items() if key in values)
-        cmd = f"python tools/verify_behavior.py capture --feature {key} --version local --target local --out .harnessess/check-{key}"
+        config = " · ".join(f"[配置](../{src})" for src, values in sources.items() if row.get("scenario_of", key) in values)
+        cmd = f"python tools/review_gates.py run --feature {row.get('scenario_of', key)}"
         attachments, judgment, observed = [], None, ""
         info = evidence.get(key)
         rule = model_requirement(key, row)
@@ -66,11 +66,12 @@ def active_view(root, rows, flags, runner):
             gaps.append(key)
         status = "入口实录待更新" if not attachments else "等待模型补验" if rule and not judgment else "验收通过"
         links = " · ".join(f"[{Path(a).name}]({a.removeprefix('docs/')})" for a in attachments)
-        method = f"{cell(row['method'])} 开启预期「{cell(row['on'])}」，关闭预期「{cell(row['off'])}」。"
+        method = entry_description(row)
+        config = f"`{row.get('scenario_of', key)} = true` · {config}" if row.get("gate", True) else "常驻"
         evidence_text = f"{status} · {links}" if links else status
         if judgment:
             evidence_text += f" · {cell(judgment['criterion'])} · {cell(judgment['observation'])}"
-        lines.append(f"| **{cell(row['name'])}** · {cell(row['entry'])} | `{key} = true` · {config} | "
+        lines.append(f"| **{cell(row['name'])}** · {cell(row['entry'])} | {config} | "
                      f"{method}[脚本](../{row['probe']}) · {evidence_text}<br>复跑 `{cmd}` |")
         reviews.append(dict(feature=key,entry=row["entry"],method=row["method"],surface=row["surface"],
                             artifacts=attachments,observed=observed,by="自动入口验收",acceptance_mode="script-plus-model" if rule else "script",

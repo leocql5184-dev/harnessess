@@ -8,8 +8,9 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
+
+from gate_runtime import candidate_version, checkout_directory, expected_diagnostic, git, run_test
 
 
 def inside(root, name):
@@ -103,42 +104,6 @@ def catalog(root, check_files=True):
     return records
 
 
-def run_test(args, root, entries=(), environment=None, capture=None):
-    argv = list(args)
-    env = os.environ.copy()
-    if environment:
-        env.update(environment)
-    if argv[0] == "python":
-        argv[0] = sys.executable
-        env["PYTHONIOENCODING"] = "utf-8"
-    # Resolve native launchers such as npm.cmd on Windows.
-    executable = shutil.which(argv[0]) if not os.path.dirname(argv[0]) else None
-    if executable:
-        argv[0] = executable
-    print(f"RUN {args!r}", flush=True)
-    result = subprocess.run(argv, cwd=root, env=env, stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE if entries or environment or capture is not None else subprocess.STDOUT,
-                            text=True, encoding="utf-8", errors="replace")
-    if capture is not None:
-        capture.append(dict(argv=list(map(str,argv)),cwd=str(root),exit=result.returncode,
-                            stdout=result.stdout,stderr=result.stderr))
-        if not entries and result.stderr:
-            result.stdout += "\n" + result.stderr
-    if entries:
-        observed = result.stdout.splitlines()
-        if result.stderr:
-            result.stdout += "\n" + result.stderr
-        if not result.returncode:
-            for row in entries:
-                entry = row["entry"]
-                if entry["output_line"] not in observed:
-                    result.returncode = 1
-                    result.stdout += f"\n{row['id']}: missing entry output {entry['output_line']!r}\n"
-                else:
-                    print(f"OBSERVED {row['id']} via {entry['via']}: {entry['output_line']}")
-    return result
-
-
 def scenario_commands(rows, commands=()):
     # A shared test driver can prove several entry points in one invocation.
     checks = {args: [] for args in commands}
@@ -149,63 +114,21 @@ def scenario_commands(rows, commands=()):
     return checks
 
 
-def run_scenario(row, root, capture=None):
+def run_scenario(row, root, transcript=None):
     for args, entries in scenario_commands([row]).items():
-        result = run_test(args, root, entries, capture=capture)
+        result = run_test(args, root, entries, capture=transcript)
+        if transcript is not None:
+            transcript[-1].update(command=list(args),output=result.stdout)
         if result.returncode:
             break
     return result
 
 
-def verify_feature_gates(root, evidence_dir=None):
-    from feature_registry import inspect_features
-    report, flags, rows, runner = inspect_features(root)
-    # A local development run updates the live page. CI checks the committed projection.
-    if (report["errors"] == ["active inventory or entry evidence needs refresh: run verify_behavior.py activate"]
-            and os.environ.get("CI", "").lower() not in {"true", "1"}):
-        from release_features import activate
-        activate(root)
-        report, flags, rows, runner = inspect_features(root)
-    if report["errors"]:
-        raise ValueError("\n".join(report["errors"]))
-    if report["status"] != "checked":
-        print("Feature audit: " + report["status"])
-        return
-    if (root / "tools/feature-catalog.json").is_file():
-        from release_features import capture
-        output = evidence_dir or root / ".harnessess/evidence"
-        if evidence_dir is None:
-            cache = root / ".harnessess"
-            if cache.resolve() != cache:
-                raise ValueError("redirected evidence cache")
-            cache.mkdir(exist_ok=True)
-            ignore = cache / ".gitignore"
-            if not ignore.exists():
-                ignore.write_text("*\n", encoding="utf-8")
-        version = os.environ.get("GITHUB_SHA") or subprocess.run(
-            ["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip() or "working-tree"
-        capture(root, output, os.environ.get("HARNESS_EVIDENCE_VERSION") or version,
-                os.environ.get("HARNESS_EVIDENCE_TARGET") or "candidate", verify_current=True)
-        return
-    count = 0
-    with tempfile.TemporaryDirectory(prefix="harnessess-gates-") as folder:
-        snapshot = Path(folder) / "gates.json"
-        for key, row in rows.items():
-            if row["state"] == "retired":
-                continue
-            for state, opposite in (("on", "off"), ("off", "on")):
-                snapshot.write_text(json.dumps(dict(flags, **{key: state == "on"})), encoding="utf-8")
-                result = run_test([*runner, row["probe"], key], root, environment={
-                    "HARNESS_GATE_SNAPSHOT": str(snapshot), "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"})
-                lines = result.stdout.splitlines()
-                if result.returncode or row[state] not in lines or row[opposite] in lines:
-                    raise ValueError(f"{key} {state}: expected {row[state]!r}; observed:\n{result.stdout}\n{result.stderr or ''}")
-                count += 1
-    print(f"PASS: {count} feature gate observations ({report['released']} released)")
-
-
-def suite(root, records, evidence_dir=None):
-    verify_feature_gates(root, evidence_dir)
+def suite(root, records):
+    import bug_regression
+    fixes = bug_regression.start(root)
+    if fixes:
+        bug_regression.validate_cases(fixes, records)
     config = json.loads(inside(root, "tools/harness-suite.json").read_text(encoding="utf-8-sig"))
     if not isinstance(config, dict) or not isinstance(config.get("commands"), list):
         raise ValueError("configure stage and commands in tools/harness-suite.json")
@@ -222,6 +145,8 @@ def suite(root, records, evidence_dir=None):
         if commands or automated or not content(config.get("reason")):
             raise ValueError("planning requires a reason and no executable checks")
         print("PLANNING: no automated product evidence | " + config["reason"])
+        for ids in fixes.values():
+            bug_regression.report(root,{"type":"bugfix","change":ids},records)
         return
     if config.get("stage") != "active" or not commands:
         raise ValueError("configure an active project test suite, or declare planning with a reason")
@@ -233,37 +158,24 @@ def suite(root, records, evidence_dir=None):
         print("ENTRY GAP: no user-facing journey registered")
         if require_entry:
             raise ValueError("register a core user entry in the product spec")
+    before = bug_regression.stamp(root) if fixes else None
     failed = []
+    passed = set()
     for args, entries in scenario_commands(automated, commands).items():
         result = run_test(args, root, entries)
         print(result.stdout, end="")
         if result.returncode:
             failed.append(args)
+        else:
+            passed.add(args)
     if failed:
         raise ValueError(f"{len(failed)} command(s) failed: {failed!r}")
+    bug_regression.finish(root,fixes,records,passed,before)
     print(f"PASS: project suite and {len(automated)} automated acceptance scenario(s)")
-
-
-def git(root, *args):
-    result = subprocess.run(["git", "-C", str(root), *args], capture_output=True,
-                            text=True, encoding="utf-8", errors="replace")
-    if result.returncode:
-        raise ValueError(result.stderr.strip() or "git command failed")
-    return result.stdout
 
 
 def commit(root, ref):
     return git(root, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}").strip()
-
-
-def expected_diagnostic(output, message):
-    """Match an emitted diagnostic, never an incidental substring in echoed source."""
-    for line in output.splitlines():
-        clean = re.sub(r"\x1b\[[0-9;]*m", "", line).strip()
-        diagnostic = re.sub(r"^(?:E\s+)?AssertionError:\s*", "", clean)
-        if clean == message or diagnostic == message:
-            return True
-    return False
 
 
 def prepare_baseline(root, old):
@@ -294,7 +206,7 @@ def checkout_at(root, sha, checkout):
     return inside(checkout, prefix) if prefix else checkout
 
 
-def compare(root, records, ref, ids, sessions=None):
+def compare(root, records, ref, ids, observations=None):
     base = commit(root, ref)
     selected = []
     for key in dict.fromkeys(ids):
@@ -304,8 +216,8 @@ def compare(root, records, ref, ids, sessions=None):
         if row["kind"] == "change" and not content(row.get("old_failure")):
             raise ValueError(f"{key}: provide the expected old_failure text for a baseline comparison")
         selected.append(row)
-    with tempfile.TemporaryDirectory(prefix="harnessess-base-") as directory:
-        old = checkout_at(root, base, Path(directory).resolve() / "baseline")
+    with checkout_directory("harnessess-base-") as directory:
+        old = checkout_at(root, base, directory / "baseline")
         prepare_baseline(root, old)
         for row in selected:
             for name in [row["test"], *row.get("fixtures", [])]:
@@ -313,12 +225,10 @@ def compare(root, records, ref, ids, sessions=None):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(inside(root, name), target)
         for row in selected:
-            runs = {"before":[], "after":[]} if sessions is not None else None
-            before = run_scenario(row, old, runs["before"] if runs is not None else None)
-            after = run_scenario(row, root, runs["after"] if runs is not None else None)
-            if sessions is not None:
-                sessions[row["id"]] = runs
             key = row["id"]
+            phases = observations.setdefault(key, {}) if observations is not None else {}
+            before = run_scenario(row, old, phases.setdefault("before", []))
+            after = run_scenario(row, root, phases.setdefault("after", []))
             print(f"{key} baseline({base[:10]})={before.returncode} current={after.returncode}")
             expected = before.returncode == 0 if row["kind"] == "preserve" else (
                 before.returncode != 0 and expected_diagnostic(before.stdout, row["old_failure"]))
@@ -388,6 +298,35 @@ def protection_approval(root, scope, github_repo, approval_file):
     return False
 
 
+def test_review_signals(root, base, paths, watched, *, withdrawals=None, historical=None, old_fix_ids=()):
+    """Use the same test-diff signals for advisory review and the delivery gate."""
+    findings = set()
+    for name in sorted(set(filter(None, paths))):
+        if not TEST_PATH.search(name) and name not in watched:
+            continue
+        if not (root / name).is_file():
+            findings.add(f"Review deleted test or fixture: {name}")
+            continue
+        diff = git(root, "diff", "--no-ext-diff", "--no-textconv", "--unified=0", base, "--", name)
+        if diff and withdrawals is not None and any(
+                historical.get(key, {}).get("test") == name for key in old_fix_ids):
+            removed = any(line.startswith("-") and not line.startswith("---") and ASSERT.search(line)
+                          for line in diff.splitlines())
+            current = inside(root, name).read_text(encoding="utf-8", errors="replace")
+            if removed and not any(ASSERT.search(line) for line in current.splitlines()
+                                   if not line.lstrip().startswith(("#", "//"))):
+                withdrawals["last regression assertion " + name] = hashlib.sha256(diff.encode()).hexdigest()
+        if not diff:  # untracked files are absent from git diff
+            diff = "\n".join("+" + line for line in inside(root, name).read_text(
+                encoding="utf-8", errors="replace").splitlines())
+        for line in diff.splitlines():
+            if line.startswith("-") and not line.startswith("---") and ASSERT.search(line):
+                findings.add(f"Review removed or changed assertion: {name}")
+            if line.startswith("+") and not line.startswith("+++") and SKIP.search(line):
+                findings.add(f"Review possible skip or disabled test: {name}")
+    return findings
+
+
 def review(root, records, args):
     ref = args.base
     base = commit(root, ref)
@@ -397,6 +336,21 @@ def review(root, records, args):
     historical = dict(records)
     findings = set()
     withdrawals = {}
+    from bug_regression import DIRECTORIES, fixes
+    old_links=set()
+    for directory in DIRECTORIES:
+        for path in filter(None,git(root,"ls-tree","-rz","--name-only",base,"--",directory).split("\0")):
+            if not path.endswith(".json"): continue
+            prior=json.loads(git(root,"show",base+":"+prefix+path))
+            if prior.get("type")=="bugfix":
+                old_links.update((prior.get("work_item",path),prior.get("base") or "",k) for k in prior.get("change",[]))
+    old_fix_ids={key for _,_,key in old_links}
+    new_links=set()
+    for name,ids in fixes(root).items():
+        receipt=json.loads(inside(root,name).read_text(encoding="utf-8-sig"))
+        new_links.update((receipt.get("work_item",name),receipt.get("base") or "",key) for key in ids)
+    for work,prior_base,key in old_links-new_links:
+        withdrawals["bugfix "+key+" ("+work+" @ "+prior_base+")"]=["registered","unlinked"]
     for name in sorted(set(filter(None, paths))):
         if name in {"docs/FEATURES.md", "tools/feature-catalog.json"} and git(root, "ls-tree", "--name-only", base, "--", name).strip():
             from feature_registry import ledger_rows
@@ -415,7 +369,7 @@ def review(root, records, args):
                 now = current.get(key)
                 if prior["state"] == "released" and (not now or now["state"] != "released"):
                     findings.add(f"Review withdrawn released feature: {key}")
-                if now and any(prior.get(k) != now.get(k) for k in ("probe","on","off","method","entry","surface","inputs","model_check")):
+                if now and any(prior.get(k) != now.get(k) for k in ("gate","scenario_of","depends_on_gates","interactive","mutations","probe","on","off","method","entry","surface","inputs","entry_programs","model_check")):
                     findings.add(f"Review changed gate observations: {key}")
         if name in {"tools/harness-suite.json", "tools/feature-audit.json", "tools/current-release.json"} or name.startswith(".github/workflows/"):
             findings.add(f"Review verification configuration: {name}")
@@ -456,21 +410,8 @@ def review(root, records, args):
                                      for p in replacements if inside(root, p).is_file()}
                 if not old_blob or old_blob[-1] not in replacement_blobs.values():
                     withdrawals.setdefault("file " + name, {})[key] = [now, replacement_blobs]
-    for name in sorted(set(filter(None, paths))):
-        if not TEST_PATH.search(name) and name not in watched:
-            continue
-        if not (root / name).is_file():
-            findings.add(f"Review deleted test or fixture: {name}")
-            continue
-        diff = git(root, "diff", "--no-ext-diff", "--no-textconv", "--unified=0", base, "--", name)
-        if not diff:  # untracked files are absent from git diff
-            diff = "\n".join("+" + line for line in inside(root, name).read_text(
-                encoding="utf-8", errors="replace").splitlines())
-        for line in diff.splitlines():
-            if line.startswith("-") and not line.startswith("---") and ASSERT.search(line):
-                findings.add(f"Review removed or changed assertion: {name}")
-            if line.startswith("+") and not line.startswith("+++") and SKIP.search(line):
-                findings.add(f"Review possible skip or disabled test: {name}")
+    findings.update(test_review_signals(root, base, paths, watched, withdrawals=withdrawals,
+                                        historical=historical, old_fix_ids=old_fix_ids))
     for finding in sorted(findings):
         print(f"REVIEW: {finding}")
     print(f"Diff review: {len(findings)} signal(s); verify intent against the spec.")
@@ -484,6 +425,26 @@ def review(root, records, args):
     return 2 if findings and args.strict else 0
 
 
+def check_publication_bundle(folder, require_release):
+    """Keep the explicit legacy capture format. Never promote an ordinary daily run."""
+    from feature_registry import local_file, read_json
+    index = read_json(local_file(folder, "bundle.json"))
+    if not isinstance(index, dict):
+        raise ValueError("invalid publication bundle")
+    if not require_release and "review_format" not in index and "mode" not in index:
+        return
+    if (index.get("mode") != "release" or index.get("review_format") != 1
+            or not index.get("id") or index.get("review_status") not in ("passed", "pending")
+            or not isinstance(index.get("features"), dict)
+            or set(index["features"]) != set(index.get("selected") or [])):
+        raise ValueError("publication requires a fresh release run")
+    for name, item in index["features"].items():
+        sha = item["digest"]
+        record = read_json(local_file(folder, f"{name}/{sha}/record.json"))
+        if record.get("review_run", {}).get("id") != index["id"]:
+            raise ValueError(f"{name}: original belongs to another review run")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
@@ -491,20 +452,19 @@ def main():
     replay = modes.add_parser("replay-session", help="read the original command session without executing commands")
     replay.add_argument("file", type=Path)
     run = modes.add_parser("run", help="run the project suite and all active automated scenarios")
-    run.add_argument("--evidence-dir", type=Path)
-    capture = modes.add_parser("capture", help="record candidate evidence without declaring a release")
-    capture.add_argument("--out", type=Path, required=True)
-    capture.add_argument("--version", required=True)
-    capture.add_argument("--target", required=True)
-    capture.add_argument("--feature", action="append", default=[])
+    output = run.add_mutually_exclusive_group()
+    output.add_argument("--evidence-dir", type=Path)
+    output.add_argument("--behavior-only", action="store_true", help="only the suite and behavior scenarios")
+    from review_gates import add_gate_commands, dispatch, review_options
+    review_options(run)
+    add_gate_commands(modes)
     publish = modes.add_parser("publish", help="update current features after a successful deployment")
     origin = publish.add_mutually_exclusive_group(required=True)
     origin.add_argument("--deployment", type=Path)
     origin.add_argument("--github-event", type=Path, help="successful GitHub deployment_status payload")
     publish.add_argument("--bundle", type=Path, required=True)
+    publish.add_argument("--require-release", action="store_true", help="only accept this workflow's fresh --release bundle")
     publish.add_argument("--release-root", type=Path, help="clean source checkout of the deployed commit")
-    activation = modes.add_parser("activate", help="capture live workflow entries and regenerate the activation inventory")
-    activation.add_argument("--model-reviews", type=Path)
     modes.add_parser("refresh", help="rebuild the current view from the verified deployment receipt")
     modes.add_parser("list", help="validate the acceptance catalog and list traceability")
     baseline = modes.add_parser("compare", help="verify named scenarios on old and current implementations")
@@ -519,19 +479,21 @@ def main():
     args = parser.parse_args()
     root = args.root.resolve()
     try:
+        if args.mode == "run":
+            from bug_regression import cache
+            cache(root).unlink(missing_ok=True)
         from feature_registry import require_capability
         require_capability("behavior-check")
+        if args.mode in {"mutate", "capture", "activate"}:
+            return dispatch(root, args)
         if args.mode == "replay-session":
             from evidence_contract import replay
             replay(args.file)
             return 0
-        if args.mode in {"publish", "capture", "refresh", "activate"}:
+        if args.mode in {"publish", "refresh"}:
             import release_features
-            if args.mode == "capture":
-                release_features.capture(root, args.out, args.version, args.target, args.feature)
-            elif args.mode == "activate":
-                release_features.activate(root, args.model_reviews)
-            elif args.mode == "publish":
+            if args.mode == "publish":
+                check_publication_bundle(args.bundle.resolve(strict=True), args.require_release)
                 release_features.publish(root, args.deployment, args.bundle, github_event=args.github_event, release_root=args.release_root)
             else:
                 release_features.refresh(root)
@@ -549,7 +511,12 @@ def main():
                 else:
                     print("  ENTRY unregistered")
         elif args.mode == "run":
-            suite(root, records, args.evidence_dir)
+            # Compatibility for existing local commands and custom CI jobs.
+            if args.behavior_only and (args.feature or args.full or args.release):
+                raise ValueError("choose --behavior-only or a review scope")
+            if not args.behavior_only:
+                dispatch(root, args)
+            suite(root, records)
         elif args.mode == "compare":
             compare(root, records, args.base, args.ids)
         else:

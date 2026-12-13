@@ -1,0 +1,57 @@
+{
+  "work_item": "重要开关变异测试与 Grill Me 分派验收",
+  "type": "change",
+  "size": "medium",
+  "base": "1f5eed148a23dbbed8045e6554814db4eea9ebc7",
+  "features": [
+    "behavior-check",
+    "grill-me"
+  ],
+  "implementer": "Codex",
+  "change": [
+    "gate-mutation-scheduling"
+  ],
+  "preserve": [
+    "preserve-custom-ci"
+  ],
+  "decisions": [
+    {
+      "file": "docs/product-specs/behavior-verification.md",
+      "quote": "按推荐范围，加入通用检查并接入 Grill Me",
+      "decision": "在模板内按输入变化运行已登记的开关变异检查，允许手动点测。首项覆盖 Grill Me 常开、常关、大改绕过，保留普通双态验收、开关选用规则与项目自定义 CI。",
+      "covers": [
+        "gate-mutation-scheduling",
+        "preserve-custom-ci"
+      ]
+    }
+  ],
+  "evidence": {
+    "gate-mutation-scheduling": {
+      "surface": "cli"
+    }
+  },
+  "confirmation": {
+    "by": "项目用户",
+    "reference": "本聊天交付记录确认卡 call_f62b23245ad04cc68c199f9533dce193",
+    "file": "docs/product-specs/behavior-verification.md",
+    "quote": "确认 7097b8d92bb232ce"
+  },
+  "reviews": {
+    "implementation": {
+      "by": "/root/pr_impl",
+      "scope": "7097b8d92bb232ce",
+      "implementation": "a4a3c7a047c6396dfe5587748079b21688cd99898aeb2d9b1554fb686fa37185",
+      "reference": "2026-12-13 PR #1 独立复核 /root/pr_impl，含测试事件隔离和 Windows 迁移测试编码",
+      "verdict": "pass",
+      "observed": "独立复算暂存区和工作树摘要一致。核对 gate-mutation-scheduling 基线退出 1、当前退出 0。核对 preserve-custom-ci 两版均退出 0。Grill Me 三种变异均检出。",
+      "previous": {
+        "by": "/root/gate_review",
+        "scope": "7097b8d92bb232ce",
+        "implementation": "7548da635404450bcf1153d12e71c3e0f20e16e414431b87336f149998cac00a",
+        "reference": "2026-12-12 本聊天独立只读实现评审与交付记录复核",
+        "verdict": "pass",
+        "observed": "三种变异均触发指定诊断，普通双态仍执行。评审发现的探针路径别名问题已修复并补充反例。核对了增量触发、项目升级保护及新旧版本对照日志。"
+      }
+    }
+  }
+}

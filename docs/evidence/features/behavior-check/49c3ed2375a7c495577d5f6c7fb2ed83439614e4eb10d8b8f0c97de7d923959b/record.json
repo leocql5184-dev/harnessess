@@ -1,0 +1,88 @@
+{
+  "contract": "65803fe9e5f75357b71f3fe3565cf7a2d0b2dc4358fc0f7927ed78cfbf43a488",
+  "definition": {
+    "cli_contains": {
+      "off": "feature disabled: behavior-check",
+      "on": "Published 1 current features"
+    },
+    "entry": "verify_behavior.py compare、兼容转交 capture、publish → 当前发布页",
+    "entry_programs": [
+      "skills/harnessess/assets/project/tools/verify_behavior.py"
+    ],
+    "inputs": [
+      "skills/harnessess/assets/project/tools/verify_behavior.py",
+      "skills/harnessess/assets/project/tools/gate_runtime.py",
+      "skills/harnessess/assets/project/tools/bug_regression.py",
+      "skills/harnessess/assets/project/tools/release_features.py",
+      "skills/harnessess/assets/project/tools/feature_evidence.py",
+      "skills/harnessess/assets/project/tools/entry_observation.py",
+      "skills/harnessess/assets/project/tools/active_features.py",
+      "skills/harnessess/assets/project/tools/evidence_contract.py"
+    ],
+    "method": "比较两个 Git 版本的导出结果，然后采集双态证据，用演练回执发布到测试项目的清单。",
+    "name": "行为验收、基线对照及保护审查",
+    "off": "feature disabled: behavior-check",
+    "on": "Broken baseline and working export verified",
+    "probe": "tests/probe_workflow.py",
+    "state": "released",
+    "surface": "cli"
+  },
+  "evidence": [
+    {
+      "entry": "verify_behavior.py compare、兼容转交 capture、publish → 当前发布页",
+      "file": "on-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "on"
+    },
+    {
+      "entry": "verify_behavior.py compare、兼容转交 capture、publish → 当前发布页",
+      "file": "off-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "off"
+    }
+  ],
+  "evidence_version": 2,
+  "feature": "behavior-check",
+  "files": {
+    "off-terminal-session.json": "ea9ef1c6b88fcb928ab56e7d16100dd9fce0075028fff46e7deb75cd8866411a",
+    "on-terminal-session.json": "3fbb0c336ff40cc06d56a9591505bea7e137d56f6363d68485e3e66b2f39090e"
+  },
+  "review_run": {
+    "id": "81c8a49c35d943e5b42edc0d4175194b",
+    "started": "2026-12-13T09:26:34.942858+00:00"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "verify_behavior.py --root <trial>\\p compare --base 0e1ac0b13159704498740edbae8009c02e172630 value",
+        "result": "feature disabled: behavior-check"
+      },
+      {
+        "action": "Run skills/harnessess/assets/project/tools/verify_behavior.py",
+        "result": "exit 1"
+      }
+    ],
+    "on": [
+      {
+        "action": "verify_behavior.py --root <trial>\\p compare --base e156b45810fe1db2567a4227c71d01fb91e4379e value",
+        "result": "RUN ('python', 'test_value.py')\nRUN ('python', 'test_value.py')\nOBSERVED value via from app import value: Export returned 1\nvalue baseline(e156b45810)=1 current=0"
+      },
+      {
+        "action": "verify_behavior.py --root <trial>\\p capture --version 06da840e4b4c098ec6f2264329c1acc78f9c40a2 --target trial --out <trial>\\observed",
+        "result": "PASS: 2 feature gate observations; candidate evidence: <trial>\\observed\\bundle.json"
+      },
+      {
+        "action": "verify_behavior.py --root <trial>\\p publish --deployment trial-deploy.json --bundle <trial>\\observed",
+        "result": "Published 1 current features for trial / 06da840e4b4c098ec6f2264329c1acc78f9c40a2"
+      },
+      {
+        "action": "Run skills/harnessess/assets/project/tools/verify_behavior.py",
+        "result": "exit 0, 0, 0"
+      }
+    ]
+  },
+  "target": "active",
+  "version": "workflow"
+}

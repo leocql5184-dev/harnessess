@@ -117,6 +117,27 @@ print(result)
         self.assertIn("requires a recording",verify().stderr)
         j["evidence"]={"badge-result":{"interaction":"single-step"}}
         self.assertIn("conflicts with the registered",verify().stderr)
+        # Legacy attachments may combine a flow recording with a still image.
+        j.pop("evidence")
+        scenario["surface"]="ui-flow"
+        frame_a, frame_b = (Image.open(self.p/name) for name in ("before.png","after.png"))
+        with frame_a, frame_b:
+            frame_a.save(self.p/"flow.gif", save_all=True, append_images=[frame_b], duration=200)
+            frame_b.convert("RGB").save(self.p/"still.jpeg")
+        def media(name,kind):
+            sha=hashlib.sha256((self.p/name).read_bytes()).hexdigest()
+            return dict(after,file=name,kind=kind,sha256=sha,review=dict(after["review"],digest=sha))
+        still=media("still.jpeg","screenshot")
+        j["acceptance_artifacts"]["badge-result"]=[still]
+        self.assertIn("requires a recording",verify().stderr)
+        j["acceptance_artifacts"]["badge-result"]=[media("flow.gif","recording"),before,still]
+        run=verify()
+        self.assertEqual(run.returncode,0,run.stderr)
+        latest=next(line.partition(": ")[2] for line in run.stdout.splitlines() if line.startswith("Delivery evidence: "))
+        report=Path(latest).read_text(encoding="utf8")
+        for mime in ("image/gif","image/png","image/jpeg"):
+            self.assertIn("data:"+mime+";",report)
+
 
 
     def scan(self,*args,standalone=False,check=True):

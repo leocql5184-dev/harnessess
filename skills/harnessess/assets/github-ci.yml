@@ -13,7 +13,7 @@ jobs:
   knowledge:
     if: github.event_name != 'deployment_status'
     env:
-      HARNESS_EVIDENCE_TARGET: ${{ vars.HARNESS_EVIDENCE_TARGET || 'production' }}
+      HARNESS_RELEASE: ${{ vars.HARNESS_RELEASE_ENABLED == 'true' && github.event_name == 'push' && !github.event.deleted && startsWith(github.ref, 'refs/tags/harnessess-release-') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -48,9 +48,51 @@ jobs:
       - name: Check documentation for regressions
         if: ${{ !cancelled() }}
         run: python -X utf8 tools/scan_docs.py --repo-root . --ci
-      - name: Run regression suite and acceptance scenarios
+      - name: Restore daily originals for per-scenario validation
+        if: env.HARNESS_RELEASE != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .harnessess/evidence
+          key: harnessess-daily-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            harnessess-daily-v1-${{ runner.os }}-
+      - name: Review feature entries and gate mutations (docs-review)
         if: ${{ !cancelled() }}
-        run: python tools/verify_behavior.py run
+        env:
+          HARNESS_CI_DAILY_CACHE: ${{ env.HARNESS_RELEASE != 'true' }}
+          HARNESS_EVIDENCE_TARGET: ${{ env.HARNESS_RELEASE == 'true' && (vars.HARNESS_EVIDENCE_TARGET || 'production') || 'candidate' }}
+        run: python -B -X utf8 tools/review_gates.py run ${{ env.HARNESS_RELEASE == 'true' && '--release' || '' }}
+      - name: Run behavior checks and project regressions
+        if: ${{ !cancelled() }}
+        run: python tools/verify_behavior.py run --behavior-only
+      - name: Report reviewed features and, for release candidates, publication status
+        if: success()
+        shell: bash
+        env:
+          RELEASE_TARGET: ${{ vars.HARNESS_EVIDENCE_TARGET || 'production' }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -o pipefail
+          args=(--daily)
+          if [[ "$HARNESS_RELEASE" == true ]]; then
+            args=(--target "$RELEASE_TARGET")
+          fi
+          python -B -X utf8 tools/check_delivery.py status --base "$BASE" "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload modification evidence
+        id: modification_evidence
+        if: success() && hashFiles('.harnessess/deliveries/*.html') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: harnessess-modification-evidence-${{ runner.os }}
+          path: .harnessess/deliveries/*.html
+          include-hidden-files: true
+          if-no-files-found: error
+      - name: Link modification evidence in the delivery report
+        if: steps.modification_evidence.outputs.artifact-url != ''
+        shell: bash
+        env:
+          EVIDENCE_URL: ${{ steps.modification_evidence.outputs.artifact-url }}
+        run: echo "[查看本次修改的实测证据]($EVIDENCE_URL)" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload delivery command sessions
         if: success()
         uses: actions/upload-artifact@v4
@@ -59,14 +101,22 @@ jobs:
           path: .harnessess/deliveries/*.json
           include-hidden-files: true
           if-no-files-found: ignore
+      - name: Keep failed review originals separate from publishable evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failed-review-${{ runner.os }}
+          path: .harnessess/evidence
+          include-hidden-files: true
+          if-no-files-found: ignore
       - name: Upload observed feature evidence
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: harnessess-feature-evidence
+          name: ${{ env.HARNESS_RELEASE == 'true' && 'harnessess-feature-evidence' || 'harnessess-daily-evidence' }}
           path: .harnessess/evidence
           include-hidden-files: true
-          if-no-files-found: ignore
+          if-no-files-found: ${{ env.HARNESS_RELEASE == 'true' && 'error' || 'ignore' }}
       - name: Review changes to tests and acceptance
         if: ${{ !cancelled() }}
         env:
@@ -80,9 +130,15 @@ jobs:
             set -o pipefail
             python tools/verify_behavior.py review --base "$BASE" --github-repo "$GITHUB_REPOSITORY" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Save daily originals from the default branch only
+        if: success() && env.HARNESS_RELEASE != 'true' && github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && hashFiles('.harnessess/evidence/bundle.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .harnessess/evidence
+          key: harnessess-daily-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
   publish-current-features:
-    if: github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' && github.event.deployment.payload.harnessess.run_id
+    if: vars.HARNESS_RELEASE_ENABLED == 'true' && github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' && github.event.deployment.payload.harnessess.run_id
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -103,13 +159,26 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_SHA: ${{ github.event.deployment.sha }}
+          RELEASE_TARGET: ${{ vars.HARNESS_EVIDENCE_TARGET || 'production' }}
+          DEPLOYED_TARGET: ${{ github.event.deployment.environment }}
           RUN_ID: ${{ github.event.deployment.payload.harnessess.run_id }}
         run: |
           [[ "$RUN_ID" =~ ^[0-9]+$ && "$RELEASE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$DEPLOYED_TARGET" == "$RELEASE_TARGET" ]]
           git merge-base --is-ancestor "$RELEASE_SHA" HEAD
           git worktree add --detach "$RUNNER_TEMP/harness-release" "$RELEASE_SHA"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > "$RUNNER_TEMP/feature-run.json"
-          python -c "import json,os; r=json.load(open(os.environ['RUNNER_TEMP']+'/feature-run.json')); assert r['head_sha']==os.environ['RELEASE_SHA'] and r['conclusion']=='success' and r['event']=='push' and r['head_repository']['full_name']==os.environ['GITHUB_REPOSITORY']"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          env = os.environ
+          run = json.loads((Path(env['RUNNER_TEMP']) / 'feature-run.json').read_bytes())
+          workflow = env['GITHUB_WORKFLOW_REF'].split('@', 1)[0]
+          if (run['head_sha'] != env['RELEASE_SHA'] or run['conclusion'] != 'success'
+                  or run['event'] != 'push' or run['head_repository']['full_name'] != env['GITHUB_REPOSITORY']
+                  or env['GITHUB_REPOSITORY'] + '/' + run['path'] != workflow):
+              raise SystemExit('Release candidate does not belong to this successful workflow and revision')
+          PY
       - uses: actions/download-artifact@v4
         with:
           name: harnessess-feature-evidence
@@ -120,7 +189,7 @@ jobs:
         run: python -m pip install Pillow imageio-ffmpeg
       - name: Reconcile deployment and inspected visuals
         run: |
-          python -B -X utf8 tools/verify_behavior.py publish --github-event "$GITHUB_EVENT_PATH" --bundle "$RUNNER_TEMP/feature-candidate" --release-root "$RUNNER_TEMP/harness-release"
+          python -B -X utf8 tools/verify_behavior.py publish --require-release --github-event "$GITHUB_EVENT_PATH" --bundle "$RUNNER_TEMP/feature-candidate" --release-root "$RUNNER_TEMP/harness-release"
           python -B -X utf8 tools/scan_docs.py --repo-root . --ci
       - name: Save the confirmed inventory
         env:

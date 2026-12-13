@@ -1,0 +1,94 @@
+{
+  "work_item": "harnessess: 新功能与重要变更的计划核对",
+  "type": "change",
+  "base": "1f5eed148a23dbbed8045e6554814db4eea9ebc7",
+  "risks": [
+    "prior-promise"
+  ],
+  "implementer": "Codex 主会话",
+  "reviews": {
+    "plan": {
+      "by": "/root/plan_review",
+      "reference": "本聊天独立计划评审 /root/plan_review，2026-12-09",
+      "scope": "7164e73bf9abd084",
+      "verdict": "pass",
+      "observed": "直接核对用户委托、两次卡片、收据和规格并重跑 plan。检查方法、九项双态保护、普通修复兼容以及开发报告与发布页的更新时间均覆盖。"
+    },
+    "implementation": {
+      "by": "/root/pr_impl",
+      "scope": "7164e73bf9abd084",
+      "implementation": "a4a3c7a047c6396dfe5587748079b21688cd99898aeb2d9b1554fb686fa37185",
+      "reference": "2026-12-13 PR #1 独立复核 /root/pr_impl，含测试事件隔离和 Windows 迁移测试编码",
+      "verdict": "pass",
+      "observed": "独立复算暂存区和工作树摘要一致。核对 aligned-development, delivery-release-status 基线退出 1、当前退出 0。核对 bugfix-receipt, confirmed-scope, current-release-evidence, script-first-acceptance, preserve-custom-ci 两版均退出 0。隔离宿主 PR 事件后，修复记录、推送基线、关联议题和已修复基线四项均通过。",
+      "previous": {
+        "by": "/root/modification_implementation",
+        "scope": "7164e73bf9abd084",
+        "implementation": "fff0c42a55c4662cae372be40a96daba8831df0650cef6f7cf514ab92c0596c2",
+        "reference": "2026-12-09 本聊天独立只读实现终审，逐一重算三份交付记录的实现编号",
+        "verdict": "pass",
+        "observed": "重跑计划确认、范围修改失效及双审门槛，复验原修复、发布与开关两态、定制 CI 以及跨多个记录的验收。",
+        "previous": {
+          "by": "/root/implementation_review",
+          "scope": "7164e73bf9abd084",
+          "implementation": "151d33f670fe31c7ec3acdb33e6919267a27e2636138d6f2738949419f929d3e",
+          "reference": "本聊天 /root/implementation_review 的最终独立实现复核及专项复验，2026-12-09",
+          "verdict": "pass",
+          "observed": "独立重算最终工作树编号一致。实际新项目 CLI 拦截缺少对齐或陈旧审读，多收据同时通过，首次 push 与旧表迁移通过；成功发布、移除、回滚的状态与相应回执和原始证据一致。"
+        }
+      }
+    }
+  },
+  "confirmation": {
+    "by": "项目用户",
+    "reference": "本聊天 2026-12-09 第二张确认卡 call_5f23a2d992e64b8d95f25ad215ae8fed 的用户答复",
+    "file": "docs/exec-plans/changes/alignment-review-source.md",
+    "quote": "确认 7164e73bf9abd084"
+  },
+  "change": [
+    "aligned-development",
+    "delivery-release-status"
+  ],
+  "preserve": [
+    "bugfix-receipt",
+    "confirmed-scope",
+    "current-release-evidence",
+    "script-first-acceptance",
+    "preserve-custom-ci"
+  ],
+  "features": [
+    "delivery-check",
+    "behavior-check"
+  ],
+  "decisions": [
+    {
+      "decision": "新功能和重要变更在实施前以原话、验收与检查方法对齐，用户确认、脚本覆盖检查、独立计划核对及实现复核进入日常入口。",
+      "file": "docs/product-specs/behavior-verification.md",
+      "quote": "|   | 要把关键决定的出处、对应的验收条件和检查方法列出来，由你确认。脚本检查覆盖关系，再由独立评审者核对计划有没有理解偏。 |",
+      "covers": [
+        "aligned-development"
+      ]
+    },
+    {
+      "decision": "既有修复、高影响确认、定制 CI、已发布功能的入口与开关及脚本优先的证据继续通过回归。",
+      "file": "docs/product-specs/behavior-verification.md",
+      "quote": "可以的，按照你说的，我之前加的功能，都不要少，师兄有的我们没有的，做的更好的增量，你要加进去，并且保证按照我们的harnessess规范进行这次修改，",
+      "covers": [
+        "bugfix-receipt",
+        "confirmed-scope",
+        "current-release-evidence",
+        "script-first-acceptance",
+        "preserve-custom-ci"
+      ]
+    },
+    {
+      "decision": "功能登记、候选验收、已确认的发布版本和交付报告连起来，成功发布后重建清单。",
+      "file": "docs/product-specs/behavior-verification.md",
+      "quote": "然后还有，关于上线功能清单，这个的更新，我觉得应该整理到工作流中，你之前是怎么整理的，为什么刚刚过程中你说它没有同步更新？",
+      "covers": [
+        "delivery-release-status",
+        "current-release-evidence"
+      ]
+    }
+  ]
+}

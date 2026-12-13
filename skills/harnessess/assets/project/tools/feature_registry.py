@@ -33,6 +33,19 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
 
 
+def states_for(row):
+    """Preserve two-state validation unless the catalog explicitly declares a permanent entry."""
+    gate = row.get("gate", True)
+    if type(gate) is not bool:
+        raise ValueError("gate must be a boolean")
+    if gate:
+        return ("on", "off")
+    if ("off" in row or "mutations" in row or any(
+            isinstance(row.get(name), dict) and "off" in row[name] for name in ("http", "cli_contains"))):
+        raise ValueError("a permanent entry cannot declare off or mutations")
+    return ("on",)
+
+
 def gate_values(path):
     flags = read_json(path)
     if not isinstance(flags, dict):
@@ -151,13 +164,23 @@ def inspect_features(root, publication=True):
                     report["errors"].append(f"{key}: retired gate is on")
                 continue
             local_file(root, row["probe"])
+            gates = row.get("depends_on_gates", [])
+            if not isinstance(gates,list) or any(not isinstance(g,str) or g not in flags for g in gates):
+                raise ValueError(f"{key}: depends_on_gates must list registered switches")
             if row["state"] == "released":
                 report["released"] += 1
-            if key not in flags:
+            if not row.get("gate", True):
+                if key in flags:
+                    report["errors"].append(f"{key}: permanent entry has a runtime gate")
+                continue
+            switch = row.get("scenario_of", key)
+            if switch != key and key in flags:
+                report["errors"].append(f"{key}: scenario shares the parent gate")
+            if switch not in flags:
                 report["errors"].append(f"{key}: missing runtime gate")
-            elif row["state"] in {"released", "withdrawing"} and not flags[key]:
+            elif row["state"] in {"released", "withdrawing"} and not flags[switch]:
                 report["errors"].append(f"{key}: released gate is off")
-            elif row["state"] == "development" and flags[key]:
+            elif row["state"] == "development" and flags[switch]:
                 report["errors"].append(f"{key}: development gate is on in the shipping configuration")
         report["errors"].extend(f"{key}: missing ledger entry" for key in sorted(flags.keys() - rows.keys()))
         for name, number, key in published_claims(root):

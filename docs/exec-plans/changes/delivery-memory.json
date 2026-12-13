@@ -1,0 +1,65 @@
+{
+  "work_item": "从现有规格和交付记录查询项目记忆并自动整理交付",
+  "type": "change",
+  "size": "large",
+  "risks": [],
+  "features": [
+    "delivery-check",
+    "project-init"
+  ],
+  "implementer": "Codex",
+  "change": [
+    "delivery-memory"
+  ],
+  "preserve": [
+    "preserve-custom-ci"
+  ],
+  "decisions": [
+    {
+      "file": "docs/product-specs/behavior-verification.md",
+      "quote": "尤其是脚本管理项目记忆，我觉得是可以的",
+      "decision": "按场景和功能查询现有规格、历史决定与回归关系，保留原文和出处。自动生成交付记录，关联已有分级、基线、验收、真实授权和独立评审。同轮仅补评审且输入及证据未变才允许复用，CI 独立验证。保持 docs、FEATURES、默认输出、定制 CI 和原始证据，更新模板与本机。",
+      "covers": [
+        "delivery-memory",
+        "preserve-custom-ci"
+      ]
+    }
+  ],
+  "evidence": {
+    "delivery-memory": {
+      "surface": "cli"
+    }
+  },
+  "base": "1f5eed148a23dbbed8045e6554814db4eea9ebc7",
+  "confirmation": {
+    "by": "项目用户",
+    "reference": "本聊天范围确认卡 call_1c067bdd54b941a0a2f93355951657f1",
+    "file": "docs/product-specs/behavior-verification.md",
+    "quote": "确认 c73683cf03eb0868"
+  },
+  "reviews": {
+    "plan": {
+      "by": "/root/plan_memory",
+      "scope": "c73683cf03eb0868",
+      "reference": "本次对话 /root/plan_memory 独立只读计划评审",
+      "verdict": "pass",
+      "observed": "核对用户原话、范围卡与计划，复算范围一致。区分同次涉及与明确关联，保留文档和默认输出，要求验证过期评审、证据篡改和中断。"
+    },
+    "implementation": {
+      "by": "/root/pr_impl",
+      "scope": "c73683cf03eb0868",
+      "implementation": "a4a3c7a047c6396dfe5587748079b21688cd99898aeb2d9b1554fb686fa37185",
+      "reference": "2026-12-13 PR #1 独立复核 /root/pr_impl，含测试事件隔离和 Windows 迁移测试编码",
+      "verdict": "pass",
+      "observed": "独立复算暂存区和工作树摘要一致。核对 delivery-memory 基线退出 1、当前退出 0。核对 preserve-custom-ci 两版均退出 0。",
+      "previous": {
+        "by": "/root/impl_memory",
+        "scope": "c73683cf03eb0868",
+        "implementation": "5e3ff66fb32c79f3d53a25ed9ab731d00357df33d7e199cad87b888d034ff6f0",
+        "reference": "本聊天 /root/impl_memory 独立实现评审及修正后终审",
+        "verdict": "pass",
+        "observed": "复算实现编号一致。核对同文档短答的范围绑定、混合保护、定制升级和本机文件。新增入口旧版预期失败、新版通过，定制 CI 两版通过。9 项专项和 6 项接入检查通过，2 个场景 4 次观察。"
+      }
+    }
+  }
+}

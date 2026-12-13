@@ -1,0 +1,147 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "D:\\harnessess\\tmp\\tmpsvnj3fs9\\skills\\harnessess\\assets\\project\\tools\\grill_me.py"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmpsvnj3fs9",
+      "exit": 1,
+      "program": "skills/harnessess/assets/project/tools/grill_me.py",
+      "stderr": "feature disabled: grill-me\n",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "D:\\harnessess\\tmp\\tmpsvnj3fs9\\skills\\harnessess\\assets\\project\\tools\\grill_me.py",
+        "--event",
+        "large"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmpsvnj3fs9",
+      "exit": 1,
+      "program": "skills/harnessess/assets/project/tools/grill_me.py",
+      "stderr": "feature disabled: grill-me\n",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "D:\\harnessess\\tmp\\tmpsvnj3fs9\\skills\\harnessess\\assets\\project\\tools\\grill_me.py",
+        "--event",
+        "requested"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmpsvnj3fs9",
+      "exit": 1,
+      "program": "skills/harnessess/assets/project/tools/grill_me.py",
+      "stderr": "feature disabled: grill-me\n",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "D:\\harnessess\\tmp\\tmpsvnj3fs9\\skills\\harnessess\\assets\\project\\tools\\grill_me.py",
+        "--event",
+        "many"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmpsvnj3fs9",
+      "exit": 1,
+      "program": "skills/harnessess/assets/project/tools/grill_me.py",
+      "stderr": "feature disabled: grill-me\n",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "D:\\harnessess\\tmp\\tmpsvnj3fs9\\skills\\harnessess\\assets\\project\\tools\\grill_me.py",
+        "--event",
+        "major"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmpsvnj3fs9",
+      "exit": 1,
+      "program": "skills/harnessess/assets/project/tools/grill_me.py",
+      "stderr": "feature disabled: grill-me\n",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "D:\\harnessess\\tmp\\tmpsvnj3fs9\\skills\\harnessess\\assets\\project\\tools\\grill_me.py",
+        "--event",
+        "interrupt",
+        "--active"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmpsvnj3fs9",
+      "exit": 1,
+      "program": "skills/harnessess/assets/project/tools/grill_me.py",
+      "stderr": "feature disabled: grill-me\n",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "D:\\harnessess\\tmp\\tmpsvnj3fs9\\skills\\harnessess\\assets\\project\\tools\\grill_me.py",
+        "--event",
+        "small"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmpsvnj3fs9",
+      "exit": 1,
+      "program": "skills/harnessess/assets/project/tools/grill_me.py",
+      "stderr": "feature disabled: grill-me\n",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "D:\\harnessess\\tmp\\tmpsvnj3fs9\\skills\\harnessess\\assets\\project\\tools\\grill_me.py",
+        "--event",
+        "medium"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmpsvnj3fs9",
+      "exit": 1,
+      "program": "skills/harnessess/assets/project/tools/grill_me.py",
+      "stderr": "feature disabled: grill-me\n",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "D:\\harnessess\\tmp\\tmpsvnj3fs9\\skills\\harnessess\\assets\\project\\tools\\grill_me.py",
+        "--event",
+        "answer",
+        "--active"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmpsvnj3fs9",
+      "exit": 1,
+      "program": "skills/harnessess/assets/project/tools/grill_me.py",
+      "stderr": "feature disabled: grill-me\n",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "D:\\harnessess\\tmp\\tmpsvnj3fs9\\skills\\harnessess\\assets\\project\\tools\\grill_me.py",
+        "--event",
+        "end",
+        "--active"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\tmpsvnj3fs9",
+      "exit": 1,
+      "program": "skills/harnessess/assets/project/tools/grill_me.py",
+      "stderr": "feature disabled: grill-me\n",
+      "stdout": ""
+    }
+  ],
+  "entry": "harnessess → tools/grill_me.py → Matt 的原版访谈",
+  "state": "off"
+}

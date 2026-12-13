@@ -1,0 +1,68 @@
+{
+  "work_item": "开关验收和变异测试移交 docs-review",
+  "type": "change",
+  "size": "large",
+  "base": "1f5eed148a23dbbed8045e6554814db4eea9ebc7",
+  "risks": [
+    "prior-promise"
+  ],
+  "features": [
+    "document-scan",
+    "behavior-check",
+    "grill-me"
+  ],
+  "implementer": "Codex",
+  "change": [
+    "docs-review-gates"
+  ],
+  "preserve": [
+    "preserve-custom-ci"
+  ],
+  "decisions": [
+    {
+      "file": "docs/product-specs/behavior-verification.md",
+      "quote": "可以的，我认为开关是否控制功能这一块就已经可以全部都给docreview了，然后我们之前那四个是不是就只剩下change和preserve了？还有关于开关什么时候需要加，你来吧",
+      "decision": "研发侧判断开关需求并保留 change 与 preserve。docs-review 独立负责功能入口、开关双态和按需变异测试。普通扫描只读，常驻功能可不设开关。保留原开关、旧命令兼容和定制 CI。",
+      "covers": [
+        "docs-review-gates",
+        "preserve-custom-ci"
+      ]
+    }
+  ],
+  "evidence": {
+    "docs-review-gates": {
+      "surface": "cli"
+    }
+  },
+  "confirmation": {
+    "by": "项目用户",
+    "reference": "本聊天范围确认卡 call_e85aaca6527a47f2a32dfc7acc38a81d",
+    "file": "docs/product-specs/behavior-verification.md",
+    "quote": "确认 f6eb4bb5ffe547ad"
+  },
+  "reviews": {
+    "plan": {
+      "by": "/root/plan_docs_gates",
+      "reference": "本聊天对 f6eb4bb5ffe547ad 的独立只读计划评审",
+      "scope": "f6eb4bb5ffe547ad",
+      "verdict": "pass",
+      "observed": "CI 分开调用，旧命令委托一次。常驻入口不伪造配置或关闭结果。核对扫描只读、失败传递、模板自包含、定制升级及旧双态回执兼容。"
+    },
+    "implementation": {
+      "by": "/root/pr_impl",
+      "scope": "f6eb4bb5ffe547ad",
+      "implementation": "a4a3c7a047c6396dfe5587748079b21688cd99898aeb2d9b1554fb686fa37185",
+      "reference": "2026-12-13 PR #1 独立复核 /root/pr_impl，含测试事件隔离和 Windows 迁移测试编码",
+      "verdict": "pass",
+      "observed": "独立复算暂存区和工作树摘要一致。核对 docs-review-gates 基线退出 1、当前退出 0。核对 preserve-custom-ci 两版均退出 0。12 场景的 24 份终端原件与本轮记录一致。",
+      "previous": {
+        "by": "/root/impl_docs_gates",
+        "scope": "f6eb4bb5ffe547ad",
+        "implementation": "658c0e48e69b2a5aa6d0ca912bf15c29a15f6e86af55c261ff93754f4a1815ac",
+        "reference": "2026-12-12 本聊天独立实现评审和修正后终审",
+        "verdict": "pass",
+        "observed": "部分安装缺少依赖的问题已修复。开关验收和安装 4 项、项目接入 6 项通过。动态验收实际执行 24 次，本机安装检出 3 种变异。就绪检查 0 问题，文档扫描 0 阻断。"
+      }
+    }
+  }
+}

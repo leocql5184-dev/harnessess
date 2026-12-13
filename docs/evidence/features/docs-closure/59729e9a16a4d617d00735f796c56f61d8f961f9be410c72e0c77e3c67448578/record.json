@@ -1,0 +1,73 @@
+{
+  "contract": "3f1ff731f62cfa31c8feb47e87b5a7490f2af833fa1b382c25873d9bbbe9782b",
+  "definition": {
+    "cli_contains": {
+      "off": "feature disabled: docs-closure",
+      "on": "validated_shard_reports"
+    },
+    "entry": "merge_closure_audits.py 合并分片报告",
+    "entry_programs": [
+      "skills/docs-review/scripts/merge_closure_audits.py"
+    ],
+    "inputs": [
+      "skills/docs-review/scripts/merge_closure_audits.py"
+    ],
+    "method": "准备真实分片输入，合并两份报告并核对综合审查分派。",
+    "name": "分片及合并文档审查报告",
+    "off": "feature disabled: docs-closure",
+    "on": "Shard reports merged for synthesis",
+    "probe": "tests/probe_workflow.py",
+    "state": "released",
+    "surface": "cli"
+  },
+  "evidence": [
+    {
+      "entry": "merge_closure_audits.py 合并分片报告",
+      "file": "on-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "on"
+    },
+    {
+      "entry": "merge_closure_audits.py 合并分片报告",
+      "file": "off-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "off"
+    }
+  ],
+  "evidence_version": 2,
+  "feature": "docs-closure",
+  "files": {
+    "off-terminal-session.json": "3ca544545ab18f8b1c0cf81dc640e0ebc41fe936df35b034175e595d490db776",
+    "on-terminal-session.json": "8d4677c2df2781c9bd23eac809a56b68f0a4883f471230d4b6779376bda914ef"
+  },
+  "review_run": {
+    "id": "81c8a49c35d943e5b42edc0d4175194b",
+    "started": "2026-12-13T09:26:34.942858+00:00"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "merge_closure_audits.py --audit-manifest trial.json",
+        "result": "feature disabled: docs-closure"
+      },
+      {
+        "action": "Run skills/docs-review/scripts/merge_closure_audits.py",
+        "result": "exit 2"
+      }
+    ],
+    "on": [
+      {
+        "action": "merge_closure_audits.py --audit-manifest manifest.json --report-file <each shard>",
+        "result": "Validated shard reports: 2; verdict: ready_for_fresh_synthesis; assigned role: synthesis.md"
+      },
+      {
+        "action": "Run skills/docs-review/scripts/merge_closure_audits.py",
+        "result": "exit 0"
+      }
+    ]
+  },
+  "target": "active",
+  "version": "workflow"
+}

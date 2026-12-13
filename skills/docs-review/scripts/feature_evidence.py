@@ -6,7 +6,7 @@ import json
 import re
 from urllib.parse import quote, urlsplit
 
-from feature_registry import KEY, local_file, read_json
+from feature_registry import KEY, local_file, read_json, states_for
 
 CATALOG = "tools/feature-catalog.json"
 CURRENT = "tools/current-release.json"
@@ -43,7 +43,7 @@ def record_requirement(key, record):
     external = [item for item in record.get("evidence", []) if item.get("origin") == "external"]
     if record["definition"].get("artifact_assertion"):
         checks = record.get("artifact_checks", {})
-        for state in ("on", "off"):
+        for state in states_for(record["definition"]):
             hashes = {item["file"]:record["files"][item["file"]] for item in external if item["state"] == state}
             if not hashes or checks.get(state) != dict(observed=record["definition"][state], files=hashes):
                 raise ValueError(f"{key}: missing or mismatched artifact assertion for {state}")
@@ -52,6 +52,8 @@ def record_requirement(key, record):
     if external:
         rule = dict(rule or {"reason":"文件解码无法确认实际操作和最终结果。",
                              "criterion":"逐份打开原件，核对真实入口、操作、开关两态和最终结果。"})
+        if not record["definition"].get("gate", True) and not model_requirement(key, record["definition"]):
+            rule["criterion"] = "逐份打开原件，核对常驻入口、操作和最终结果。"
         rule["inspect"] = sorted(item["file"] for item in external)
     return rule
 
@@ -93,11 +95,14 @@ def catalog_rows(root):
             raise ValueError(f"{key}: expected a name and lifecycle state")
         if row["state"] == "retired":
             continue
-        for field in ("probe", "entry", "method", "on", "off"):
+        if "interactive" in row and type(row["interactive"]) is not bool:
+            raise ValueError(f"{key}: interactive must be a boolean")
+        states = states_for(row)
+        for field in ("probe", "entry", "method", *states):
             if not isinstance(row.get(field), str) or not row[field].strip():
                 raise ValueError(f"{key}: missing {field}")
-        if (not meaningful(row["method"]) or not meaningful(row["entry"]) or row["on"] == row["off"]
-                or any(len(row[k].splitlines()) != 1 for k in ("on", "off"))
+        if (not meaningful(row["method"]) or not meaningful(row["entry"]) or row["on"] == row.get("off")
+                or any(len(row[k].splitlines()) != 1 for k in states)
                 or row.get("surface") not in {"ui", "ui-flow", "cli", "api", "job"}):
             raise ValueError(f"{key}: describe the real entry, method, surface and distinct outcomes")
         model_requirement(key, row)
@@ -110,6 +115,14 @@ def catalog_rows(root):
         assertions = [row["artifact_assertion"]] if "artifact_assertion" in row else []
         for path in [row["probe"], *paths, *programs, *assertions]:
             local_file(root, path)
+    for key, row in rows.items():
+        if "scenario_of" not in row or row["state"] == "retired":
+            continue
+        parent = row["scenario_of"]
+        base = rows.get(parent) if isinstance(parent, str) else None
+        if (not base or "scenario_of" in base or base["state"] != row["state"]
+                or base.get("gate", True) != row.get("gate", True) or "mutations" in row):
+            raise ValueError(f"{key}: scenario_of needs a direct feature with the same lifecycle and gate; register mutations on that feature")
     return rows
 
 
@@ -187,7 +200,7 @@ def validate_record(root, prefix, key, expected, row, version, target, runner, p
     definition = record["definition"]
     if (require_current and definition != row or
             not all(meaningful(definition.get(k)) for k in ("name", "entry", "method", "probe")) or
-            not all(isinstance(definition.get(k), str) and definition[k] for k in ("on", "off")) or
+            not all(isinstance(definition.get(k), str) and definition[k] for k in states_for(definition)) or
             definition.get("surface") not in {"ui", "ui-flow", "cli", "api", "job"}):
         raise ValueError(f"{key}: invalid or mismatched captured definition")
     row = definition
@@ -197,9 +210,12 @@ def validate_record(root, prefix, key, expected, row, version, target, runner, p
         raise ValueError(f"{key}: historical summary is ineligible; recapture original evidence")
     if not isinstance(states, dict) or not isinstance(files, dict) or (not strict and "terminal.svg" not in files):
         raise ValueError(f"{key}: incomplete evidence")
-    for state in ("on", "off"):
+    expected_states = states_for(row)
+    if set(states) != set(expected_states):
+        raise ValueError(f"{key}: recorded states differ from registration")
+    for state in expected_states:
         validate_trace(states.get(state))
-    if [s["result"] for s in states["on"]] == [s["result"] for s in states["off"]]:
+    if "off" in states and [s["result"] for s in states["on"]] == [s["result"] for s in states["off"]]:
         raise ValueError(f"{key}: identical visible results in both states")
     if not strict and set(files) - MEDIA - {"terminal.svg"}:
         raise ValueError(f"{key}: unknown attachment")
@@ -237,6 +253,13 @@ def cell(value):
     return html.escape(value).replace("|", "&#124;").replace("\n", " ").replace("[", "&#91;").replace("]", "&#93;")
 
 
+def entry_description(row):
+    method = cell(row["method"])
+    if row.get("gate", True):
+        return f"{method} 开启预期「{cell(row['on'])}」，关闭预期「{cell(row['off'])}」。"
+    return f"{method} 预期「{cell(row['on'])}」。"
+
+
 def current_view(root, rows, flags, runner, receipt, evidence_root=None, *, show_acceptance=True, historical=False, archive_sources=None):
     """Derive membership only from a successful deployment. Invalid rows stop publication."""
     lines = ["# 当前上线功能清单", "", "<!-- harness-current-release -->", ""]
@@ -258,7 +281,7 @@ def current_view(root, rows, flags, runner, receipt, evidence_root=None, *, show
     for key, info in sorted(features.items()):
         if not isinstance(info, dict) or not meaningful(info.get("by")) or not meaningful(info.get("observed")):
             raise ValueError(f"{key}: record who inspected the artifact and the actual observed outcome")
-        if not historical and flags.get(key) is not True:
+        if not historical and rows[key].get("gate", True) and flags.get(rows[key].get("scenario_of", key)) is not True:
             raise ValueError(f"{key}: released gate is off")
         row = rows.get(key, {})
         sha = info.get("digest")
@@ -272,8 +295,11 @@ def current_view(root, rows, flags, runner, receipt, evidence_root=None, *, show
         attachments = [f"[{'终端实录' if n == 'terminal.svg' else '查看 '+n.split('.')[0]}]({destination}/{n})"
                        for n in sorted(record["files"])]
         paths = (archive_sources.get(key, []) if archive_sources is not None else
-                 [src for src, values in sources.items() if key in values])
+                 [src for src, values in sources.items() if row.get("scenario_of", key) in values])
         links = " · ".join(f"[配置{idx}](../{quote(src)})" for idx, src in enumerate(paths, 1))
+        if archive_sources is not None and bool(paths) != row.get("gate", True):
+            raise ValueError(f"{key}: archived gate sources do not match the deployed entry")
+        config = f"`{row.get('scenario_of', key)} = true` · {links}" if row.get("gate", True) else "常驻"
         rule = record_requirement(key, record)
         judgment = accepted_model_review(key, rule, info, record["files"])
         acceptance = ""
@@ -284,8 +310,8 @@ def current_view(root, rows, flags, runner, receipt, evidence_root=None, *, show
                 acceptance += (f"<br>模型补验通过 · {cell(judgment['model'])}。脚本局限：{cell(rule['reason'])}。"
                                f"判据：{cell(rule['criterion'])}。观察：{cell(judgment['observation'])} "
                                f"[所据实录]({destination}/{judgment['artifact']})")
-        lines.append(f"| **{cell(row['name'])}** · {cell(row['entry'])} | `{key} = true` · {links} | "
-                     f"{cell(row['method'])} 开启预期「{cell(row['on'])}」，关闭预期「{cell(row['off'])}」。[验收脚本](../{quote(row['probe'])}) · {' · '.join(attachments)}{acceptance} |")
+        lines.append(f"| **{cell(row['name'])}** · {cell(row['entry'])} | {config} | "
+                     f"{entry_description(row)}[验收脚本](../{quote(row['probe'])}) · {' · '.join(attachments)}{acceptance} |")
         reviews.append(dict(feature=key, entry=row["entry"], method=row["method"], surface=row["surface"],
                             artifacts=[relative + "/" + n for n in record["files"]], observed=info["observed"], by=info["by"],
                             acceptance_mode="script-plus-model" if rule else "script",

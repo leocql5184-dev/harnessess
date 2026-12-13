@@ -1,0 +1,130 @@
+{
+  "work_item": "Windows Codex 对话状态圆点",
+  "type": "change",
+  "base": "1f5eed148a23dbbed8045e6554814db4eea9ebc7",
+  "features": [
+    "desktop-indicator"
+  ],
+  "change": [
+    "desktop-chat-activity"
+  ],
+  "implementer": "Codex 主会话",
+  "confirmation": {
+    "by": "项目用户",
+    "reference": "本聊天最终确认卡 call_c757c80abbb74ab39bf87679f5f453a3",
+    "file": "docs/product-specs/desktop-indicator.md",
+    "quote": "确认 252ee35d4c125cce"
+  },
+  "reviews": {
+    "plan": {
+      "by": "/root/indicator_plan",
+      "reference": "本聊天对纯色圆点的最终独立复核",
+      "scope": "252ee35d4c125cce",
+      "verdict": "pass",
+      "observed": "复核了最终用户原话、无字母无描边的规格及真实桌面录屏要求，独立重跑 preview 得到相同编号。"
+    },
+    "implementation": {
+      "by": "/root/pr_impl",
+      "scope": "252ee35d4c125cce",
+      "implementation": "a4a3c7a047c6396dfe5587748079b21688cd99898aeb2d9b1554fb686fa37185",
+      "reference": "2026-12-13 PR #1 独立复核 /root/pr_impl，含测试事件隔离和 Windows 迁移测试编码",
+      "verdict": "pass",
+      "observed": "独立复算暂存区和工作树摘要一致。核对 desktop-chat-activity 基线退出 1、当前退出 0。",
+      "previous": {
+        "by": "/root/indicator_final_review",
+        "scope": "252ee35d4c125cce",
+        "implementation": "c213ff039bd3b7de99e8b32a940a25fa9723d21761658af2213877b03af5693e",
+        "reference": "本聊天独立实现终审，独立重算同一编号、复跑测试、核对两个录屏与命令实录",
+        "verdict": "pass",
+        "observed": "五个源码文件与实际捕获指纹一致。圆点无字无描边，黑色圆角框在上方；切换聊天、关闭圆点和原命令退出码均已核验。"
+      }
+    }
+  },
+  "decisions": [
+    {
+      "file": "docs/product-specs/desktop-indicator.md",
+      "quote": "实时显示harnessess有没有打开，然后通过鼠标移上去可以看harnessess当前正在干什么（简略）",
+      "decision": "在真实输入框旁显示工作流的本聊天状态，以悬停和切换聊天的真实录屏验收。保留原命令退出码。",
+      "covers": [
+        "desktop-chat-activity"
+      ]
+    },
+    {
+      "file": "docs/product-specs/desktop-indicator.md",
+      "quote": "不好看啊，把H去掉吧，纯色，也不要黑色描边",
+      "decision": "采用纯色实心圆点，所有状态均无字母、无描边；经用户确认后替换。",
+      "covers": [
+        "desktop-chat-activity"
+      ]
+    }
+  ],
+  "scope_note": "新增桌面入口，开关关闭时原命令退出码由同一场景实际检查。",
+  "evidence": {
+    "desktop-chat-activity": {
+      "surface": "ui-flow",
+      "before_gap": "本次新增桌面指示器，基线没有可悬停的入口。",
+      "after": {
+        "file": "docs/evidence/changes/desktop-indicator/desktop-chat-activity/after.gif",
+        "sha256": "46bedc0889ccd01cc3e29fdaa18acd640b7eef61152adccd137030a0d1f392b0",
+        "observed": "圆点无字母和描边。黑色圆角框在上方，实测间隔 9 屏幕像素。绿色验收、琥珀色等待、另一聊天灰色未启用及返回等待的读回均与桌面操作一致。"
+      },
+      "visual_review": {
+        "by": "/root/indicator_final_review",
+        "reference": "本聊天实现终审，独立抽帧检查两份 GIF，复跑命令并比对五个源文件指纹",
+        "criterion": "真实子进程启动后显示运行阶段，结束后清除。另一聊天独立读回。",
+        "verdict": "pass",
+        "after": "46bedc0889ccd01cc3e29fdaa18acd640b7eef61152adccd137030a0d1f392b0",
+        "observed": "15 帧中看到原生圆环左侧的纯色圆点，黑色圆角框在上方显示验收中，等待时变琥珀色，切换为未启用再切回恢复等待。"
+      }
+    }
+  },
+  "acceptance_artifacts": {
+    "desktop-chat-activity": [
+      {
+        "file": "docs/evidence/changes/desktop-indicator/desktop-chat-activity/after.gif",
+        "sha256": "46bedc0889ccd01cc3e29fdaa18acd640b7eef61152adccd137030a0d1f392b0",
+        "observed": "15 帧中看到原生圆环左侧的纯色圆点，黑色圆角框在上方显示验收中，等待时变琥珀色，切换为未启用再切回恢复等待。",
+        "review": {
+          "by": "/root/indicator_final_review",
+          "digest": "46bedc0889ccd01cc3e29fdaa18acd640b7eef61152adccd137030a0d1f392b0",
+          "observed": "15 帧中看到原生圆环左侧的纯色圆点，黑色圆角框在上方显示验收中，等待时变琥珀色，切换为未启用再切回恢复等待。"
+        },
+        "kind": "recording",
+        "entry": "Windows 桌面启动 indicator.ps1，在当前 Codex 输入框旁悬停圆点",
+        "source": "Windows 桌面实际运行的 ChatGPT/Codex 客户端与本机安装的 harnessess；2026-12-09，中文界面。画面在上下文圆环附近采集。",
+        "recorder": "tests/record_indicator.ps1 + tests/record_indicator.py（Windows 屏幕像素、真实鼠标指针和 UI Automation 读回）",
+        "action": "在实际聊天中悬停，运行验收子进程，等待确认，切换聊天并切回。"
+      },
+      {
+        "file": "docs/evidence/changes/desktop-indicator/desktop-chat-activity/off.gif",
+        "sha256": "36e7cd8da265cda05ba90fd36d55f6efb023f2e87903fb7b4045202db8a5592f",
+        "observed": "3 帧从圆点及悬停框一起显示到二者消失，原有圆环仍可见。",
+        "review": {
+          "by": "/root/indicator_final_review",
+          "digest": "36e7cd8da265cda05ba90fd36d55f6efb023f2e87903fb7b4045202db8a5592f",
+          "observed": "3 帧从圆点及悬停框一起显示到二者消失，原有圆环仍可见。"
+        },
+        "kind": "recording",
+        "entry": "Windows 桌面启动 indicator.ps1，在当前 Codex 输入框旁悬停圆点",
+        "source": "Windows 桌面实际运行的 ChatGPT/Codex 客户端与本机安装的 harnessess；2026-12-09，中文界面。画面在上下文圆环附近采集。",
+        "recorder": "tests/record_indicator.ps1 + tests/record_indicator.py（Windows 屏幕像素、真实鼠标指针和 UI Automation 读回）",
+        "action": "先悬停真实圆点，再执行 indicator.ps1 -Action Disable，最后恢复启动。"
+      },
+      {
+        "file": "docs/evidence/changes/desktop-indicator/desktop-chat-activity/terminal.json",
+        "sha256": "338a757e70bb5892586e0bd6b150e15f227b0e155b5049b376656c5e6c83fe0b",
+        "observed": "实际命令退出码 0，两项回归均通过，命令输出 Verified per-chat workflow activity。",
+        "review": {
+          "by": "/root/indicator_final_review",
+          "digest": "338a757e70bb5892586e0bd6b150e15f227b0e155b5049b376656c5e6c83fe0b",
+          "observed": "实际命令退出码 0，两项回归均通过，命令输出 Verified per-chat workflow activity。"
+        },
+        "kind": "terminal-session",
+        "entry": "从技能的状态入口运行实际命令并读取两个聊天的状态",
+        "source": "本机 Windows/Python 的验收命令原始输出",
+        "action": "运行按对话隔离与命令退出码回归",
+        "command": "python -B -X utf8 tests/test_desktop_indicator.py"
+      }
+    ]
+  }
+}

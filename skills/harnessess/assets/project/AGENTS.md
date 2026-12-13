@@ -18,15 +18,21 @@
 
 开始任务时核对规格、实现和当前计划。需求或架构变化时，同步更新对应页面和索引。将复杂任务的进度写进仓库，交接时留下可执行的验收步骤。
 
-当分析与实施的范围容易混淆时，先用一句话复述本轮交付物和授权。“先看看怎么改”进入只读分析；用户随后明确同意实施，就按已讨论的范围推进。仍会影响验收的分歧用 Grill-me 澄清。
+只读和仅讨论方案不授权写入。用户明确委托实施，且改动只有一个局部目标、沿用既有规则、可直接撤回、有明确验法、无高风险时，小改动免弹框。新增功能、跨模块、影响不明等中改须确认一次。多项独立改动、核心流程、数据迁移或删除、权限与安全、公共接口兼容、取代旧承诺、外部副作用或难以撤回的操作按大改处理。中大改动在写入前用原生卡列出改动、保留和验收。Grill Me 最终卡选择“确认方案并实施”可同时授权，无需再问。只确认方案、取消或未答均不授权。同一任务沿用有效授权，范围、风险、保留项或验法变化时重新判断。
 
 接入项目和变更核心行为时，在原产品规格登记用户入口、操作和预期。让现有 CI 从该入口运行并核对用户能观察到的结果。用 `python tools/verify_behavior.py list` 查看入口与证据的对应关系，人工验证的步骤和缺口单列。
 
 在仓库根目录运行 `python tools/check_harness.py --ready`。再运行 `python -X utf8 tools/scan_docs.py --repo-root . --ci` 检查文档回归。项目行为另按质量记录中的命令验证。
 
-行为变更先核对原始需求、现行规格和测试。有不同解释会改变验收时，用正反例追问。涉及数据迁移、公共 API 兼容、权限边界或取代旧承诺时，在动手实现前运行 `python tools/check_delivery.py preview <记录>`，向人展示决定出处、change/preserve 场景与观察方法，留存真实确认并通过 `plan <记录>`。每个 bugfix 关联可复用的实际回归用例，并用 `verify <记录> --base <提交>` 核对修复证据。记录格式和人工项要求见[行为验收规范](docs/ACCEPTANCE.md)。提交前运行 `python tools/verify_behavior.py run` 及 `review --base <提交>`。
+把同一次分级结果填入交付记录的 `size`。小改 small 自检与验证，中改 medium 确认范围后实施，交付前独立审实现。大改 large 在确认范围后审计划，交付前换另一人审实现。评审者均独立于开发者，分别只读核对原始要求。测试保护减弱至少审实现。按[验收规范](docs/ACCEPTANCE.md)执行 preview、plan、verify；日常交付用 check_delivery.py status --daily 核对功能与实测原件。本机交付用 installed 分开核实文件及运行状态。正式发布按项目启用，候选生成后用原 status 命令对照目标版本和部署回执。
+
+行为变更先核对原始需求、现行规格和测试。有不同解释会改变验收时，用正反例追问。涉及数据迁移、公共 API 兼容、权限边界或取代旧承诺时，在动手实现前运行 `python tools/check_delivery.py preview <记录>`，向人展示决定出处、change/preserve 场景与观察方法，留存真实确认并通过 `plan <记录>`。每个 bugfix 关联可复用的实际回归用例，并用 `verify <记录> --base <提交>` 核对修复证据。记录格式和人工项要求见[行为验收规范](docs/ACCEPTANCE.md)。提交前由 docs-review 运行 `python tools/review_gates.py run`，研发侧运行 `python tools/verify_behavior.py run --behavior-only` 及 `review --base <提交>`。普通文档扫描只读。旧的 `verify_behavior.py run` 会依次完成两项验收，不重复调用。
+
+按需用 `python tools/check_delivery.py memory --scenario <ID>` 或 `memory --feature <ID>` 查找交付、回归和原话，回到原文核对完整约束。优先用 create 从原范围草案或场景生成交付记录，用 confirm 和 plan-review 关联已有的真实答复，详见验收规范。独立评审不代签。
 
 ## 维护约定
+
+修改任务交付前打开本次报告核对用户提出的场景，向用户提供前后截图、流程录屏、实际输出或文档差异的链接。具体操作见[修改证据规则](docs/ACCEPTANCE.md#修改任务交付什么证据)。
 
 - 设计和产品规格从各自的索引用相对 Markdown 链接指向具体页面，例如 `[规格名称](文件名.md)`。文件名含空格时在括号内用尖括号包住路径。
 - 新增设计、规格和生成页，以及模板中有状态标记的页面，在正文单独一行保留 `<!-- harness-status: pending -->`。有来源后改为 `grounded`，在独立的一行以“依据：”开头给出出处。项目确实用不到的示例页可标记为 `not-applicable` 并写明原因。架构地图、产品索引和质量页应记录本项目的真实阶段与证据。

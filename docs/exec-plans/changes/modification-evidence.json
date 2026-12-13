@@ -1,0 +1,72 @@
+{
+  "work_item": "harnessess: 修改任务交付当次可视化证据",
+  "type": "change",
+  "base": "1f5eed148a23dbbed8045e6554814db4eea9ebc7",
+  "risks": [
+    "prior-promise"
+  ],
+  "features": [
+    "delivery-check"
+  ],
+  "implementer": "Codex 主会话",
+  "reviews": {
+    "plan": {
+      "by": "/root/modification_plan_review",
+      "scope": "608678631785302b",
+      "verdict": "pass",
+      "reference": "2026-12-09 本聊天独立只读计划核对",
+      "observed": "按原话复跑 preview 得到同一编号，核对介质、缺基线、文档与双态保护。要求实际覆盖无功能 ID 的修复、无标签的纯文档提交和无发布清单的报告。"
+    },
+    "implementation": {
+      "by": "/root/pr_impl",
+      "scope": "608678631785302b",
+      "implementation": "a4a3c7a047c6396dfe5587748079b21688cd99898aeb2d9b1554fb686fa37185",
+      "reference": "2026-12-13 PR #1 独立复核 /root/pr_impl，含测试事件隔离和 Windows 迁移测试编码",
+      "verdict": "pass",
+      "observed": "独立复算暂存区和工作树摘要一致。核对 modification-evidence-by-surface, modification-evidence-delivery 基线退出 1、当前退出 0。核对 bugfix-receipt, script-first-acceptance 两版均退出 0。多步 UI 强制录屏，JPEG/PNG 和录屏并存及缺录屏反例均通过。隔离宿主 PR 事件后，修复记录、推送基线、关联议题和已修复基线四项均通过。",
+      "previous": {
+        "by": "/root/modification_implementation",
+        "scope": "608678631785302b",
+        "implementation": "fff0c42a55c4662cae372be40a96daba8831df0650cef6f7cf514ab92c0596c2",
+        "reference": "2026-12-09 本聊天独立只读实现终审，逐一重算三份交付记录的实现编号",
+        "verdict": "pass",
+        "observed": "无功能 ID 的真实目标项目缺证据、单帧录屏、未经核对的图片和陈旧报告均被拒。核验了前后日志、静态图、录屏、文档和 .gitignore 差异，以及二进制文档关联的可打开图证。"
+      }
+    }
+  },
+  "confirmation": {
+    "by": "项目用户",
+    "file": "docs/product-specs/modification-evidence.md",
+    "quote": "确认 608678631785302b",
+    "reference": "2026-12-09 本聊天范围确认卡 call_e92772298e53410988acdd4e6eba6c49"
+  },
+  "change": [
+    "modification-evidence-by-surface",
+    "modification-evidence-delivery"
+  ],
+  "preserve": [
+    "bugfix-receipt",
+    "script-first-acceptance"
+  ],
+  "decisions": [
+    {
+      "decision": "按修改的实际入口交相应证据；修问题要能看到原问题和修复结果。确实无法重现旧版时说明缺口并交当前实证。",
+      "file": "docs/product-specs/modification-evidence.md",
+      "quote": "> 修问题，我希望他也能这样啊，你觉得怎么样",
+      "covers": [
+        "modification-evidence-by-surface",
+        "bugfix-receipt"
+      ]
+    },
+    {
+      "decision": "修改任务交付报告提供能打开的证据，纯文档、配置及重构也给相应预览或实录；本地和 CI 对缺证据的交付报错，继续保留新功能开关两态验收。",
+      "file": "docs/product-specs/modification-evidence.md",
+      "quote": "> 那我们做修改的时候也是一样的做法吧，必须要有可视化的，截屏，录屏，日志等等进行交付",
+      "covers": [
+        "modification-evidence-by-surface",
+        "modification-evidence-delivery",
+        "script-first-acceptance"
+      ]
+    }
+  ]
+}

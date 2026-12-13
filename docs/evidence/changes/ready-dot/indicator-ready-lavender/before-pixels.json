@@ -1,0 +1,21 @@
+{
+  "center_rgb": "FFFFFF",
+  "center_in_image": [
+    183,
+    77
+  ],
+  "dot": [
+    1234,
+    1460,
+    1258,
+    1484
+  ],
+  "tip": [
+    1075,
+    1403,
+    1418,
+    1451
+  ],
+  "gap_px": 9,
+  "expected": "observe"
+}

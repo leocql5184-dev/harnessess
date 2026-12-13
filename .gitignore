@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 .venv/
+.harnessess/runtime/
 .env
 .env.*
 !.env.example

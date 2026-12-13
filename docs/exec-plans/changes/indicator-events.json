@@ -1,0 +1,67 @@
+{
+  "work_item": "分离工作流与桌面圆点，以真实事件和系统读数验收",
+  "type": "change",
+  "size": "large",
+  "risks": [
+    "prior-promise"
+  ],
+  "features": [
+    "desktop-indicator",
+    "chat-switch"
+  ],
+  "implementer": "Codex",
+  "change": [
+    "indicator-events"
+  ],
+  "preserve": [
+    "preserve-custom-ci"
+  ],
+  "decisions": [
+    {
+      "file": "docs/product-specs/desktop-indicator.md",
+      "quote": "比如说换一个同样可信的，可视化证据",
+      "decision": "核心工作流不依赖桌面组件，保留原有外观、悬停和分聊天开关。按真实事件更新阶段，自动验收改用命令、状态日志和圆点程序读回的可视化报告，附独立的 Windows 只读实测。取消强制录屏，不动鼠标、不切换用户聊天、不用模拟图。未观察到的窗口、像素或悬停单列，保留历史原件、原命令和定制 CI，同步本机。",
+      "covers": [
+        "indicator-events",
+        "preserve-custom-ci"
+      ]
+    }
+  ],
+  "evidence": {
+    "indicator-events": {
+      "surface": "cli"
+    }
+  },
+  "base": "1f5eed148a23dbbed8045e6554814db4eea9ebc7",
+  "confirmation": {
+    "file": "docs/product-specs/desktop-indicator.md",
+    "quote": "确认 ed6ca52f835261a9",
+    "by": "项目用户",
+    "reference": "本聊天范围确认卡 call_e54b0e4a7bca4ee8b0a1d2aaf5803c6c"
+  },
+  "reviews": {
+    "plan": {
+      "by": "/root/plan_dot_logs",
+      "reference": "本聊天独立计划评审 /root/plan_dot_logs",
+      "observed": "复算范围编号，确认核心可独立运行、双态真实命令读回和系统观察边界。明确上报来源，日志失败不能影响授权和命令结果。",
+      "verdict": "pass",
+      "scope": "ed6ca52f835261a9"
+    },
+    "implementation": {
+      "by": "/root/pr_impl",
+      "scope": "ed6ca52f835261a9",
+      "implementation": "a4a3c7a047c6396dfe5587748079b21688cd99898aeb2d9b1554fb686fa37185",
+      "reference": "2026-12-13 PR #1 独立复核 /root/pr_impl，含测试事件隔离和 Windows 迁移测试编码",
+      "verdict": "pass",
+      "observed": "独立复算暂存区和工作树摘要一致。核对 indicator-events 基线退出 1、当前退出 0。核对 preserve-custom-ci 两版均退出 0。",
+      "previous": {
+        "by": "/root/impl_dot_logs",
+        "scope": "ed6ca52f835261a9",
+        "implementation": "c5a5747bb3b1cab266d51c3395dee661287c0e0c56ef77aaf13cacb77f4665a8",
+        "reference": "本次对话 /root/impl_dot_logs 独立实现评审与复核",
+        "verdict": "pass",
+        "observed": "复算实现编号一致。核对 11 模块 41 项回归、两态 18 次读回、输入与原件校验和本机同步。现场灰色圆心与未启用文字一致，未实际观察悬停和其他颜色。"
+      }
+    }
+  }
+}

@@ -217,7 +217,9 @@ class WorkflowIntegrationTest(unittest.TestCase):
         from importlib.util import module_from_spec, spec_from_file_location
         spec = spec_from_file_location("behavior", self.skill / "assets/project/tools/verify_behavior.py")
         behavior = module_from_spec(spec)
-        spec.loader.exec_module(behavior)
+        # Match the CLI's sibling-module lookup for the shared runtime.
+        with patch.object(sys, "path", [str(Path(spec.origin).parent), *sys.path]):
+            spec.loader.exec_module(behavior)
         scope = "a" * 64
         comment = self.root / f"docs/exec-plans/protection-approvals/{scope}.json"
         comment.parent.mkdir(parents=True)

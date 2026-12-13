@@ -1,0 +1,96 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\hw-p2vcf0zq\\distribution\\skills\\harnessess\\assets\\project\\tools\\check_delivery.py",
+        "--root",
+        "D:\\harnessess\\tmp\\hw-p2vcf0zq\\p",
+        "verify",
+        "docs/exec-plans/changes/export.json"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\hw-p2vcf0zq\\p",
+      "exit": 0,
+      "program": "skills/harnessess/assets/project/tools/check_delivery.py",
+      "stderr": "",
+      "stdout": "RUN ('python', 'test_value.py')\nRUN ('python', 'test_value.py')\nOBSERVED value via from app import value: Export returned 1\nvalue baseline(7de4667d63)=1 current=0\nBUGFIX value 已登记，待常规套件实跑 {\"test\": \"test_value.py\", \"command\": [\"python\", \"test_value.py\"], \"spec\": \"docs/product-specs/value.md\", \"suite\": \"python tools/verify_behavior.py run\", \"status\": \"pending\", \"label\": \"已登记，待常规套件实跑\"}\nDelivery session: D:\\harnessess\\tmp\\hw-p2vcf0zq\\p\\.harnessess\\deliveries\\export.json\nIndependent reviews: 0 (small)\nDelivery evidence: D:\\harnessess\\tmp\\hw-p2vcf0zq\\p\\.harnessess\\deliveries\\d7a6a5703c88d522b615.html\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\hw-p2vcf0zq\\distribution\\skills\\harnessess\\assets\\project\\tools\\check_delivery.py",
+        "--root",
+        "D:\\harnessess\\tmp\\hw-p2vcf0zq\\p",
+        "status",
+        "docs/exec-plans/changes/export.json"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\hw-p2vcf0zq\\p",
+      "exit": 0,
+      "program": "skills/harnessess/assets/project/tools/check_delivery.py",
+      "stderr": "",
+      "stdout": "Modification evidence: D:\\harnessess\\tmp\\hw-p2vcf0zq\\p\\.harnessess\\deliveries\\d7a6a5703c88d522b615.html\nBUGFIX value 已登记，待常规套件实跑 {\"test\": \"test_value.py\", \"command\": [\"python\", \"test_value.py\"], \"spec\": \"docs/product-specs/value.md\", \"suite\": \"python tools/verify_behavior.py run\", \"status\": \"pending\", \"label\": \"已登记，待常规套件实跑\"}\nCurrent release: no successful publication recorded\nInventory: docs/FEATURES.md\nDeployment archive: docs/DEPLOYED_FEATURES.md\nDelivery: Export value fix | docs/exec-plans/changes/export.json | features: none\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\hw-p2vcf0zq\\distribution\\skills\\harnessess\\assets\\project\\tools\\check_delivery.py",
+        "--root",
+        "D:\\harnessess\\tmp\\hw-p2vcf0zq\\p",
+        "plan",
+        "docs/exec-plans/changes/export.json"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\hw-p2vcf0zq\\p",
+      "exit": 1,
+      "program": "skills/harnessess/assets/project/tools/check_delivery.py",
+      "stderr": "delivery: development alignment needs source-backed decisions\n",
+      "stdout": "Independent reviews: 2 (large, plan and implementation)\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\hw-p2vcf0zq\\distribution\\skills\\harnessess\\assets\\project\\tools\\check_delivery.py",
+        "--root",
+        "D:\\harnessess\\tmp\\hw-p2vcf0zq\\p",
+        "preview",
+        "docs/exec-plans/changes/export.json"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\hw-p2vcf0zq\\p",
+      "exit": 0,
+      "program": "skills/harnessess/assets/project/tools/check_delivery.py",
+      "stderr": "",
+      "stdout": "Independent reviews: 2 (large, plan and implementation)\nEvidence methods: {\"value\": {\"surface\": \"cli\"}}\nWork: Export value fix | risks: \nDecision: Return the export value <- brief.md | The public export returns 1. -> value\nchange value: export returns 1 | basis: export contract | observe: ['python', 'test_value.py']\nEntry: from app import value\nRun: ['python', 'test_value.py'] | expect output: Export returned 1\nScope: New public export capability\nScope ID: 7de515a9ba1dbc92\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\hw-p2vcf0zq\\distribution\\skills\\harnessess\\assets\\project\\tools\\check_delivery.py",
+        "--root",
+        "D:\\harnessess\\tmp\\hw-p2vcf0zq\\p",
+        "status",
+        "docs/exec-plans/changes/export.json"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\hw-p2vcf0zq\\p",
+      "exit": 0,
+      "program": "skills/harnessess/assets/project/tools/check_delivery.py",
+      "stderr": "",
+      "stdout": "Modification evidence: awaiting verification\nCurrent release: no successful publication recorded\nInventory: docs/FEATURES.md\nDeployment archive: docs/DEPLOYED_FEATURES.md\nDelivery: Export value fix | docs/exec-plans/changes/export.json | features: none\n"
+    }
+  ],
+  "entry": "check_delivery.py preview、plan、verify、status",
+  "state": "on"
+}

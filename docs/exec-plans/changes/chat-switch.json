@@ -1,0 +1,62 @@
+{
+  "work_item": "启动和结束 harnessess 研发工作流",
+  "type": "change",
+  "base": "1f5eed148a23dbbed8045e6554814db4eea9ebc7",
+  "features": [
+    "chat-switch"
+  ],
+  "change": [
+    "chat-switch-prompt"
+  ],
+  "implementer": "Codex 主会话",
+  "confirmation": {
+    "by": "项目用户",
+    "reference": "本聊天确认卡 call_4e945fe941b04046b2de6eeb355e2fc0",
+    "file": "docs/product-specs/chat-switch.md",
+    "quote": "确认 acbc13499a1c8abc"
+  },
+  "reviews": {
+    "plan": {
+      "by": "/root/trim_review",
+      "scope": "acbc13499a1c8abc",
+      "reference": "本聊天独立计划复核，重跑 preview",
+      "verdict": "pass",
+      "observed": "复核规格和收据，确认工作流随指令启停，结束后聊天继续，当前聊天跨轮次保留而新聊天需要重新开启。独立计算的范围编号相符。"
+    },
+    "implementation": {
+      "by": "/root/pr_impl",
+      "scope": "acbc13499a1c8abc",
+      "implementation": "a4a3c7a047c6396dfe5587748079b21688cd99898aeb2d9b1554fb686fa37185",
+      "reference": "2026-12-13 PR #1 独立复核 /root/pr_impl，含测试事件隔离和 Windows 迁移测试编码",
+      "verdict": "pass",
+      "observed": "独立复算暂存区和工作树摘要一致。核对 chat-switch-prompt 基线退出 1、当前退出 0。",
+      "previous": {
+        "by": "/root/switch_delivery",
+        "scope": "acbc13499a1c8abc",
+        "implementation": "6c1791d5e423ad1c0eb4a5b1b3c1e2585e4562b8a8d081b9fd936242dd3219f7",
+        "reference": "本聊天独立实现终审，重跑开关与指纹回归并核对本机注册命令的逐轮原始输出",
+        "verdict": "pass",
+        "observed": "独立复算最终指纹。实际安装命令在两段聊天、两个工作目录及圆点不可写时依次返回启用、启用、空、结束、空。启用时指示读取并执行技能。Git 指纹回归通过，本机宿主列出该钩子，仍待用户信任。"
+      }
+    }
+  },
+  "scope_note": "新入口同时覆盖关闭、两段聊天隔离、继续原任务以及普通路径。",
+  "decisions": [
+    {
+      "file": "docs/product-specs/chat-switch.md",
+      "quote": "然后我想加一个功能，就是/h，只要出现/h就代表启用harnessess，出现/he，就结束",
+      "decision": "用户消息中的 /h 启动 harnessess 研发工作流，/he 结束工作流并继续聊天；按用户确认每段对话独立。",
+      "covers": [
+        "chat-switch-prompt"
+      ]
+    },
+    {
+      "file": "docs/product-specs/chat-switch.md",
+      "quote": "独立，新对话要再输入 /h",
+      "decision": "新对话不继承工作流开关。",
+      "covers": [
+        "chat-switch-prompt"
+      ]
+    }
+  ]
+}

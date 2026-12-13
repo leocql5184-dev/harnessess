@@ -6,7 +6,63 @@
 
 依据：[用户可调用的研发工作流](../../skills/harnessess/SKILL.md)、[入口与 CI 接线](../design-docs/wiring.md)和下列按场景运行的回归测试。
 
-使用者已确认四项目标：识别变更与需保持的行为、让修复成为长期测试、从决定追溯到验收、审查测试本身。Grill-me 在草案后查证关键决定，既有约定和明确授权直接沿用。涉及旧数据、公共接口或取代旧承诺时用具体场景澄清。仅受影响的决定重新打开。
+## 日常验收、本机安装与发布
+
+用户原话（2026-12-13）
+
+按你说的改吧，feature.md留不留？
+
+确认 43418fd40190ca79
+
+保留 [FEATURES.md](../FEATURES.md) 作为当前激活功能、用户入口、实测原件的主入口。日常研发与普通 CI 运行增量验收、行为与回归检查。安装后核对实际目录的内容，运行证据单独核实，明确区分待重载和未核实。项目显式启用正式发布后，只有发布范围完整复验且收到匹配的成功回执，才能更新部署记录。保留旧命令、历史原件和定制 CI。
+
+## 既有行为承诺
+
+使用者已确认四项目标：识别变更与需保持的行为、让修复成为长期测试、从决定追溯到验收、审查测试本身。既有约定和明确授权直接沿用。
+
+2026-12-12，用户在本轮对话中提出并确认开关验收的分工。
+
+可以的，我认为开关是否控制功能这一块就已经可以全部都给docreview了，然后我们之前那四个是不是就只剩下change和preserve了？还有关于开关什么时候需要加，你来吧
+
+确认 f6eb4bb5ffe547ad
+
+研发侧判断开关需求并保留 change 与 preserve。docs-review 独立负责功能入口、开关双态和按需变异测试。普通扫描只读，常驻功能可不设开关。保留原开关、旧命令兼容和定制 CI。 交接与验收步骤见[执行记录](../exec-plans/completed/docs-review-gates.md)。
+
+2026-12-13 [交付记录与项目记忆](../exec-plans/completed/delivery-memory.md)
+
+对，那么也别这么搞了，刚刚你给我提的那些建议，除了我提出的，你都给我改了吧，那两个不改就行
+
+尤其是脚本管理项目记忆，我觉得是可以的
+
+确认 c73683cf03eb0868
+
+按场景和功能查询现有规格、历史决定与回归关系，保留原文和出处。自动生成交付记录，关联已有分级、基线、验收、真实授权和独立评审。同轮仅补评审且输入及证据未变才允许复用，CI 独立验证。保持 docs、FEATURES、默认输出、定制 CI 和原始证据，更新模板与本机。
+
+2026-12-13 [按场景验收的决定与验证计划](../exec-plans/completed/scenario-evidence.md)
+
+我的意思就是，全量和指定验收，都需要全量可视化验证，增量验收，则需要增量可视化验证，然后我觉得，验证的结果，应该至多存一个，如果相同功能第二次验证前，必须清理第一次的证据可以的吧？
+
+确认 ee91c777a57edcca
+
+增量只实测受影响场景，指定及全量在范围内全部重新采集真实原件，先失效再替换，失败或中断不得沿用成功。只自动清理本机制管理且可安全替换的旧结果。已有历史仅预览，保留正式发布引用、扫描只读、定制 CI 和兼容入口。同步模板与本机安装。
+
+2026-12-12，用户确认在项目模板中加入可复用的[开关变异测试](../RELEASES.md#重要开关的变异测试)。首项接入 Grill Me。常开、常关及仅大改可绕过关闭状态的故障都应触发对应诊断。普通双态验收与开关选用规则保留。变异检查只在相关输入变化后自动执行，也支持手动点测。
+
+本次对话中用户选择的实施范围如下。
+
+按推荐范围，加入通用检查并接入 Grill Me
+
+用户在同一对话的交付记录确认卡上签认了这个范围。
+
+确认 7097b8d92bb232ce
+
+2026-12-12，用户对 Grill Me 的触发条件作出调整。
+
+> 我希望就是较多较大改动的时候触发，小的就不触发了，然后触发后插话要重新触发
+
+用户点名、多项改动或单项影响大时启动，小改动跳过。已启动的任务遇到插话时重新分派原版访谈，沿用有效答复。正常回答继续当前访谈。叫停、换任务、完成或关闭工作流后结束。已委托实施时用访谈最终卡合并范围授权。模型根据当前任务的上下文识别规模、访谈是否已启动以及回答和插话的区别。脚本按这些输入分派，不保存用户消息。
+
+2026-12-12，用户要求独立评审与 Grill Me 沿用同一分级，并在重选时明确“所有大改都必须由两位不同的独立评审者分别审”。小改不强制独立评审，中改只审实现，大改分别审计划和实现。中大改的范围确认保留。发现测试保护减弱时至少独立审实现。下方早期的计划核对要求按本次分级执行。
 
 使用者选择 Matt Pocock 的原版 Grill Me。技能入口和项目内的验收说明均指向随包分发的原文。每轮的问题与推荐答案按原版格式呈现在聊天中，用户确认已达成共识后再按方案行动。[访谈入口与上游版本](../../skills/harnessess/assets/project/docs/ACCEPTANCE.md#什么时候追问)
 
@@ -20,8 +76,146 @@
 
 用户选定了三项改进。关键功能要从使用者的入口追溯到预期和证据，并在正常 CI 中跑该入口。容易混淆分析与执行时先用一句话复述本轮交付物和操作范围，明确的委托沿原流程推进。典型对话是先要求“只看看怎么改”，交付只读建议，再按“可以，按这个方案改”实施已讨论的范围。
 
+### 新功能与重要变更的原始要求
+
+以下三行摘自 2026-12-09 用户在比较普通开发流程和 harnessess 后的实施委托。具体范围以对应的交付清单与实际确认记录为准。
+
+```text
+可以的，按照你说的，我之前加的功能，都不要少，师兄有的我们没有的，做的更好的增量，你要加进去，并且保证按照我们的harnessess规范进行这次修改，
+|   | 要把关键决定的出处、对应的验收条件和检查方法列出来，由你确认。脚本检查覆盖关系，再由独立评审者核对计划有没有理解偏。 |
+然后还有，关于上线功能清单，这个的更新，我觉得应该整理到工作流中，你之前是怎么整理的，为什么刚刚过程中你说它没有同步更新？
+```
+
 ```harness-acceptance
 [
+  {
+    "id": "delivery-modes",
+    "kind": "change",
+    "basis": "用户要求按项目启用正式发布，增强本机安装验证并保留功能清单",
+    "expect": "普通 CI 增量验收，正式发布显式启用且重测发布范围，本机安装核对能区分文件与运行状态，保留激活清单",
+    "test": "tests/test_delivery_modes.py",
+    "command": [
+      "python",
+      "tests/test_delivery_modes.py",
+      "DeliveryModesTest.test_delivery_modes"
+    ],
+    "old_failure": "ordinary CI still forces release verification",
+    "entry": {
+      "via": "项目 CI、初始化器与本机安装检查命令",
+      "output_line": "Verified daily CI, optional release and installed runtime evidence"
+    }
+  },
+  {
+    "id": "delivery-memory",
+    "kind": "change",
+    "basis": "交付自动化以既有文档和可核实的真实记录为源，不替人决定或确认",
+    "expect": "查到带出处的原文并生成交付记录，拒绝失效关联；同轮复用受限，旧命令和证据仍可用",
+    "test": "tests/test_delivery_memory.py",
+    "command": [
+      "python",
+      "-B",
+      "tests/test_delivery_memory.py",
+      "DeliveryMemoryTest.test_workflow"
+    ],
+    "old_failure": "delivery memory entry missing",
+    "entry": {
+      "via": "项目内 check_delivery.py 项目记忆和交付记录命令",
+      "output_line": "Observed source references, generated receipt and review-bound verification"
+    }
+  },
+  {
+    "id": "scenario-evidence",
+    "kind": "change",
+    "basis": "用户要求全量和指定验收全部实测，增量按受影响场景采集，每个场景只留最新结果",
+    "expect": "同一实际项目验证增量、指定、全量的调用和原件，失败不能沿用成功，历史清理只预览",
+    "test": "tests/test_scenario_evidence.py",
+    "command": [
+      "python",
+      "-B",
+      "tests/test_scenario_evidence.py",
+      "ScenarioEvidenceTest.test_modes"
+    ],
+    "old_failure": "scenario evidence entry missing",
+    "entry": {
+      "via": "项目内 review_gates.py run 与历史清理预览",
+      "output_line": "Observed fresh targeted and full runs, incremental selection and failed replacement"
+    }
+  },
+  {
+    "id": "docs-review-gates",
+    "kind": "change",
+    "basis": "用户确认开关控制关系交给 docs-review，开关变异测试随之迁移",
+    "expect": "普通扫描只读，行为阶段可单独执行，开关审查覆盖常驻和双态入口、按需变异、未检出故障拦截及旧命令兼容",
+    "test": "tests/test_docs_gate_review.py",
+    "command": [
+      "python",
+      "-B",
+      "tests/test_docs_gate_review.py",
+      "DocsGateReviewTest.test_ownership"
+    ],
+    "old_failure": "docs-review gate entry missing",
+    "entry": {
+      "via": "项目内 review_gates.py、scan_docs.py、verify_behavior.py",
+      "output_line": "Docs review verified gates once and kept ordinary scanning read-only"
+    }
+  },
+  {
+    "id": "gate-mutation-scheduling",
+    "kind": "change",
+    "basis": "用户确认重要开关变异测试随项目模板提供，按输入变化执行，允许手动点测",
+    "expect": "普通双态验收继续运行，变异测试可按功能强制复跑，未改输入时自动跳过",
+    "test": "tests/test_gate_mutations.py",
+    "command": ["python", "-B", "tests/test_gate_mutations.py", "GateMutationTest.test_manual_and_incremental"],
+    "old_failure": "registered gate mutations were not exercised",
+    "entry": {"via": "目标项目 verify_behavior.py run 和 mutate --feature", "output_line": "Gate mutations reran for changed inputs and preserved both ordinary observations"}
+  },
+  {
+    "id": "grill-me-interruption",
+    "kind": "change",
+    "basis": "2026-12-12 用户指定多项或重大改动启动 Grill Me，小改动跳过，触发后插话重启",
+    "expect": "小改动跳过，多项或重大改动和主动点名返回原版访谈，正常回答继续，已启动的访谈每次插话重新分派",
+    "test": "tests/test_grill_me.py",
+    "command": ["python", "-B", "tests/test_grill_me.py"],
+    "entry": {"via": "tools/grill_me.py 的任务类型和当前访谈状态", "output_line": "Grill Me: small skipped, many and major dispatched, answer continued, two interruptions restarted"}
+  },
+  {
+    "id": "medium-implementation-review",
+    "kind": "change",
+    "basis": "中改只在交付前独立审实现",
+    "expect": "普通新功能保留用户确认，省略计划评审，拒绝开发者自审、范围降级或旧实现结论",
+    "test": "tests/test_alignment.py",
+    "command": ["python", "tests/test_alignment.py", "AlignmentTest.test_medium_delivery"],
+    "entry": {"via": "目标项目 check_delivery.py 的 plan、verify 和 ci", "output_line": "Medium feature required only an independent implementation review"}
+  },
+  {
+    "id": "small-review-protection",
+    "kind": "change",
+    "basis": "小改保留回归，测试保护减弱时仍需独立复核",
+    "expect": "局部修复无需独立审，不能降低已知风险，删除测试须补一次实现审",
+    "test": "tests/test_behavior.py",
+    "command": ["python", "tests/test_behavior.py", "BehaviorTest.test_review_tiers_and_test_protection"],
+    "entry": {"via": "目标项目 check_delivery.py verify", "output_line": "Small changes kept regression checks and test removal required independent review"}
+  },
+  {
+    "id": "aligned-development",
+    "kind": "change",
+    "basis": "用户要求新功能与重要行为变更先确认有来源的决定、验收和方法，再独立核对计划与实现",
+    "expect": "新功能缺少决定来源、验收映射、同范围人类确认或独立复核时被拒；批准及复核完整可通过，范围或实现改变后旧复核失效",
+    "test": "tests/test_alignment.py",
+    "command": ["python", "tests/test_alignment.py", "AlignmentTest.test_development_gates"],
+    "old_failure": "feature plan passed without alignment evidence",
+    "entry": {"via": "目标项目 check_delivery.py preview、plan、verify 与 ci", "output_line": "Development required confirmed criteria and independent reviews"}
+  },
+  {
+    "id": "delivery-release-status",
+    "kind": "change",
+    "basis": "用户要求在工作流中整理上线清单的更新",
+    "expect": "交付报告列出涉及的功能、候选证据与已确认发布目标和版本；候选仍待发布，成功回执更新后可核实其状态",
+    "test": "tests/test_alignment.py",
+    "command": ["python", "tests/test_alignment.py", "AlignmentTest.test_delivery_release_status"],
+    "old_failure": "delivery report omitted release inventory status",
+    "entry": {"via": "目标项目交付检查、候选和发布命令", "output_line": "Delivery distinguished candidate evidence from confirmed publication"}
+  },
   {
     "id": "replay-archived-delivery",
     "kind": "change",

@@ -1,0 +1,70 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\hw-sxj7wvyt\\distribution\\skills\\harnessess\\assets\\project\\tools\\verify_behavior.py",
+        "--root",
+        "D:\\harnessess\\tmp\\hw-sxj7wvyt\\p",
+        "compare",
+        "--base",
+        "e156b45810fe1db2567a4227c71d01fb91e4379e",
+        "value"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\hw-sxj7wvyt\\p",
+      "exit": 0,
+      "program": "skills/harnessess/assets/project/tools/verify_behavior.py",
+      "stderr": "",
+      "stdout": "RUN ('python', 'test_value.py')\nRUN ('python', 'test_value.py')\nOBSERVED value via from app import value: Export returned 1\nvalue baseline(e156b45810)=1 current=0\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\hw-sxj7wvyt\\distribution\\skills\\harnessess\\assets\\project\\tools\\verify_behavior.py",
+        "--root",
+        "D:\\harnessess\\tmp\\hw-sxj7wvyt\\p",
+        "capture",
+        "--version",
+        "06da840e4b4c098ec6f2264329c1acc78f9c40a2",
+        "--target",
+        "trial",
+        "--out",
+        "D:\\harnessess\\tmp\\hw-sxj7wvyt\\observed"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\hw-sxj7wvyt\\p",
+      "exit": 0,
+      "program": "skills/harnessess/assets/project/tools/verify_behavior.py",
+      "stderr": "",
+      "stdout": "RUN ['<HOME>\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python312\\\\python.exe', '-B', 'D:\\\\harnessess\\\\tmp\\\\hw-sxj7wvyt\\\\distribution\\\\skills\\\\harnessess\\\\assets\\\\project\\\\tools\\\\entry_observation.py', 'probe.py', 'export', '[\"export.py\"]', 'D:\\\\harnessess\\\\tmp\\\\feature-observations-2uv7w5f8\\\\on-processes.json', '']\nRUN ['<HOME>\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python312\\\\python.exe', '-B', 'D:\\\\harnessess\\\\tmp\\\\hw-sxj7wvyt\\\\distribution\\\\skills\\\\harnessess\\\\assets\\\\project\\\\tools\\\\entry_observation.py', 'probe.py', 'export', '[\"export.py\"]', 'D:\\\\harnessess\\\\tmp\\\\feature-observations-2uv7w5f8\\\\off-processes.json', '']\nPASS: 2 feature gate observations; candidate evidence: D:\\harnessess\\tmp\\hw-sxj7wvyt\\observed\\bundle.json\n"
+    },
+    {
+      "argv": [
+        "<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\harnessess\\tmp\\hw-sxj7wvyt\\distribution\\skills\\harnessess\\assets\\project\\tools\\verify_behavior.py",
+        "--root",
+        "D:\\harnessess\\tmp\\hw-sxj7wvyt\\p",
+        "publish",
+        "--deployment",
+        "trial-deploy.json",
+        "--bundle",
+        "D:\\harnessess\\tmp\\hw-sxj7wvyt\\observed"
+      ],
+      "cwd": "D:\\harnessess\\tmp\\hw-sxj7wvyt\\p",
+      "exit": 0,
+      "program": "skills/harnessess/assets/project/tools/verify_behavior.py",
+      "stderr": "",
+      "stdout": "Current receipt digest: df3ff79fa9f681e3c3c86f93527681a2b1926da4fd3c2dc5be5da132f11b5032\nPublished 1 current features for trial / 06da840e4b4c098ec6f2264329c1acc78f9c40a2\n"
+    }
+  ],
+  "entry": "verify_behavior.py compare、兼容转交 capture、publish → 当前发布页",
+  "state": "on"
+}

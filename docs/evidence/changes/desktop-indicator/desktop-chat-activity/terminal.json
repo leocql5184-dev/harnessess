@@ -1,0 +1,14 @@
+[
+  {
+    "argv": [
+      "python",
+      "-B",
+      "-X",
+      "utf8",
+      "tests/test_desktop_indicator.py"
+    ],
+    "exit": 0,
+    "stdout": "Verified per-chat workflow activity\n",
+    "stderr": "..\n----------------------------------------------------------------------\nRan 2 tests in 1.546s\n\nOK\n"
+  }
+]

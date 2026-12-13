@@ -92,7 +92,7 @@ class WiringTest(unittest.TestCase):
         row = dict(id="value", kind="change", basis="user request", expect="value is 1",
                    test="test_value.py", command=["python", "test_value.py"], old_failure="incorrect value")
         spec.write_text("~~~harness-acceptance\n" + json.dumps([row]) + "\n~~~\n")
-        (self.project / "test_value.py").write_text("from app import value\nassert value == 1, 'incorrect value'\n")
+        (self.project / "test_value.py").write_text("from app import value\nprint('Value:', value)\nassert value == 1, 'incorrect value'\n")
         app = self.project / "app.py"
         app.write_text("value = 0\n")
         base = commit("old implementation")
@@ -102,7 +102,8 @@ class WiringTest(unittest.TestCase):
         fixed = commit("actually deliver")
         archive = self.project / "docs/exec-plans/completed/receipts/value.json"
         archive.parent.mkdir(parents=True)
-        record = dict(type="bugfix", change=["value"], base=base, work_item="value fix", recorded_on="2026-12-08")
+        record = dict(type="bugfix", change=["value"], base=base, work_item="value fix", recorded_on="2026-12-08",
+                      evidence={"value":{"surface":"cli"}})
         archive.write_text(json.dumps(record))
         self.assertIn("delivered_commit", self.call(tool, "--root", self.project, code=1))
         archive.write_text(json.dumps(dict(record, delivered_commit=broken)))

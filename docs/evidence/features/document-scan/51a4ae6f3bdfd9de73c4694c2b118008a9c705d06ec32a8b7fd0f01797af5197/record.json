@@ -1,0 +1,157 @@
+{
+  "contract": "922c61387f5d75c493955e3b262e61db348cb2e1a116d16b6694da03493ebbdd",
+  "definition": {
+    "cli_contains": {
+      "off": "feature disabled: document-scan",
+      "on": "ci_blocking"
+    },
+    "entry": "独立及项目内 scan_docs.py --ci 和 review_gates.py run",
+    "entry_programs": [
+      "skills/docs-review/scripts/scan_docs.py",
+      "skills/harnessess/assets/project/tools/scan_docs.py",
+      "skills/docs-review/scripts/review_gates.py",
+      "skills/harnessess/assets/project/tools/review_gates.py"
+    ],
+    "inputs": [
+      "skills/docs-review/scripts/scan_docs.py",
+      "skills/docs-review/scripts/review_gates.py",
+      "skills/docs-review/scripts/scenario_review.py",
+      "skills/docs-review/scripts/review_storage.py",
+      "skills/harnessess/assets/project/tools/scenario_review.py",
+      "skills/harnessess/assets/project/tools/review_storage.py",
+      "skills/docs-review/scripts/gate_mutations.py",
+      "skills/docs-review/scripts/gate_runtime.py",
+      "skills/docs-review/scripts/release_features.py",
+      "skills/docs-review/scripts/entry_observation.py",
+      "skills/harnessess/assets/project/tools/gate_mutations.py",
+      "skills/harnessess/assets/project/tools/gate_runtime.py",
+      "skills/docs-review/scripts/feature_evidence.py",
+      "skills/docs-review/scripts/feature_registry.py",
+      "skills/docs-review/scripts/active_features.py",
+      "skills/docs-review/scripts/public_claims.py",
+      "skills/docs-review/scripts/evidence_work.py",
+      "skills/harnessess/assets/project/tools/evidence_work.py",
+      "skills/docs-review/scripts/evidence_contract.py"
+    ],
+    "method": "核对只读扫描对归档计划和未登记开关的诊断，实跑两份审查入口，关闭时两种命令都应拒绝运行。",
+    "name": "文档审查、上线对账与文档 CI",
+    "off": "feature disabled: document-scan",
+    "on": "Archived plan caught and corrected",
+    "probe": "tests/probe_workflow.py",
+    "skills": [
+      "docs-review"
+    ],
+    "state": "released",
+    "surface": "cli"
+  },
+  "evidence": [
+    {
+      "entry": "独立及项目内 scan_docs.py --ci 和 review_gates.py run",
+      "file": "on-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "on"
+    },
+    {
+      "entry": "独立及项目内 scan_docs.py --ci 和 review_gates.py run",
+      "file": "off-terminal-session.json",
+      "kind": "terminal-session",
+      "origin": "harness",
+      "state": "off"
+    }
+  ],
+  "evidence_version": 2,
+  "feature": "document-scan",
+  "files": {
+    "off-terminal-session.json": "899e410bb2eedb4d55b0c014e12ef481eb92a4695bf38832aa2d7d2321c69346",
+    "on-terminal-session.json": "93498207269cd5acc0822ea63704580481901ac41290acdf1834ec79a178029d"
+  },
+  "review_run": {
+    "id": "81c8a49c35d943e5b42edc0d4175194b",
+    "started": "2026-12-13T09:26:34.942858+00:00"
+  },
+  "states": {
+    "off": [
+      {
+        "action": "skills/docs-review/scripts/scan_docs.py --repo-root <trial>\\p --ci",
+        "result": "feature disabled: document-scan"
+      },
+      {
+        "action": "skills/harnessess/assets/project/tools/scan_docs.py --repo-root <trial>\\p --ci",
+        "result": "feature disabled: document-scan"
+      },
+      {
+        "action": "skills/docs-review/scripts/review_gates.py --root <trial>\\p run",
+        "result": "feature disabled: document-scan"
+      },
+      {
+        "action": "skills/harnessess/assets/project/tools/review_gates.py --root <trial>\\p run",
+        "result": "feature disabled: document-scan"
+      },
+      {
+        "action": "Run skills/docs-review/scripts/scan_docs.py",
+        "result": "exit 2"
+      },
+      {
+        "action": "Run skills/harnessess/assets/project/tools/scan_docs.py",
+        "result": "exit 2"
+      },
+      {
+        "action": "Run skills/docs-review/scripts/review_gates.py",
+        "result": "exit 1"
+      },
+      {
+        "action": "Run skills/harnessess/assets/project/tools/review_gates.py",
+        "result": "exit 1"
+      }
+    ],
+    "on": [
+      {
+        "action": "skills/docs-review/scripts/scan_docs.py --repo-root <trial>\\p --ci",
+        "result": "archived_plan_listed_as_active"
+      },
+      {
+        "action": "skills/harnessess/assets/project/tools/scan_docs.py --repo-root <trial>\\p --ci",
+        "result": "archived_plan_listed_as_active"
+      },
+      {
+        "action": "skills/docs-review/scripts/scan_docs.py --repo-root <trial>\\p --ci",
+        "result": "{'advisory': 0, 'blocking': 0}"
+      },
+      {
+        "action": "skills/docs-review/scripts/review_gates.py --root <trial>\\p run",
+        "result": "docs-review: checking feature entries\nEvidence: <trial>\\p\\.harnessess\\evidence\\index.html\nPASSED: 0 feature gate observations; 0 scenarios captured, 0 not rerun"
+      },
+      {
+        "action": "skills/harnessess/assets/project/tools/review_gates.py --root <trial>\\p run",
+        "result": "docs-review: checking feature entries\nEvidence: <trial>\\p\\.harnessess\\evidence\\index.html\nPASSED: 0 feature gate observations; 0 scenarios captured, 0 not rerun"
+      },
+      {
+        "action": "skills/docs-review/scripts/scan_docs.py --repo-root <trial>\\p --ci",
+        "result": "export: missing ledger entry"
+      },
+      {
+        "action": "skills/harnessess/assets/project/tools/scan_docs.py --repo-root <trial>\\p --ci",
+        "result": "export: missing ledger entry"
+      },
+      {
+        "action": "Run skills/docs-review/scripts/scan_docs.py",
+        "result": "exit 1, 0, 1"
+      },
+      {
+        "action": "Run skills/harnessess/assets/project/tools/scan_docs.py",
+        "result": "exit 1, 1"
+      },
+      {
+        "action": "Run skills/docs-review/scripts/review_gates.py",
+        "result": "exit 0"
+      },
+      {
+        "action": "Run skills/harnessess/assets/project/tools/review_gates.py",
+        "result": "exit 0"
+      }
+    ]
+  },
+  "target": "active",
+  "version": "workflow"
+}

@@ -1,0 +1,69 @@
+{
+  "work_item": "按场景重新验收、展示真实原件并只保留最新结果",
+  "type": "change",
+  "size": "large",
+  "base": "1f5eed148a23dbbed8045e6554814db4eea9ebc7",
+  "risks": [
+    "prior-promise",
+    "data-deletion"
+  ],
+  "features": [
+    "document-scan",
+    "behavior-check",
+    "project-init"
+  ],
+  "implementer": "Codex",
+  "change": [
+    "scenario-evidence"
+  ],
+  "preserve": [
+    "preserve-custom-ci"
+  ],
+  "decisions": [
+    {
+      "file": "docs/product-specs/behavior-verification.md",
+      "quote": "我的意思就是，全量和指定验收，都需要全量可视化验证，增量验收，则需要增量可视化验证，然后我觉得，验证的结果，应该至多存一个，如果相同功能第二次验证前，必须清理第一次的证据可以的吧？",
+      "decision": "增量只实测受影响场景，指定及全量在范围内全部重新采集真实原件，先失效再替换，失败或中断不得沿用成功。只自动清理本机制管理且可安全替换的旧结果。已有历史仅预览，保留正式发布引用、扫描只读、定制 CI 和兼容入口。同步模板与本机安装。",
+      "covers": [
+        "scenario-evidence",
+        "preserve-custom-ci"
+      ]
+    }
+  ],
+  "evidence": {
+    "scenario-evidence": {
+      "surface": "cli"
+    }
+  },
+  "confirmation": {
+    "by": "项目用户",
+    "reference": "本聊天范围确认卡 call_d9fff8cf84364b53ac5ee751a125fdb3",
+    "file": "docs/product-specs/behavior-verification.md",
+    "quote": "确认 ee91c777a57edcca"
+  },
+  "reviews": {
+    "plan": {
+      "by": "/root/plan_incremental",
+      "scope": "ee91c777a57edcca",
+      "reference": "本次对话独立计划评审",
+      "verdict": "pass",
+      "observed": "核对三种范围、同一轮失效和提交锁、真实媒体来源、失败和待审状态、发布检查及只清理可确认归属的无引用原件。"
+    },
+    "implementation": {
+      "by": "/root/pr_impl",
+      "scope": "ee91c777a57edcca",
+      "implementation": "a4a3c7a047c6396dfe5587748079b21688cd99898aeb2d9b1554fb686fa37185",
+      "reference": "2026-12-13 PR #1 独立复核 /root/pr_impl，含测试事件隔离和 Windows 迁移测试编码",
+      "verdict": "pass",
+      "observed": "独立复算暂存区和工作树摘要一致。核对 scenario-evidence 基线退出 1、当前退出 0。核对 preserve-custom-ci 两版均退出 0。中断测试修正子进程竞态后连续三次通过，保留失效检查。",
+      "previous": {
+        "by": "/root/impl_incremental",
+        "scope": "ee91c777a57edcca",
+        "implementation": "b0a8ee43fc12cec4fb9d7fce285f9004d7443f9af6b0160f57edd28642c5af4d",
+        "reference": "2026-12-13 本次对话独立实现评审及修正后终审",
+        "verdict": "pass",
+        "observed": "核对三种范围、失败与中断、复核、原件导航、旧结果保护和安装一致性。复算实现摘要相符，15 项专项测试通过。发布范围 11 个场景的 22 份原件与报告匹配。未操作桌面。"
+      }
+    }
+  }
+}

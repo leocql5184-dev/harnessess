@@ -1,0 +1,39 @@
+{
+  "work_item": "修改前等待范围确认，并逐项报告修复的回归保护",
+  "implementer": "Codex 主会话",
+  "type": "bugfix",
+  "base": "1f5eed148a23dbbed8045e6554814db4eea9ebc7",
+  "features": [
+    "chat-switch",
+    "behavior-check",
+    "delivery-check"
+  ],
+  "change": [
+    "native-scope-before-edit",
+    "fix-regression-protection"
+  ],
+  "scope_card": {
+    "question": "这次是否一起做这两项？① 修复 harnessess 漏问范围的 bug：每次修 bug、改已有功能、新增功能或重构，动手前都弹框列明改什么、保留什么、怎么验；等你明确回复，范围变了重新问。② 每项 bug 修复在交付时标明是哪条自动回归在保护，或为什么只能人工验收。用①作为②的第一个真实回归用例。",
+    "answer": "确认，两项一起做",
+    "call_id": "call_b17da8f3a9034307a649b6a46b90fb4a",
+    "source": "docs/product-specs/fix-protection.md"
+  },
+  "evidence": {
+    "native-scope-before-edit": {
+      "surface": "cli"
+    },
+    "fix-regression-protection": {
+      "surface": "cli"
+    }
+  },
+  "reviews": {
+    "implementation": {
+      "by": "/root/pr_impl",
+      "scope": "a4a3c7a047c6396d",
+      "implementation": "a4a3c7a047c6396dfe5587748079b21688cd99898aeb2d9b1554fb686fa37185",
+      "reference": "2026-12-13 PR #1 独立复核 /root/pr_impl，含测试事件隔离和 Windows 迁移测试编码",
+      "verdict": "pass",
+      "observed": "独立复算暂存区和工作树摘要一致。核对 native-scope-before-edit, fix-regression-protection 基线退出 1、当前退出 0。"
+    }
+  }
+}

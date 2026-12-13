@@ -105,7 +105,7 @@ class RestructureTest(unittest.TestCase):
         self.assertIn("../../images/model.png", doc)
         self.assertIn("../../src/app.py#login", doc)
         self.assertIn("../design-docs/design.md", doc)
-        self.assertIn("scan_docs.py", (self.root / ".github/workflows/harnessess.yml").read_text())
+        self.assertIn("scan_docs.py", (self.root / ".github/workflows/harnessess.yml").read_text(encoding="utf-8"))
         self.assertEqual(preview["feature_inventory"], "pending")
         self.assertIn("inventory pending", self.run_cmd(sys.executable, "tools/verify_behavior.py", "run", code=1))
         audit_file = self.root / "tools/feature-audit.json"
@@ -168,9 +168,10 @@ class RestructureTest(unittest.TestCase):
         self.assertEqual(self.migrate("--apply")["ci"], "native")
         self.assertFalse((self.root / ".github").exists())
         custom = self.write(".github/workflows/harnessess.yml", "# Custom workflow\n")
+        original = custom.read_bytes()
         plan = self.migrate("--apply", "--ci", "github")
         self.assertIn(".github/workflows/harnessess.yml", plan["compare_existing"])
-        self.assertEqual(custom.read_bytes(), b"# Custom workflow\n")
+        self.assertEqual(custom.read_bytes(), original)
 
     def test_directory_navigation_survives_fresh_checkout(self):
         self.write("AGENTS.md", "# Team\n[All specs](requirements/)\n[Handbook](handbook/)\n")
