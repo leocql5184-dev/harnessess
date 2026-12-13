@@ -56,6 +56,8 @@ class BehaviorTest(unittest.TestCase):
 
     def call(self, *args, code=0):
         env = dict(os.environ, PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
+        # Fixture repositories use their own --event-file, never the parent workflow event.
+        env.pop("GITHUB_EVENT_PATH", None)
         p = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", env=env)
         result = p.stdout + p.stderr
         self.assertEqual(p.returncode, code, result)

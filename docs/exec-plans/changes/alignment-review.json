@@ -17,10 +17,10 @@
     "implementation": {
       "by": "/root/pr_impl",
       "scope": "7164e73bf9abd084",
-      "implementation": "4d76c3b310be3c668a647a1c5449bba3bf8c8938e41d05a4c4c656e24d826abd",
-      "reference": "2026-12-13 PR 独立实现复核 /root/pr_impl，基于 main 1f5eed1 的 15 份交付记录",
+      "implementation": "37c765f0196fe095b05425af4a94ca4d2c1b40a47c7b87e16d68f2db8a24733c",
+      "reference": "2026-12-13 PR #1 独立复核 /root/pr_impl，含临时测试仓库事件隔离",
       "verdict": "pass",
-      "observed": "独立复算暂存区和工作树摘要一致。核对 aligned-development, delivery-release-status 基线退出 1、当前退出 0。核对 bugfix-receipt, confirmed-scope, current-release-evidence, script-first-acceptance, preserve-custom-ci 两版均退出 0。",
+      "observed": "独立复算暂存区和工作树摘要一致。核对 aligned-development, delivery-release-status 基线退出 1、当前退出 0。核对 bugfix-receipt, confirmed-scope, current-release-evidence, script-first-acceptance, preserve-custom-ci 两版均退出 0。隔离宿主 PR 事件后，修复记录、推送基线、关联议题和已修复基线四项均通过。",
       "previous": {
         "by": "/root/modification_implementation",
         "scope": "7164e73bf9abd084",

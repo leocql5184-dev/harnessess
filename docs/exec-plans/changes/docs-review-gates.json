@@ -51,8 +51,8 @@
     "implementation": {
       "by": "/root/pr_impl",
       "scope": "f6eb4bb5ffe547ad",
-      "implementation": "4d76c3b310be3c668a647a1c5449bba3bf8c8938e41d05a4c4c656e24d826abd",
-      "reference": "2026-12-13 PR 独立实现复核 /root/pr_impl，基于 main 1f5eed1 的 15 份交付记录",
+      "implementation": "37c765f0196fe095b05425af4a94ca4d2c1b40a47c7b87e16d68f2db8a24733c",
+      "reference": "2026-12-13 PR #1 独立复核 /root/pr_impl，含临时测试仓库事件隔离",
       "verdict": "pass",
       "observed": "独立复算暂存区和工作树摘要一致。核对 docs-review-gates 基线退出 1、当前退出 0。核对 preserve-custom-ci 两版均退出 0。12 场景的 24 份终端原件与本轮记录一致。",
       "previous": {
